@@ -268,6 +268,26 @@ pub struct ModelProfile {
     pub skill_ema: SkillVector,
     #[serde(default)]
     pub last_updated_epoch_s: u64,
+    #[serde(default)]
+    pub family: String,
+    #[serde(default)]
+    pub license_spdx: String,
+    #[serde(default)]
+    pub license_tier: String,
+    #[serde(default)]
+    pub active_params_b: Option<f32>,
+    #[serde(default)]
+    pub total_params_b: Option<f32>,
+    #[serde(default)]
+    pub input_cost_per_m: Option<f32>,
+    #[serde(default)]
+    pub output_cost_per_m: Option<f32>,
+    #[serde(default)]
+    pub supports_tools: bool,
+    #[serde(default = "default_true")]
+    pub open_weights: bool,
+    #[serde(default)]
+    pub upstream_url: Option<String>,
 }
 
 fn default_joules_per_query() -> f32 {

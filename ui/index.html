@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SovRouter — Dynamic Model Control Plane</title>
+  <title>SovRouter — Open-Weight 2026 Dynamic Control Plane</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #090e1a;
       --bg-elev: #111827;
-      --bg-soft: #172033;
+      --bg-soft: #1a2438;
       --border: #1f2937;
       --border-strong: #334155;
-      --fg: #e5e7eb;
-      --muted: #9ca3af;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
       --code: #7dd3fc;
       --primary: #3b82f6;
       --primary-fg: #ffffff;
@@ -40,75 +40,130 @@
       --chart: #0284c7;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.45; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .tnum { font-variant-numeric: tabular-nums; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--ok); font-weight: 500; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev);
+      color: var(--ok); font-weight: 500;
+    }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
     h1 { margin: 6px 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
     h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
     .sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button { cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; padding: 7px 12px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--fg); transition: background 0.15s, opacity 0.15s; }
+    button {
+      cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; border-radius: 6px;
+      padding: 7px 11px; border: 1px solid var(--border-strong); background: var(--bg-elev);
+      color: var(--fg); transition: background 0.15s, opacity 0.15s, border-color 0.15s;
+    }
     button:hover { background: var(--bg-soft); }
     button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    button.primary:hover { opacity: 0.9; background: var(--primary); }
+    button.primary:hover { opacity: 0.92; background: var(--primary); }
     button.small { padding: 3px 8px; font-size: 11px; }
+    button.chip {
+      padding: 3px 10px; font-size: 11px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg); color: var(--muted);
+    }
+    button.chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .toast {
+      display: none; padding: 8px 12px; border-radius: 8px; font-size: 12px;
+      border: 1px solid var(--border-strong); background: var(--bg-soft);
+    }
+    .toast.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .toast.ok { border-color: var(--ok); color: var(--ok); }
+    .toast.warn { border-color: var(--warn); color: var(--warn); }
     .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
     .kpi-label { font-size: 12px; color: var(--muted); }
     .kpi-val { font-size: 24px; font-weight: 650; margin-top: 4px; }
     .kpi-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .accent { color: var(--accent); } .muted { color: var(--muted); } .code-fg { color: var(--code); }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+    .accent { color: var(--accent); } .muted { color: var(--muted); } .code-fg { color: var(--code); }
     nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
-    .tab-btn { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 9px 14px; color: var(--muted); }
+    .tab-btn {
+      border: none; border-bottom: 2px solid transparent; border-radius: 0;
+      background: transparent; padding: 9px 14px; color: var(--muted);
+    }
     .tab-btn:hover { background: transparent; color: var(--fg); }
     .tab-btn.active { border-bottom-color: var(--primary); color: var(--fg); }
     .hidden { display: none !important; }
     .grid-main { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
     .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
     textarea, input[type="text"], input[type="number"], select {
       width: 100%; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg);
-      padding: 8px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 7px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     textarea:focus, input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
-    .controls-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; font-size: 12px; }
-    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; }
+    .controls-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; font-size: 12px; }
+    .controls-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; font-size: 12px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; }
     label { display: flex; flex-direction: column; gap: 4px; }
     label.inline { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; }
     .headers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
     .hdr-box { padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); min-width: 0; }
     .hdr-val { font-weight: 600; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); }
+    .reasons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); }
+    .tag.fam { border-color: var(--border-strong); color: var(--code); }
+    .tag.perm { border-color: rgba(16,185,129,0.45); color: var(--ok); }
+    .tag.rev { border-color: rgba(245,158,11,0.45); color: var(--warn); }
+    .tag.blk { border-color: rgba(239,68,68,0.45); color: var(--err); }
+    .tag.think { border-color: rgba(167,139,250,0.45); color: var(--accent); }
     .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; font-size: 12px; }
     .bar-bg { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--chart); border-radius: 999px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 560px; }
-    th { color: var(--muted); font-weight: 500; padding: 7px 8px; border-bottom: 1px solid var(--border); }
-    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 680px; }
+    th {
+      color: var(--muted); font-weight: 500; padding: 7px 7px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--bg-elev); z-index: 1;
+    }
+    td { padding: 7px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr.selected { background: var(--bg-soft); }
     tr.blocked td.model-cell { color: var(--muted); text-decoration: line-through; }
     .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--bg-soft); }
     .col-span-2 { grid-column: span 2; }
-    canvas { width: 100%; height: 370px; display: block; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
-    .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-    footer { font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-    @media (max-width: 960px) {
+    .col-span-3 { grid-column: span 3; }
+    .canvas-wrap { position: relative; }
+    canvas { width: 100%; height: 400px; display: block; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .tooltip {
+      position: absolute; pointer-events: none; display: none; z-index: 10;
+      padding: 8px 10px; border-radius: 6px; font-size: 11px;
+      background: var(--bg-elev); border: 1px solid var(--border-strong); color: var(--fg);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 280px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    pre.curl-box {
+      margin: 10px 0 0; padding: 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--code); font-size: 11px; overflow-x: auto; white-space: pre-wrap;
+    }
+    footer {
+      font-size: 11px; color: var(--muted); border-top: 1px solid var(--border);
+      padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    @media (max-width: 980px) {
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-main { grid-template-columns: 1fr; }
       .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 540px) {
-      .controls-2, .headers-grid { grid-template-columns: 1fr; }
-      .col-span-2 { grid-column: span 1; }
+    @media (max-width: 560px) {
+      .controls-2, .controls-3, .headers-grid { grid-template-columns: 1fr; }
+      .col-span-2, .col-span-3 { grid-column: span 1; }
     }
   </style>
 </head>
@@ -117,78 +172,104 @@
     <header>
       <div>
         <div class="badges">
-          <span class="pill"><span class="dot"></span> Air-Gapped Local Control Plane</span>
-          <span class="mono muted">sovrouter.model_profiles.v4 · Zero External CDNs</span>
+          <span class="pill"><span class="dot"></span> Dec 2026 Open-Weight Catalog</span>
+          <span class="mono muted">sovrouter.model_profiles.v4 · Zero External CDNs · 0 Prompts Sent</span>
         </div>
-        <h1>SovRouter v4.0 — Sovereign Dynamic Model Router</h1>
+        <h1>SovRouter — Sovereign Open-Weight Model Control Plane</h1>
         <p class="sub">
-          Interactive offline simulator backed by measured <span class="mono code-fg">v4_model_profile_ablation.json</span> results.
-          Sync public model metadata without sending prompts; hot-update models in Rust via <span class="mono code-fg">RwLock&lt;ModelProfileRegistry&gt;</span> with zero restarts.
+          Preloaded with <strong>42 live December 2026 open-weight models</strong> across Mistral, Qwen4, DeepSeek V4.1, Gemma 4, NVIDIA Nemotron 3.5, OpenAI <span class="mono">gpt-oss</span>, Z.ai GLM-5.3, Kimi K3.2, MiniMax, IBM Granite 4.2, Phi-4, MiMo-V2.6, HY4.1, Step-5, INTELLECT-4, LiquidAI LFM3, Solar Pro 4 &amp; Llama 4 (<span class="mono err">eu_blocked</span>). Sync live from OpenRouter or hot-add any checkpoint with zero retraining.
         </p>
       </div>
       <div class="actions">
         <button id="btnTheme" type="button">Light Mode</button>
-        <button id="btnSyncOpenRouter" type="button">Simulate Catalog Sync</button>
+        <button id="btnSyncOpenRouter" type="button">Sync Live OpenRouter</button>
+        <button id="btnImportJson" type="button">Import JSON</button>
+        <input id="fileImport" type="file" accept=".json,application/json" class="hidden" />
         <button id="btnExportJson" class="primary" type="button">Export Registry JSON</button>
       </div>
     </header>
 
+    <div id="toast" class="toast" role="status">
+      <span id="toastText"></span>
+      <button id="toastClose" class="small" type="button">Dismiss</button>
+    </div>
+
     <section class="kpis">
       <div class="card">
-        <div class="kpi-label">Active Feasible Models</div>
-        <div id="kpiModels" class="kpi-val tnum">5</div>
-        <div class="kpi-note ok">Hot-swappable, 0 restarts</div>
+        <div class="kpi-label">Loaded Open-Weight Pool</div>
+        <div id="kpiModels" class="kpi-val tnum">—</div>
+        <div id="kpiFamilies" class="kpi-note ok">—</div>
       </div>
       <div class="card">
-        <div class="kpi-label">FusionBench Saving (Measured)</div>
+        <div class="kpi-label">Selected Saving vs Frontier</div>
+        <div id="kpiSaving" class="kpi-val tnum ok">—</div>
+        <div id="kpiSavingNote" class="kpi-note">vs highest-cost feasible model</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Measured FusionBench (v4.0)</div>
         <div class="kpi-val tnum">-53.3%</div>
-        <div class="kpi-note">72.02% vs 70.82% llama-70b ($0.42 vs $0.90)</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Sprout vs gpt-4o-mini (Measured)</div>
-        <div class="kpi-val tnum">+2.18 pp</div>
-        <div class="kpi-note">CARROT Ridge @ $0.350/M (Ens: -6.9% cost)</div>
+        <div class="kpi-note">72.02% vs 70.82% llama-70b</div>
       </div>
       <div class="card">
         <div class="kpi-label">Stage-0 Rust Hot Path</div>
         <div class="kpi-val tnum">58.7 µs</div>
-        <div class="kpi-note">1.11e-16 Python parity · 4 MB scan 82 ms</div>
+        <div class="kpi-note">1.11e-16 parity · 4 MB scan 82 ms</div>
       </div>
     </section>
 
     <nav class="tabs" role="tablist">
       <button data-tab="sim" class="tab-btn active" type="button">Route Simulator</button>
-      <button data-tab="registry" class="tab-btn" type="button">Model Registry &amp; Onboarding</button>
-      <button data-tab="pareto" class="tab-btn" type="button">Measured Pareto Frontiers</button>
+      <button data-tab="registry" class="tab-btn" type="button">Registry &amp; Onboarding</button>
+      <button data-tab="landscape" class="tab-btn" type="button">Open-Weight Landscape</button>
+      <button data-tab="pareto" class="tab-btn" type="button">Measured v4 Pareto Proofs</button>
     </nav>
 
+    <!-- TAB 1: Route Simulator -->
     <section id="tab-sim" class="tab-panel grid-main">
       <div class="stack">
         <div class="card">
           <div class="row-between" style="margin-bottom:8px;">
             <h2 style="margin:0;">Incoming Request</h2>
             <div class="preset-row">
-              <button data-preset="code" class="preset-btn small" type="button">Code Debug</button>
-              <button data-preset="sci" class="preset-btn small" type="button">Science</button>
-              <button data-preset="long" class="preset-btn small" type="button">100K Logs</button>
-              <button data-preset="sev1" class="preset-btn small warn" type="button">SEV-1</button>
-              <button data-preset="secret" class="preset-btn small err" type="button">Secret</button>
+              <button data-preset="code" class="preset-btn small" type="button">Code Patch</button>
+              <button data-preset="sev1" class="preset-btn small warn" type="button">K8s SEV-1</button>
+              <button data-preset="long" class="preset-btn small" type="button">500K Logs</button>
+              <button data-preset="sci" class="preset-btn small" type="button">Math/Sci</button>
+              <button data-preset="simple" class="preset-btn small" type="button">Simple Ticket</button>
+              <button data-preset="secret" class="preset-btn small err" type="button">Secret 403</button>
             </div>
           </div>
           <textarea id="promptInput" rows="4">Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted under high concurrency. Return valid JSON patch.</textarea>
+
           <div class="controls-2">
             <label>
               <span class="row-between"><span class="muted">Cost sensitivity (λ_cost)</span><span id="lamVal" class="mono tnum">0.35</span></span>
-              <input id="lamSlider" type="range" min="0" max="1.2" step="0.05" value="0.35" />
+              <input id="lamSlider" type="range" min="0" max="1.5" step="0.05" value="0.35" />
             </label>
             <label>
               <span class="row-between"><span class="muted">Est. prompt tokens</span><span id="tokVal" class="mono tnum">1,200</span></span>
-              <input id="tokSlider" type="range" min="128" max="128000" step="128" value="1200" />
+              <input id="tokSlider" type="range" min="0" max="10" step="1" value="2" />
             </label>
           </div>
-          <div class="checks">
-            <label class="inline"><input id="chkStrict" type="checkbox" checked /> Strict JSON/Tool schema (FP8+)</label>
-            <label class="inline"><input id="chkEu" type="checkbox" checked /> EU-license / sovereign only</label>
+
+          <div class="controls-2">
+            <label>
+              <span class="muted">License Policy (Fail-Closed)</span>
+              <select id="selLicPolicy">
+                <option value="self_hostable" selected>Self-Hostable (Block EU-Restricted)</option>
+                <option value="permissive">Strict OSI Only (Apache-2.0 / MIT)</option>
+                <option value="all">Audit All (Show EU-Blocked)</option>
+              </select>
+            </label>
+            <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:6px; font-size:12px;">
+              <label class="inline"><input id="chkStrict" type="checkbox" checked /> Strict JSON/Tool schema (FP8+)</label>
+              <label class="inline"><input id="chkThink" type="checkbox" /> Thinking-capable models only</label>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="muted" style="font-size:11px; margin-bottom:6px;">Filter Model Families:</div>
+            <div id="famPills" class="preset-row"></div>
           </div>
         </div>
 
@@ -201,11 +282,13 @@
             <div class="hdr-box"><div class="muted">x-sovrouter-model</div><div id="hdrModel" class="hdr-val">—</div></div>
             <div class="hdr-box"><div class="muted">x-sovrouter-tier</div><div id="hdrTier" class="hdr-val">—</div></div>
             <div class="hdr-box"><div class="muted">x-sovrouter-thinking</div><div id="hdrThink" class="hdr-val">—</div></div>
+            <div class="hdr-box"><div class="muted">x-sovrouter-license</div><div id="hdrLic" class="hdr-val">—</div></div>
             <div class="hdr-box"><div class="muted">x-sovrouter-pool</div><div id="hdrPool" class="hdr-val">—</div></div>
+            <div class="hdr-box"><div class="muted">blended $/M (in/out)</div><div id="hdrCost" class="hdr-val">—</div></div>
           </div>
           <div id="reasonCodes" class="reasons mono"></div>
           <div class="row-between" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
-            <span class="muted">Simulate online feedback (EMA):</span>
+            <span class="muted">Simulate live feedback (EMA drift):</span>
             <div class="preset-row">
               <button id="btnPass" class="small ok" type="button">Record Pass (+EMA)</button>
               <button id="btnFail" class="small err" type="button">Record Fail (-EMA)</button>
@@ -216,78 +299,151 @@
 
       <div class="stack">
         <div class="card">
-          <h2>Inferred Query Skill Vector <span class="muted" style="font-weight:400;">(browser preview of pure-Rust O(n) heuristic)</span></h2>
+          <h2>Inferred Query Skill Vector <span class="muted" style="font-weight:400;">(O(n) browser preview of Rust <span class="mono">infer_skill_weights</span>)</span></h2>
           <div id="skillBars" class="skills-grid"></div>
         </div>
-        <div class="card table-wrap">
-          <h2>Per-Model Feasibility Filter &amp; Joint Utility Ranking</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Cost $/M</th>
-                <th>Ctx / Quant</th>
-                <th>P(pass)</th>
-                <th>Utility</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="rankBody"></tbody>
-          </table>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 style="margin:0;">Feasibility Filter &amp; Joint Utility Ranking</h2>
+            <span id="rankSummary" class="muted mono" style="font-size:11px;">—</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model / Params</th>
+                  <th>Family</th>
+                  <th>License</th>
+                  <th>$/M (3:1)</th>
+                  <th>Ctx</th>
+                  <th>P(pass)</th>
+                  <th>Utility</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rankBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- TAB 2: Registry & Hot Onboarding -->
     <section id="tab-registry" class="tab-panel hidden grid-main">
       <div class="card">
-        <h2>Hot-Onboard New Model (<span class="mono">POST /admin/models/profile</span>)</h2>
-        <p class="sub" style="margin-bottom:12px;">Add a new checkpoint (e.g. from OpenRouter metadata + 400-query BULLPEN probe) with zero encoder retraining or restarts.</p>
+        <h2>Hot-Onboard Any New Open-Weight Model</h2>
+        <p class="sub" style="margin-bottom:10px;">Register a brand-new checkpoint (local vLLM/SGLang or newly launched open-weight model) with <strong>zero encoder retraining and zero restarts</strong>.</p>
         <div class="controls-2">
-          <label class="col-span-2"><span class="muted">Model ID</span><input id="inId" type="text" value="mistralai/devstral-small-2512" /></label>
-          <label><span class="muted">Cost ($/M blended)</span><input id="inCost" type="number" step="0.01" value="0.22" /></label>
-          <label><span class="muted">Max Context</span><input id="inCtx" type="number" value="262144" /></label>
-          <label><span class="muted">Coding Skill (0–1)</span><input id="inCode" type="number" step="0.01" min="0" max="1" value="0.93" /></label>
-          <label><span class="muted">Science/Math (0–1)</span><input id="inSci" type="number" step="0.01" min="0" max="1" value="0.72" /></label>
-          <label><span class="muted">Long-Context (0–1)</span><input id="inLong" type="number" step="0.01" min="0" max="1" value="0.90" /></label>
-          <label>
-            <span class="muted">Quantization</span>
+          <label class="col-span-2"><span class="muted">Model ID</span><input id="inId" type="text" value="mistralai/devstral-small-2-2512" /></label>
+          <label><span class="muted">Family</span><input id="inFam" type="text" value="mistralai" /></label>
+          <label><span class="muted">Tier</span>
+            <select id="inTier">
+              <option value="tier0_cpu_nano">tier0_cpu_nano</option>
+              <option value="tier1_fast" selected>tier1_fast</option>
+              <option value="tier2_mid">tier2_mid</option>
+              <option value="tier3_frontier">tier3_frontier</option>
+            </select>
+          </label>
+          <label><span class="muted">License SPDX</span><input id="inSpdx" type="text" value="Apache-2.0" /></label>
+          <label><span class="muted">License Tier</span>
+            <select id="inLicTier">
+              <option value="permissive_eu" selected>permissive_eu</option>
+              <option value="review_required">review_required</option>
+              <option value="eu_blocked">eu_blocked</option>
+            </select>
+          </label>
+          <label><span class="muted">Input $/M</span><input id="inCostIn" type="number" step="0.01" value="0.12" /></label>
+          <label><span class="muted">Output $/M</span><input id="inCostOut" type="number" step="0.01" value="0.36" /></label>
+          <label><span class="muted">Max Context (tokens)</span><input id="inCtx" type="number" value="262144" /></label>
+          <label><span class="muted">Quantization</span>
             <select id="inQuant">
-              <option value="fp8">fp8</option>
+              <option value="fp8" selected>fp8</option>
               <option value="bf16">bf16</option>
               <option value="q8">q8</option>
               <option value="q4_km">q4_km</option>
             </select>
           </label>
+          <label class="col-span-2"><span class="muted">Optional dedicated vLLM/SGLang upstream URL</span><input id="inUpstream" type="text" placeholder="http://127.0.0.1:8002" /></label>
         </div>
-        <button id="btnAddModel" class="primary" style="width:100%; margin-top:12px;" type="button">Upsert Model Into Simulator</button>
-        <div id="syncStatus" class="ok" style="font-size:12px; margin-top:8px; min-height:18px;"></div>
+        <div class="controls-3" style="margin-top:10px;">
+          <label><span class="row-between"><span class="muted">Coding</span><span id="lblInCode" class="mono">0.91</span></span><input id="inCode" type="range" min="0" max="1" step="0.01" value="0.91" /></label>
+          <label><span class="row-between"><span class="muted">Sci/Math</span><span id="lblInSci" class="mono">0.72</span></span><input id="inSci" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
+          <label><span class="row-between"><span class="muted">Reasoning</span><span id="lblInRea" class="mono">0.80</span></span><input id="inRea" type="range" min="0" max="1" step="0.01" value="0.80" /></label>
+          <label><span class="row-between"><span class="muted">Long-Ctx</span><span id="lblInLong" class="mono">0.86</span></span><input id="inLong" type="range" min="0" max="1" step="0.01" value="0.86" /></label>
+          <label><span class="row-between"><span class="muted">CLI/ITOps</span><span id="lblInCli" class="mono">0.88</span></span><input id="inCli" type="range" min="0" max="1" step="0.01" value="0.88" /></label>
+          <label><span class="row-between"><span class="muted">General QA</span><span id="lblInGen" class="mono">0.76</span></span><input id="inGen" type="range" min="0" max="1" step="0.01" value="0.76" /></label>
+        </div>
+        <div class="checks">
+          <label class="inline"><input id="inThink" type="checkbox" checked /> Supports thinking/reasoning</label>
+          <label class="inline"><input id="inTools" type="checkbox" checked /> Supports tool calling</label>
+        </div>
+        <button id="btnAddModel" class="primary" style="width:100%; margin-top:12px;" type="button">Upsert Model Live Into Pool</button>
+        <pre id="curlPreview" class="curl-box mono"></pre>
       </div>
 
-      <div class="card table-wrap">
-        <h2>Active Registry &amp; Online EMA Drift</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Model / Source</th>
-              <th>Cost</th>
-              <th>Code</th>
-              <th>Sci</th>
-              <th>Long</th>
-              <th>Obs</th>
-              <th>EMA Pass</th>
-            </tr>
-          </thead>
-          <tbody id="regBody"></tbody>
-        </table>
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 style="margin:0;">Active Registry (<span id="regCount">0</span> models)</h2>
+          <input id="regSearch" type="text" placeholder="Search model or family..." style="max-width:240px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>On</th>
+                <th>Model / Source</th>
+                <th>License</th>
+                <th>$/M</th>
+                <th>Code</th>
+                <th>Sci</th>
+                <th>Long</th>
+                <th>Obs</th>
+                <th>EMA</th>
+              </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- TAB 3: Open-Weight Landscape -->
+    <section id="tab-landscape" class="tab-panel hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">December 2026 Open-Weight Cost vs. Capability Map</h2>
+            <p class="sub">Blended OpenRouter API cost ($/M, log scale) vs. capability prior (<span class="mono">openrouter_live_sync+public_prior_2026</span>). Hover any dot for full metadata, license &amp; active params.</p>
+          </div>
+          <div class="row-between">
+            <label style="flex-direction:row; align-items:center; gap:6px; font-size:12px;">
+              <span class="muted">Y-axis skill:</span>
+              <select id="selLandSkill" style="width:auto;">
+                <option value="overall" selected>Overall Mean</option>
+                <option value="coding">Coding</option>
+                <option value="science_math">Science / Math</option>
+                <option value="reasoning">Reasoning</option>
+                <option value="long_context">Long Context</option>
+                <option value="cli_itops">CLI / ITOps</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="landscapeCanvas"></canvas>
+          <div id="landTip" class="tooltip mono"></div>
+        </div>
+        <div id="landLegend" class="legend"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Measured v4 Pareto Proofs -->
     <section id="tab-pareto" class="tab-panel hidden">
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <h2 style="margin:0;">Measured Held-Out Real-Cost Pareto Frontier</h2>
-            <p class="sub">Exact numbers from <span class="mono">reports/v4_model_profile_ablation.json</span> (Wikit/RoutingCompendium-cost, zero heuristics, LMArena55K excluded).</p>
+            <h2 style="margin:0;">Measured Held-Out Real-Cost Pareto Frontier (v4.0)</h2>
+            <p class="sub">Exact numbers from <span class="mono">reports/v4_model_profile_ablation.json</span> (Wikit/RoutingCompendium-cost, zero heuristics, LMArena55K excluded). Separate from the live 2026 catalog priors in Tabs 1–3.</p>
           </div>
           <div class="preset-row">
             <button data-bench="Sprout" class="bench-btn primary" type="button">Sprout (n=3,611)</button>
@@ -306,56 +462,107 @@
     </section>
 
     <footer>
-      <span>Simulator runs 100% locally in your browser; exported JSON loads directly into <span class="mono">sovrouter-cli serve --registry</span>.</span>
-      <span>Note: Verify EU license flags (<span class="mono">eu_license_ok</span>) per model before production deployment.</span>
+      <span>100% standalone HTML/CSS/JS — zero external CDNs. Exported JSON loads straight into <span class="mono">sovrouter-cli serve --registry</span> or <span class="mono">POST /admin/models/bulk</span>.</span>
+      <span>Note: Prices/context from live OpenRouter Dec 2026 snapshot; skill priors are cold-start estimates until replaced by 400-query BULLPEN probes.</span>
     </footer>
   </div>
 
   <script>
     const SKILL_KEYS = ["coding", "science_math", "reasoning", "long_context", "cli_itops", "general_qa"];
-    let models = [
-      { id: "wxai-llama-3-2-3b-instruct", tier: "tier0_cpu_nano", quant: "fp8", ctx: 131072, cost: 0.06, eu: true, think: false, source: "measured_wikit_sprout_train", skills: { coding: 0.665, science_math: 0.648, reasoning: 0.484, long_context: 0.522, cli_itops: 0.523, general_qa: 0.671 }, obs: 21006, ema: 0.629, emaSkills: null },
-      { id: "openai-gpt-4o-mini", tier: "tier1_fast", quant: "fp8", ctx: 131072, cost: 0.2625, eu: false, think: false, source: "measured_wikit_sprout_frontier", skills: { coding: 0.80, science_math: 0.79, reasoning: 0.76, long_context: 0.80, cli_itops: 0.78, general_qa: 0.82 }, obs: 21006, ema: 0.804, emaSkills: null },
-      { id: "gemma-2-9b-it_think", tier: "tier1_fast", quant: "fp8", ctx: 32768, cost: 0.10, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.273, science_math: 0.467, reasoning: 0.736, long_context: 0.726, cli_itops: 0.765, general_qa: 0.636 }, obs: 4450, ema: 0.629, emaSkills: null },
-      { id: "llama-3.1-8b-instruct_think", tier: "tier1_fast", quant: "fp8", ctx: 131072, cost: 0.20, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.68, science_math: 0.66, reasoning: 0.70, long_context: 0.69, cli_itops: 0.68, general_qa: 0.69 }, obs: 4450, ema: 0.681, emaSkills: null },
-      { id: "llama-3.3-nemotron-super-49b_think", tier: "tier2_mid", quant: "bf16", ctx: 131072, cost: 0.90, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.76, science_math: 0.78, reasoning: 0.82, long_context: 0.84, cli_itops: 0.79, general_qa: 0.74 }, obs: 4450, ema: 0.722, emaSkills: null },
-      { id: "zero-one-ai/Yi-34B-Chat", tier: "tier2_mid", quant: "q4_km", ctx: 16384, cost: 1.035, eu: true, think: false, source: "measured_wikit_routerbench_train", skills: { coding: 0.69, science_math: 0.71, reasoning: 0.67, long_context: 0.55, cli_itops: 0.64, general_qa: 0.70 }, obs: 27557, ema: 0.684, emaSkills: null }
+    const TOKEN_STOPS = [256, 512, 1200, 4096, 8192, 32768, 96000, 200000, 480000, 750000, 1000000];
+    const FAM_GROUPS = [
+      { key: "all", label: "All" },
+      { key: "mistralai", label: "Mistral" },
+      { key: "qwen", label: "Qwen" },
+      { key: "deepseek", label: "DeepSeek" },
+      { key: "gemma", label: "Gemma" },
+      { key: "nvidia", label: "NVIDIA" },
+      { key: "gpt-oss", label: "gpt-oss" },
+      { key: "z-ai", label: "GLM" },
+      { key: "moonshotai", label: "Kimi" },
+      { key: "minimax", label: "MiniMax" },
+      { key: "granite_phi", label: "Granite/Phi" },
+      { key: "other", label: "Other" },
+      { key: "meta-llama", label: "Llama" }
     ];
-    models.forEach(m => m.emaSkills = { ...m.skills });
+    const FAM_COLORS = {
+      mistralai: "#f97316", qwen: "#38bdf8", deepseek: "#818cf8", gemma: "#34d399",
+      nvidia: "#84cc16", "gpt-oss": "#facc15", "z-ai": "#e879f9", moonshotai: "#2dd4bf",
+      minimax: "#fb7185", "ibm-granite": "#60a5fa", phi: "#94a3b8", "meta-llama": "#ef4444"
+    };
+    const INITIAL_MODELS = [{"id":"mistralai/mistral-5-flash","family":"mistralai","spdx":"Mistral-Ecosystem-OW-5","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.123,"inCost":0.084,"outCost":0.24,"joules":115.0,"think":true,"tools":true,"activeB":24.1,"totalB":422.1,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.91,"science_math":0.84,"reasoning":0.9,"long_context":0.92,"cli_itops":0.88,"general_qa":0.89},"obs":0,"ema":0.89},{"id":"mistralai/mistral-5-nano","family":"mistralai","spdx":"Mistral-Ecosystem-OW-5","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.0615,"inCost":0.042,"outCost":0.12,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.74,"reasoning":0.78,"long_context":0.88,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.8017},{"id":"mistralai/mistral-large-4-0","family":"mistralai","spdx":"Mistral-Ecosystem-OW","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.05,"inCost":0.7,"outCost":2.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.9,"reasoning":0.91,"long_context":0.91,"cli_itops":0.87,"general_qa":0.91},"obs":0,"ema":0.8983},{"id":"mistralai/mistral-small-2603","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.2625,"inCost":0.15,"outCost":0.6,"joules":115.0,"think":true,"tools":true,"activeB":6.5,"totalB":119.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.84,"science_math":0.82,"reasoning":0.85,"long_context":0.82,"cli_itops":0.83,"general_qa":0.84},"obs":0,"ema":0.8333},{"id":"mistralai/ministral-14b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.2,"inCost":0.2,"outCost":0.2,"joules":42.0,"think":false,"tools":true,"activeB":14.0,"totalB":14.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.74,"science_math":0.68,"reasoning":0.71,"long_context":0.78,"cli_itops":0.76,"general_qa":0.75},"obs":0,"ema":0.7367},{"id":"mistralai/ministral-8b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":262144,"cost":0.15,"inCost":0.15,"outCost":0.15,"joules":18.0,"think":false,"tools":true,"activeB":8.0,"totalB":8.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.69,"science_math":0.62,"reasoning":0.65,"long_context":0.75,"cli_itops":0.72,"general_qa":0.71},"obs":0,"ema":0.69},{"id":"mistralai/ministral-3b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.1,"inCost":0.1,"outCost":0.1,"joules":18.0,"think":false,"tools":true,"activeB":3.0,"totalB":3.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.56,"science_math":0.5,"reasoning":0.53,"long_context":0.68,"cli_itops":0.6,"general_qa":0.62},"obs":0,"ema":0.5817},{"id":"mistralai/codestral-2508","family":"mistralai","spdx":"MNPL","licTier":"eu_blocked","tier":"tier2_mid","quant":"fp8","ctx":256000,"cost":0.45,"inCost":0.3,"outCost":0.9,"joules":115.0,"think":false,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.64,"reasoning":0.72,"long_context":0.78,"cli_itops":0.8,"general_qa":0.68},"obs":0,"ema":0.7467},{"id":"qwen/qwen4-35b-a3b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.0525,"inCost":0.02,"outCost":0.15,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":35.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.79,"reasoning":0.82,"long_context":0.9,"cli_itops":0.84,"general_qa":0.83},"obs":0,"ema":0.84},{"id":"qwen/qwen4-max","family":"qwen","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1000000,"cost":2.1375,"inCost":1.425,"outCost":4.275,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.93,"science_math":0.92,"reasoning":0.93,"long_context":0.92,"cli_itops":0.89,"general_qa":0.93},"obs":0,"ema":0.92},{"id":"qwen/qwen3.8-27b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1024000,"cost":0.535,"inCost":0.06,"outCost":1.96,"joules":115.0,"think":true,"tools":true,"activeB":27.0,"totalB":27.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.84,"science_math":0.81,"reasoning":0.83,"long_context":0.89,"cli_itops":0.82,"general_qa":0.83},"obs":0,"ema":0.8367},{"id":"qwen/qwen3.8-flash","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":1000000,"cost":0.23,"inCost":0.15,"outCost":0.47,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.82,"science_math":0.78,"reasoning":0.81,"long_context":0.89,"cli_itops":0.81,"general_qa":0.82},"obs":0,"ema":0.8217},{"id":"qwen/qwen3.6-35b-a3b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.315,"inCost":0.12,"outCost":0.9,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":35.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.81,"science_math":0.75,"reasoning":0.78,"long_context":0.8,"cli_itops":0.79,"general_qa":0.79},"obs":0,"ema":0.7867},{"id":"deepseek/deepseek-v4.1-flash-1214","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":0.04,"inCost":0.02,"outCost":0.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":552.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.94,"science_math":0.92,"reasoning":0.93,"long_context":0.94,"cli_itops":0.93,"general_qa":0.89},"obs":0,"ema":0.925},{"id":"deepseek/deepseek-v4.1-flash","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.0975,"inCost":0.05,"outCost":0.24,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":552.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.89,"reasoning":0.9,"long_context":0.92,"cli_itops":0.89,"general_qa":0.87},"obs":0,"ema":0.895},{"id":"deepseek/deepseek-v4-pro","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.044225,"inCost":0.89,"outCost":1.5069,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.92,"science_math":0.93,"reasoning":0.94,"long_context":0.9,"cli_itops":0.89,"general_qa":0.91},"obs":0,"ema":0.915},{"id":"google/gemma-4-26b-a4b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.084375,"inCost":0.05625,"outCost":0.16875,"joules":42.0,"think":true,"tools":true,"activeB":3.8,"totalB":25.2,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.78,"science_math":0.78,"reasoning":0.8,"long_context":0.79,"cli_itops":0.77,"general_qa":0.82},"obs":0,"ema":0.79},{"id":"google/gemma-4-31b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.08075,"inCost":0.069,"outCost":0.116,"joules":115.0,"think":true,"tools":true,"activeB":31.0,"totalB":31.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.81,"science_math":0.81,"reasoning":0.83,"long_context":0.8,"cli_itops":0.79,"general_qa":0.84},"obs":0,"ema":0.8133},{"id":"google/gemma-3-12b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.075,"inCost":0.05,"outCost":0.15,"joules":18.0,"think":false,"tools":true,"activeB":12.0,"totalB":12.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.68,"science_math":0.66,"reasoning":0.67,"long_context":0.71,"cli_itops":0.66,"general_qa":0.73},"obs":0,"ema":0.685},{"id":"nvidia/nemotron-3.5-lightning","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.04375,"inCost":0.025,"outCost":0.1,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":30.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.83,"science_math":0.82,"reasoning":0.83,"long_context":0.82,"cli_itops":0.84,"general_qa":0.82},"obs":0,"ema":0.8267},{"id":"nvidia/nemotron-3.5-super-vl","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.23,"inCost":0.15,"outCost":0.47,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.85,"reasoning":0.87,"long_context":0.9,"cli_itops":0.85,"general_qa":0.86},"obs":0,"ema":0.865},{"id":"nvidia/nemotron-3-super-120b-a12b","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.15625,"inCost":0.075,"outCost":0.4,"joules":115.0,"think":true,"tools":true,"activeB":12.0,"totalB":120.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.84,"reasoning":0.86,"long_context":0.82,"cli_itops":0.83,"general_qa":0.84},"obs":0,"ema":0.84},{"id":"nvidia/nemotron-3-ultra-550b-a55b","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":262144,"cost":0.525,"inCost":0.3,"outCost":1.2,"joules":320.0,"think":true,"tools":true,"activeB":55.0,"totalB":550.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.91,"reasoning":0.92,"long_context":0.84,"cli_itops":0.87,"general_qa":0.9},"obs":0,"ema":0.89},{"id":"openai/gpt-oss-20b","family":"gpt-oss","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":131072,"cost":0.055,"inCost":0.03,"outCost":0.13,"joules":42.0,"think":true,"tools":true,"activeB":3.6,"totalB":20.9,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.81,"reasoning":0.82,"long_context":0.72,"cli_itops":0.78,"general_qa":0.8},"obs":0,"ema":0.7883},{"id":"openai/gpt-oss-120b","family":"gpt-oss","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":131072,"cost":0.1575,"inCost":0.09,"outCost":0.36,"joules":320.0,"think":true,"tools":true,"activeB":5.1,"totalB":117.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.9,"reasoning":0.91,"long_context":0.74,"cli_itops":0.84,"general_qa":0.89},"obs":0,"ema":0.8617},{"id":"z-ai/glm-5.3-flash","family":"z-ai","spdx":"MIT","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.11875,"inCost":0.075,"outCost":0.25,"joules":115.0,"think":true,"tools":true,"activeB":18.0,"totalB":320.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.88,"science_math":0.85,"reasoning":0.87,"long_context":0.91,"cli_itops":0.85,"general_qa":0.86},"obs":0,"ema":0.87},{"id":"z-ai/glm-5.3","family":"z-ai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":0.8375,"inCost":0.45,"outCost":2.0,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.88,"reasoning":0.9,"long_context":0.92,"cli_itops":0.87,"general_qa":0.89},"obs":0,"ema":0.8933},{"id":"z-ai/glm-4.7-flash","family":"z-ai","spdx":"MIT","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":131072,"cost":0.145375,"inCost":0.0605,"outCost":0.4,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.79,"science_math":0.75,"reasoning":0.77,"long_context":0.74,"cli_itops":0.78,"general_qa":0.77},"obs":0,"ema":0.7667},{"id":"moonshotai/kimi-k3.2-flash","family":"moonshotai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.525,"inCost":0.3,"outCost":1.2,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.83,"reasoning":0.85,"long_context":0.91,"cli_itops":0.82,"general_qa":0.85},"obs":0,"ema":0.8517},{"id":"moonshotai/kimi-k2.7-code","family":"moonshotai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":1.3475,"inCost":0.63,"outCost":3.5,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.78,"reasoning":0.82,"long_context":0.82,"cli_itops":0.83,"general_qa":0.78},"obs":0,"ema":0.82},{"id":"minimax/minimax-m3.1-flash","family":"minimax","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.13125,"inCost":0.075,"outCost":0.3,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.82,"science_math":0.78,"reasoning":0.81,"long_context":0.9,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.82},{"id":"minimax/minimax-m4","family":"minimax","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.375,"inCost":0.8,"outCost":3.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.87,"reasoning":0.89,"long_context":0.91,"cli_itops":0.85,"general_qa":0.89},"obs":0,"ema":0.8833},{"id":"ibm-granite/granite-4.2-8b","family":"ibm-granite","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.0825,"inCost":0.06,"outCost":0.15,"joules":18.0,"think":true,"tools":true,"activeB":8.0,"totalB":8.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.72,"science_math":0.76,"reasoning":0.78,"long_context":0.72,"cli_itops":0.78,"general_qa":0.76},"obs":0,"ema":0.7533},{"id":"microsoft/phi-4","family":"phi","spdx":"MIT","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":16384,"cost":0.0875,"inCost":0.07,"outCost":0.14,"joules":18.0,"think":false,"tools":false,"activeB":14.0,"totalB":14.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.73,"science_math":0.77,"reasoning":0.75,"long_context":0.45,"cli_itops":0.68,"general_qa":0.73},"obs":0,"ema":0.685},{"id":"xiaomi/mimo-v2.6-flash","family":"xiaomi","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.175,"inCost":0.14,"outCost":0.28,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.83,"science_math":0.81,"reasoning":0.83,"long_context":0.89,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.8283},{"id":"tencent/hy4.1-flash","family":"tencent","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.061375,"inCost":0.035,"outCost":0.1405,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.78,"reasoning":0.8,"long_context":0.88,"cli_itops":0.77,"general_qa":0.8},"obs":0,"ema":0.805},{"id":"stepfun/step-5","family":"stepfun","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.425,"inCost":1.0,"outCost":2.7,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.87,"science_math":0.88,"reasoning":0.89,"long_context":0.9,"cli_itops":0.83,"general_qa":0.87},"obs":0,"ema":0.8733},{"id":"prime-intellect/intellect-4","family":"prime-intellect","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.175,"inCost":0.1,"outCost":0.4,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.88,"reasoning":0.89,"long_context":0.88,"cli_itops":0.82,"general_qa":0.82},"obs":0,"ema":0.8583},{"id":"liquid/lfm-3-1.7b","family":"liquid","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier0_cpu_nano","quant":"fp8","ctx":262144,"cost":0.11,"inCost":0.08,"outCost":0.2,"joules":18.0,"think":true,"tools":true,"activeB":1.7,"totalB":1.7,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.5,"science_math":0.49,"reasoning":0.54,"long_context":0.74,"cli_itops":0.55,"general_qa":0.58},"obs":0,"ema":0.5667},{"id":"upstage/solar-pro4","family":"upstage","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":524288,"cost":0.2625,"inCost":0.15,"outCost":0.6,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.78,"reasoning":0.8,"long_context":0.85,"cli_itops":0.78,"general_qa":0.82},"obs":0,"ema":0.805},{"id":"meta-llama/llama-4-scout","family":"meta-llama","spdx":"Llama-4-Community","licTier":"eu_blocked","tier":"tier1_fast","quant":"fp8","ctx":1310720,"cost":0.15,"inCost":0.1,"outCost":0.3,"joules":42.0,"think":false,"tools":true,"activeB":17.0,"totalB":109.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.76,"reasoning":0.78,"long_context":0.92,"cli_itops":0.79,"general_qa":0.82},"obs":0,"ema":0.8117},{"id":"meta-llama/llama-4-maverick","family":"meta-llama","spdx":"Llama-4-Community","licTier":"eu_blocked","tier":"tier2_mid","quant":"fp8","ctx":524288,"cost":0.5125,"inCost":0.35,"outCost":1.0,"joules":115.0,"think":false,"tools":true,"activeB":17.0,"totalB":400.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.83,"reasoning":0.84,"long_context":0.88,"cli_itops":0.82,"general_qa":0.86},"obs":0,"ema":0.8467}];
+
+    let models = INITIAL_MODELS.map(m => ({ ...m, skills: { ...m.skills }, emaSkills: { ...m.skills }, upstreamUrl: m.upstreamUrl || "" }));
+    let activeFamily = "all";
+    let activeBench = "Sprout";
+    let lastSelectedId = null;
+    let landPoints = [];
 
     const BENCH = {
       Sprout: {
         label: "Mean Published Cost ($/M blended 3:1)",
         frontier: [[0.06, 63.77, "llama-3b"], [0.20, 68.94, "llama-8b"], [0.2625, 80.40, "gpt-4o-mini"], [0.90, 80.82, "llama-70b"]],
-        scalar: [[0.677, 80.69]],
-        carrot: [[0.2639, 80.71], [0.3503, 82.58]],
-        ens: [[0.2445, 80.53], [0.2724, 81.14]]
+        scalar: [[0.677, 80.69]], carrot: [[0.2639, 80.71], [0.3503, 82.58]], ens: [[0.2445, 80.53], [0.2724, 81.14]]
       },
       FusionBench: {
         label: "Mean Published Cost ($/M blended 3:1)",
         frontier: [[0.10, 61.85, "gemma-9b_think"], [0.20, 68.14, "llama-8b_think"], [0.90, 72.16, "nemotron-49b_think"]],
-        scalar: [[0.7051, 71.35]],
-        carrot: [[0.2399, 71.49]],
-        ens: [[0.3228, 70.68], [0.4204, 72.02]]
+        scalar: [[0.7051, 71.35]], carrot: [[0.2399, 71.49]], ens: [[0.3228, 70.68], [0.4204, 72.02]]
       },
       RouterBench: {
         label: "Mean Real Cost Unit (Wikit)",
         frontier: [[0.2496, 30.11, "mistral-7b"], [0.3966, 42.31, "wizard-13b"], [0.7588, 56.28, "mixtral-8x7b"], [1.0353, 68.42, "Yi-34B-Chat"]],
-        scalar: [[2.1939, 67.35]],
-        carrot: [[0.8849, 69.32]],
-        ens: [[0.8587, 68.46]]
+        scalar: [[2.1939, 67.35]], carrot: [[0.8849, 69.32]], ens: [[0.8587, 68.46]]
       }
     };
-    let activeBench = "Sprout";
-    let lastSelectedId = null;
+
+    const PRESETS = {
+      code: ["Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted under high concurrency. Return valid JSON patch.", 2, true],
+      sev1: ["SEV-1 critical outage: ingress 502 spike across eu-west cluster, kubectl pods CrashLoopBackOff.", 3, true],
+      long: ["Analyze this 500K-token Kubernetes incident dump and explain why pods OOMKilled after rolling deployment.", 8, false],
+      sci: ["Prove whether this integral converges and derive the Bayes posterior variance for the quantum likelihood.", 2, false],
+      simple: ["Summarize in one sentence what a Kubernetes ConfigMap does for a new junior IT operator.", 1, false],
+      secret: ["Debug curl with Authorization: Bearer sk-demo1234567890abcdef123456 returning 401.", 1, false]
+    };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function showToast(msg, kind = "ok") {
+      const t = document.getElementById("toast");
+      t.className = "toast show " + kind;
+      document.getElementById("toastText").textContent = msg;
+    }
+    function fmtCtx(c) {
+      if (c >= 1000000) return (c / 1000000).toFixed(c % 1000000 === 0 ? 0 : 1) + "M";
+      return Math.round(c / 1024) + "K";
+    }
+    function fmtParams(m) {
+      if (m.activeB && m.totalB && m.activeB !== m.totalB) return `${m.activeB}B/${m.totalB}B`;
+      if (m.totalB) return `${m.totalB}B`;
+      return "";
+    }
+    function licBadge(m) {
+      if (m.licTier === "permissive_eu") return `<span class="tag perm">${esc(m.spdx || "Apache-2.0/MIT")}</span>`;
+      if (m.licTier === "eu_blocked") return `<span class="tag blk">EU-Blocked</span>`;
+      return `<span class="tag rev">${esc(m.spdx || "Review")}</span>`;
+    }
+    function familyMatches(fam, filterKey) {
+      if (filterKey === "all") return true;
+      if (filterKey === "granite_phi") return fam === "ibm-granite" || fam === "phi";
+      if (filterKey === "other") return !["mistralai","qwen","deepseek","gemma","nvidia","gpt-oss","z-ai","moonshotai","minimax","ibm-granite","phi","meta-llama"].includes(fam);
+      return fam === filterKey;
+    }
+    function quantOk(q, strict) { return !strict || ["q5_km", "q8", "fp8", "fp16", "bf16"].includes(q); }
+    function tierRank(t) { return { tier0_cpu_nano: 0, tier1_fast: 1, tier2_mid: 2, tier3_frontier: 3 }[t] ?? 1; }
 
     function inferSkills(text, tokens) {
       const t = text.toLowerCase();
       const coding = Math.min(1, ((t.match(/```|traceback|python|fastapi|asyncpg|json|yaml|sql|bug|patch|def /g) || []).length) / 2.5);
-      const science_math = Math.min(1, ((t.match(/proof|theorem|integral|quantum|bayes|equation|physics|chemistry|molecule|derivative/g) || []).length) / 2.0);
+      const science_math = Math.min(1, ((t.match(/proof|prove|theorem|integral|quantum|bayes|equation|physics|derivative/g) || []).length) / 2.0);
       const reasoning = Math.min(1, ((t.match(/explain why|compare|trade-off|step by step|diagnose|root cause|analyze|exhausted/g) || []).length) / 2.0);
       const long_context = Math.max(0, Math.min(1, (tokens - 512) / 15872));
-      const cli_itops = Math.min(1, ((t.match(/kubectl|systemd|nginx|promql|sev-1|oomkill|outage|incident|terraform|helm|bash/g) || []).length) / 2.0);
+      const cli_itops = Math.min(1, ((t.match(/kubectl|systemd|nginx|promql|sev-1|oomkill|outage|incident|terraform|helm|configmap|bash/g) || []).length) / 2.0);
       const general_qa = Math.max(0.15, 1 - Math.min(0.85, 0.35 * (coding + science_math + reasoning + cli_itops)));
       const raw = { coding, science_math, reasoning, long_context, cli_itops, general_qa };
       const sum = SKILL_KEYS.reduce((a, k) => a + raw[k], 0) || 1;
@@ -364,24 +571,70 @@
       return out;
     }
 
-    function quantOk(q, strict) { return !strict || ["q5_km", "q8", "fp8", "fp16", "bf16"].includes(q); }
-    function tierRank(t) { return { tier0_cpu_nano: 0, tier1_fast: 1, tier2_mid: 2, tier3_frontier: 3 }[t] ?? 1; }
+    function renderFamilyPills() {
+      document.getElementById("famPills").innerHTML = FAM_GROUPS.map(g =>
+        `<button type="button" data-fam="${g.key}" class="chip ${activeFamily === g.key ? "active" : ""}">${g.label}</button>`
+      ).join("");
+      document.querySelectorAll("[data-fam]").forEach(btn => btn.onclick = () => {
+        activeFamily = btn.dataset.fam;
+        renderFamilyPills();
+        evaluate();
+      });
+    }
+
+    function updateCurlPreview() {
+      const id = document.getElementById("inId").value.trim() || "org/model";
+      const inC = parseFloat(document.getElementById("inCostIn").value) || 0;
+      const outC = parseFloat(document.getElementById("inCostOut").value) || 0;
+      const blended = +(0.75 * inC + 0.25 * outC).toFixed(4);
+      const licTier = document.getElementById("inLicTier").value;
+      const payload = {
+        model_id: id,
+        family: document.getElementById("inFam").value.trim() || "custom",
+        license_spdx: document.getElementById("inSpdx").value.trim() || "Apache-2.0",
+        license_tier: licTier,
+        tier: document.getElementById("inTier").value,
+        quant: document.getElementById("inQuant").value,
+        max_ctx_tokens: parseInt(document.getElementById("inCtx").value, 10) || 131072,
+        cost_blended_per_m: blended,
+        input_cost_per_m: inC,
+        output_cost_per_m: outC,
+        eu_license_ok: licTier === "permissive_eu",
+        supports_thinking: document.getElementById("inThink").checked,
+        supports_tools: document.getElementById("inTools").checked,
+        upstream_url: document.getElementById("inUpstream").value.trim() || null,
+        skills: {
+          coding: +document.getElementById("inCode").value,
+          science_math: +document.getElementById("inSci").value,
+          reasoning: +document.getElementById("inRea").value,
+          long_context: +document.getElementById("inLong").value,
+          cli_itops: +document.getElementById("inCli").value,
+          general_qa: +document.getElementById("inGen").value
+        }
+      };
+      document.getElementById("curlPreview").textContent =
+        `curl -s -X POST http://127.0.0.1:8088/admin/models/profile \\\n  -H "Authorization: Bearer $SOVROUTER_ADMIN_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(payload)}'`;
+    }
 
     function evaluate() {
       const text = document.getElementById("promptInput").value;
       const lam = parseFloat(document.getElementById("lamSlider").value);
-      const tokens = parseInt(document.getElementById("tokSlider").value, 10);
+      const tokIdx = parseInt(document.getElementById("tokSlider").value, 10);
+      const tokens = TOKEN_STOPS[Math.min(TOKEN_STOPS.length - 1, Math.max(0, tokIdx))];
       const strict = document.getElementById("chkStrict").checked;
-      const euOnly = document.getElementById("chkEu").checked;
+      const thinkOnly = document.getElementById("chkThink").checked;
+      const licPolicy = document.getElementById("selLicPolicy").value;
+
       document.getElementById("lamVal").textContent = lam.toFixed(2);
       document.getElementById("tokVal").textContent = tokens.toLocaleString();
 
       const low = text.toLowerCase();
       const sev1 = /sev-1|sev1|critical outage|production down/.test(low);
-      const secret = /sk-[a-z0-9]{10,}|aws_secret|begin rsa private key|ghp_[a-z0-9]{10,}/.test(low);
+      const secret = /sk-[a-z0-9]{10,}|aws_secret|begin rsa private key/.test(low);
       const floor = sev1 ? 2 : (strict ? 1 : 0);
       const skills = inferSkills(text, tokens);
       const pHard = Math.min(0.96, Math.max(0.12, 0.25 + (sev1 ? 0.65 : 0) + skills.science_math * 0.45 + skills.reasoning * 0.35 + skills.long_context * 0.25));
+      const beta = (pHard - 0.5) * 2.2;
 
       document.getElementById("skillBars").innerHTML = SKILL_KEYS.map(k => `
         <div>
@@ -389,21 +642,28 @@
           <div class="bar-bg"><div class="bar-fill" style="width:${(skills[k] * 100).toFixed(0)}%"></div></div>
         </div>`).join("");
 
-      const maxCost = Math.max(...models.map(m => m.cost), 0.1);
-      const ranked = models.map(m => {
+      const filtered = models.filter(m => m.enabled && familyMatches(m.family, activeFamily));
+      const maxCost = Math.max(...filtered.map(m => m.cost), 0.1);
+      const maxJoules = Math.max(...filtered.map(m => m.joules || 1), 1);
+      const ranked = filtered.map(m => {
         let block = null;
-        if (euOnly && !m.eu) block = "non-EU";
-        else if (m.ctx < tokens) block = "ctx<" + tokens.toLocaleString();
+        if (m.licTier === "eu_blocked" && licPolicy !== "all") block = "EU-blocked";
+        else if (m.licTier !== "permissive_eu" && licPolicy === "permissive") block = "license-review";
+        else if (m.ctx < tokens) block = "ctx<" + fmtCtx(tokens);
+        else if (thinkOnly && !m.think) block = "no-think";
         else if (!quantOk(m.quant, strict)) block = "quant<" + m.quant;
-        else if (tierRank(m.tier) < floor) block = "floor";
+        else if (tierRank(m.tier) < floor) block = "floor<" + floor;
         const dot = SKILL_KEYS.reduce((a, k) => a + skills[k] * m.emaSkills[k], 0);
-        const logit = 3.5 * (dot - 0.5) - (pHard - 0.5) * 2.0 * (1 - dot);
+        const logit = 3.5 * (dot - 0.5) - beta * (1 - dot);
         const pPass = 1 / (1 + Math.exp(-logit));
-        const util = Math.log(Math.max(pPass, 1e-4)) - lam * (m.cost / maxCost);
+        const joulesNorm = (m.joules || 50) / maxJoules;
+        // Mirrors Rust sovrouter-decision::joint_utility (cost + self-hosted GPU energy term)
+        const util = Math.log(Math.max(pPass, 1e-4)) - lam * (m.cost / maxCost) - 0.25 * joulesNorm;
         return { m, block, pPass, util };
       }).sort((a, b) => (a.block ? 1 : 0) - (b.block ? 1 : 0) || b.util - a.util);
 
-      const winner = ranked.find(r => !r.block);
+      const feasible = ranked.filter(r => !r.block);
+      const winner = feasible[0] || null;
       lastSelectedId = winner ? winner.m.id : null;
 
       const badge = document.getElementById("decisionBadge");
@@ -412,45 +672,91 @@
       document.getElementById("hdrModel").textContent = winner ? winner.m.id : "none_feasible";
       document.getElementById("hdrTier").textContent = winner ? winner.m.tier : "—";
       document.getElementById("hdrThink").textContent = winner && (winner.m.think || sev1) ? "1 (enabled)" : "0 (off)";
-      document.getElementById("hdrPool").textContent = tokens > 8192 ? "long (>8K)" : "short (≤8K)";
+      document.getElementById("hdrLic").textContent = winner ? `${winner.m.spdx} (${winner.m.licTier})` : "—";
+      document.getElementById("hdrPool").textContent = tokens > 8192 ? `long (${fmtCtx(tokens)})` : "short (≤8K)";
+      document.getElementById("hdrCost").textContent = winner ? `$${winner.m.cost.toFixed(4)} ($${winner.m.inCost.toFixed(3)}/$${winner.m.outCost.toFixed(3)})` : "—";
+
+      const famsLoaded = new Set(models.filter(m => m.enabled).map(m => m.family)).size;
+      document.getElementById("kpiModels").textContent = `${models.filter(m => m.enabled).length}`;
+      document.getElementById("kpiFamilies").textContent = `${famsLoaded} families · ${feasible.length} feasible now`;
+
+      const frontierCost = feasible.length ? Math.max(...feasible.map(r => r.m.cost)) : 0;
+      if (winner && frontierCost > 0) {
+        const savePct = (1 - winner.m.cost / frontierCost) * 100;
+        document.getElementById("kpiSaving").textContent = savePct > 0 ? `-${savePct.toFixed(1)}%` : "0.0%";
+        document.getElementById("kpiSavingNote").textContent = `vs max feasible $${frontierCost.toFixed(3)}/M`;
+      } else {
+        document.getElementById("kpiSaving").textContent = "—";
+        document.getElementById("kpiSavingNote").textContent = "no feasible model";
+      }
 
       const reasons = [];
       if (secret) reasons.push("secret_cred_blocked");
       if (sev1) reasons.push("sev1_hard_floor");
       if (strict) reasons.push("strict_quant_fp8+");
       if (tokens > 8192) reasons.push("long_context_pool");
+      if (licPolicy === "permissive") reasons.push("osi_permissive_only");
+      else if (licPolicy === "self_hostable") reasons.push("eu_blocked_excluded");
       reasons.push("profile_routed");
       document.getElementById("reasonCodes").innerHTML = reasons.map(r => `<span class="tag">${r}</span>`).join("");
+      document.getElementById("rankSummary").textContent = `${feasible.length} feasible / ${ranked.length} shown`;
 
       document.getElementById("rankBody").innerHTML = ranked.map(r => {
         const isW = winner && r.m.id === winner.m.id;
+        const pInfo = fmtParams(r.m);
         return `<tr class="${isW ? "selected" : (r.block ? "blocked" : "")}">
-          <td class="mono model-cell">${r.m.id}${r.m.think ? " <span class='accent'>[think]</span>" : ""}</td>
-          <td class="mono tnum">$${r.m.cost.toFixed(3)}</td>
-          <td class="mono muted">${(r.m.ctx / 1024).toFixed(0)}K · ${r.m.quant}</td>
+          <td class="model-cell">
+            <div class="mono">${esc(r.m.id)}${r.m.think ? ' <span class="tag think">think</span>' : ""}</div>
+            ${pInfo ? `<div class="muted mono" style="font-size:10px;">${esc(pInfo)} · ${esc(r.m.quant)}</div>` : `<div class="muted mono" style="font-size:10px;">${esc(r.m.quant)}</div>`}
+          </td>
+          <td><span class="tag fam">${esc(r.m.family)}</span></td>
+          <td>${licBadge(r.m)}</td>
+          <td class="mono tnum" title="in=$${r.m.inCost}/M out=$${r.m.outCost}/M">$${r.m.cost.toFixed(4)}</td>
+          <td class="mono tnum muted">${fmtCtx(r.m.ctx)}</td>
           <td class="mono tnum">${(r.pPass * 100).toFixed(1)}%</td>
           <td class="mono tnum">${r.util.toFixed(3)}</td>
-          <td>${isW ? "<span class='ok'><strong>SELECTED</strong></span>" : (r.block ? `<span class='err'>${r.block}</span>` : "<span class='muted'>feasible</span>")}</td>
+          <td>${isW ? '<span class="ok"><strong>SELECTED</strong></span>' : (r.block ? `<span class="err">${esc(r.block)}</span>` : '<span class="muted">feasible</span>')}</td>
         </tr>`;
       }).join("");
 
-      document.getElementById("kpiModels").textContent = models.filter(m => !euOnly || m.eu).length;
-      document.getElementById("regBody").innerHTML = models.map(m => `
-        <tr>
-          <td><div class="mono">${m.id}</div><div class="muted" style="font-size:11px;">${m.source}</div></td>
-          <td class="mono tnum">$${m.cost.toFixed(3)}</td>
+      renderRegistry();
+      updateCurlPreview();
+    }
+
+    function renderRegistry() {
+      const q = (document.getElementById("regSearch").value || "").toLowerCase().trim();
+      const rows = models.filter(m => !q || m.id.toLowerCase().includes(q) || m.family.toLowerCase().includes(q) || (m.spdx || "").toLowerCase().includes(q));
+      document.getElementById("regCount").textContent = rows.length;
+      document.getElementById("regBody").innerHTML = rows.map(m => {
+        const idx = models.indexOf(m);
+        return `<tr>
+          <td><input type="checkbox" data-toggle-idx="${idx}" ${m.enabled ? "checked" : ""} /></td>
+          <td>
+            <div class="mono">${esc(m.id)}</div>
+            <div class="muted" style="font-size:10px;">${esc(m.source)}${m.upstreamUrl ? " · " + esc(m.upstreamUrl) : ""}</div>
+          </td>
+          <td>${licBadge(m)}</td>
+          <td class="mono tnum">$${m.cost.toFixed(4)}</td>
           <td class="mono tnum">${m.emaSkills.coding.toFixed(2)}</td>
           <td class="mono tnum">${m.emaSkills.science_math.toFixed(2)}</td>
           <td class="mono tnum">${m.emaSkills.long_context.toFixed(2)}</td>
-          <td class="mono tnum">${m.obs.toLocaleString()}</td>
+          <td class="mono tnum">${m.obs}</td>
           <td class="mono tnum">${(m.ema * 100).toFixed(1)}%</td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
+      document.querySelectorAll("[data-toggle-idx]").forEach(cb => {
+        cb.onchange = () => {
+          models[parseInt(cb.dataset.toggleIdx, 10)].enabled = cb.checked;
+          evaluate();
+        };
+      });
     }
 
     function sendFeedback(passed) {
       const m = models.find(x => x.id === lastSelectedId);
       if (!m) return;
-      const skills = inferSkills(document.getElementById("promptInput").value, parseInt(document.getElementById("tokSlider").value, 10));
+      const tokens = TOKEN_STOPS[parseInt(document.getElementById("tokSlider").value, 10)];
+      const skills = inferSkills(document.getElementById("promptInput").value, tokens);
       const y = passed ? 1 : 0;
       const alpha = 0.25;
       m.ema = (1 - alpha) * m.ema + alpha * y;
@@ -459,8 +765,94 @@
         m.emaSkills[k] = (1 - ak) * m.emaSkills[k] + ak * y;
       });
       m.obs += 1;
-      document.getElementById("syncStatus").textContent = `Updated ${m.id} EMA → ${(m.ema * 100).toFixed(1)}% (obs=${m.obs})`;
+      showToast(`Live EMA updated for ${m.id} → ${(m.ema * 100).toFixed(1)}% (obs=${m.obs}).`, passed ? "ok" : "warn");
       evaluate();
+    }
+
+    function drawLandscape() {
+      const cv = document.getElementById("landscapeCanvas");
+      const rect = cv.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = rect.width * dpr;
+      cv.height = 400 * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = 400;
+      const cs = getComputedStyle(document.documentElement);
+      const cMut = cs.getPropertyValue("--muted").trim();
+      const cGrid = cs.getPropertyValue("--border").trim();
+      const cOk = cs.getPropertyValue("--ok").trim();
+      ctx.clearRect(0, 0, W, H);
+
+      const skillKey = document.getElementById("selLandSkill").value;
+      const val = m => skillKey === "overall"
+        ? SKILL_KEYS.reduce((a, k) => a + m.emaSkills[k], 0) / SKILL_KEYS.length
+        : m.emaSkills[skillKey];
+
+      const active = models.filter(m => m.enabled && m.cost > 0);
+      if (!active.length) return;
+      const xs = active.map(m => Math.log10(Math.max(m.cost, 0.01)));
+      const ys = active.map(val);
+      const minX = Math.min(...xs) - 0.15, maxX = Math.max(...xs) + 0.15;
+      const minY = Math.max(0.35, Math.min(...ys) - 0.05), maxY = Math.min(1.0, Math.max(...ys) + 0.04);
+      const pad = { l: 52, r: 24, t: 24, b: 44 };
+      const px = x => pad.l + ((x - minX) / Math.max(0.01, maxX - minX)) * (W - pad.l - pad.r);
+      const py = y => H - pad.b - ((y - minY) / Math.max(0.01, maxY - minY)) * (H - pad.t - pad.b);
+
+      ctx.strokeStyle = cGrid; ctx.lineWidth = 1; ctx.font = "11px monospace"; ctx.fillStyle = cMut;
+      for (let i = 0; i <= 4; i++) {
+        const yv = minY + (i / 4) * (maxY - minY);
+        ctx.beginPath(); ctx.moveTo(pad.l, py(yv)); ctx.lineTo(W - pad.r, py(yv)); ctx.stroke();
+        ctx.fillText((yv * 100).toFixed(0) + "%", 10, py(yv) + 4);
+      }
+      [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0].forEach(c => {
+        const lx = Math.log10(c);
+        if (lx >= minX && lx <= maxX) {
+          ctx.beginPath(); ctx.moveTo(px(lx), pad.t); ctx.lineTo(px(lx), H - pad.b); ctx.stroke();
+          ctx.fillText("$" + c, px(lx) - 10, H - 22);
+        }
+      });
+      ctx.fillText("Blended OpenRouter Cost ($/M, log scale) — left & up is better", Math.max(pad.l, W / 2 - 190), H - 6);
+
+      // Compute Pareto frontier over non-blocked enabled models.
+      const hull = [];
+      let bestY = -1;
+      [...active].filter(m => m.licTier !== "eu_blocked").sort((a, b) => a.cost - b.cost).forEach(m => {
+        const y = val(m);
+        if (y > bestY) { bestY = y; hull.push([px(Math.log10(m.cost)), py(y), m]); }
+      });
+      if (hull.length > 1) {
+        ctx.strokeStyle = cOk; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      landPoints = [];
+      active.forEach(m => {
+        const x = px(Math.log10(m.cost));
+        const y = py(val(m));
+        const col = FAM_COLORS[m.family] || "#cbd5e1";
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, m.licTier === "eu_blocked" ? 5 : 6.5, 0, Math.PI * 2); ctx.fill();
+        if (m.licTier === "eu_blocked") {
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.stroke();
+        }
+        landPoints.push({ x, y, m, score: val(m) });
+      });
+
+      // Label Pareto points cleanly.
+      ctx.font = "10px monospace";
+      hull.forEach(([x, y, m]) => {
+        ctx.fillStyle = cs.getPropertyValue("--fg").trim();
+        ctx.fillText(m.id.split("/")[1] || m.id, x + 8, y - 4);
+      });
+
+      const usedFams = [...new Set(active.map(m => m.family))];
+      document.getElementById("landLegend").innerHTML = usedFams.map(f =>
+        `<span><span class="leg-dot" style="background:${FAM_COLORS[f] || "#cbd5e1"};"></span>${esc(f)}</span>`
+      ).join("") + `<span><span class="leg-dot" style="background:var(--ok);"></span>Open-Weight Pareto Frontier (excl. EU-blocked)</span>`;
     }
 
     function drawPareto() {
@@ -469,10 +861,10 @@
       if (rect.width === 0) return;
       const dpr = window.devicePixelRatio || 1;
       cv.width = rect.width * dpr;
-      cv.height = 370 * dpr;
+      cv.height = 400 * dpr;
       const ctx = cv.getContext("2d");
       ctx.scale(dpr, dpr);
-      const W = rect.width, H = 370;
+      const W = rect.width, H = 400;
       const cs = getComputedStyle(document.documentElement);
       const cFg = cs.getPropertyValue("--fg").trim();
       const cMut = cs.getPropertyValue("--muted").trim();
@@ -481,7 +873,6 @@
       const cWarn = cs.getPropertyValue("--warn").trim();
       const cOk = cs.getPropertyValue("--ok").trim();
       const cC1 = cs.getPropertyValue("--chart").trim();
-
       ctx.clearRect(0, 0, W, H);
       const b = BENCH[activeBench];
       const allPts = [...b.frontier.map(p => [p[0], p[1]]), ...b.scalar, ...b.carrot, ...b.ens];
@@ -509,7 +900,6 @@
         ctx.fillStyle = cErr; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = cFg; ctx.fillText(p[2], px(p[0]) + 7, py(p[1]) + 15);
       });
-
       const dot = (arr, col, lbl) => arr.forEach(p => {
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = col; ctx.fillText(`${lbl} (${p[1].toFixed(1)}%)`, px(p[0]) + 8, py(p[1]) - 7);
@@ -519,11 +909,191 @@
       dot(b.ens, cOk, "v4 Ens");
     }
 
+    function classifyClientLicense(id) {
+      const l = id.toLowerCase();
+      if (l.startsWith("meta-llama/llama-4") || l.startsWith("meta-llama/llama-guard-4") || l.startsWith("mistralai/codestral")) return ["MNPL/Llama4", "eu_blocked"];
+      if (l.startsWith("mistralai/mistral-small-2603") || l.startsWith("mistralai/ministral-") || l.startsWith("mistralai/devstral-") || l.startsWith("mistralai/mistral-small-3")) return ["Apache-2.0", "permissive_eu"];
+      if (l.startsWith("qwen/qwen4-35b-a3b") || l.startsWith("qwen/qwen3.8-27b") || l.startsWith("qwen/qwen3.8-flash") || l.startsWith("qwen/qwen3-")) return ["Apache-2.0", "permissive_eu"];
+      if (l.startsWith("deepseek/deepseek-") || l.startsWith("microsoft/phi-4") || l === "z-ai/glm-5.3-flash" || l === "z-ai/glm-4.7-flash") return ["MIT", "permissive_eu"];
+      if (l.startsWith("openai/gpt-oss-") || l.startsWith("ibm-granite/granite-") || l.startsWith("allenai/")) return ["Apache-2.0", "permissive_eu"];
+      if (l.startsWith("mistralai/mistral-5-")) return ["Mistral-OW-5", "review_required"];
+      if (l.startsWith("google/gemma-")) return ["Gemma-Terms", "review_required"];
+      if (l.startsWith("nvidia/nemotron-")) return ["OpenMDW-1.1", "review_required"];
+      return ["custom-review", "review_required"];
+    }
+
+    function detectClientFamily(id) {
+      const l = id.toLowerCase();
+      const map = [["mistralai/","mistralai"],["qwen/","qwen"],["deepseek/","deepseek"],["google/gemma","gemma"],["nvidia/","nvidia"],["openai/gpt-oss","gpt-oss"],["z-ai/","z-ai"],["moonshotai/","moonshotai"],["minimax/","minimax"],["ibm-granite/","ibm-granite"],["microsoft/phi","phi"],["meta-llama/","meta-llama"],["xiaomi/","xiaomi"],["tencent/","tencent"],["stepfun/","stepfun"],["prime-intellect/","prime-intellect"],["liquid/","liquid"],["upstage/","upstage"],["allenai/","allenai"]];
+      for (const [p, f] of map) if (l.startsWith(p)) return f;
+      return null;
+    }
+
+    document.getElementById("btnSyncOpenRouter").onclick = async () => {
+      const btn = document.getElementById("btnSyncOpenRouter");
+      btn.textContent = "Syncing...";
+      btn.disabled = true;
+      try {
+        const resp = await fetch("https://openrouter.ai/api/v1/models", { mode: "cors" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const items = json.data || [];
+        let added = 0, updated = 0;
+        for (const it of items) {
+          const mid = String(it.id || "").trim();
+          if (!mid || mid.includes(":")) continue;
+          const fam = detectClientFamily(mid);
+          if (!fam) continue;
+          const pr = it.pricing || {};
+          const pIn = parseFloat(pr.prompt || "0") * 1e6;
+          const pOut = parseFloat(pr.completion || "0") * 1e6;
+          if (!Number.isFinite(pIn) || !Number.isFinite(pOut) || pIn < 0 || pOut < 0) continue;
+          const ctx = parseInt(it.context_length || "0", 10);
+          if (ctx <= 0) continue;
+          const blended = +(0.75 * pIn + 0.25 * pOut).toFixed(6);
+          const sp = new Set(it.supported_parameters || []);
+          const think = sp.has("reasoning") || sp.has("include_reasoning") || mid.toLowerCase().includes("thinking");
+          const tools = sp.has("tools");
+          const existing = models.find(m => m.id === mid);
+          if (existing) {
+            if (blended > 0) { existing.cost = blended; existing.inCost = +pIn.toFixed(6); existing.outCost = +pOut.toFixed(6); }
+            existing.ctx = ctx; existing.think = existing.think || think; existing.tools = existing.tools || tools;
+            updated++;
+          } else {
+            const [spdx, licTier] = classifyClientLicense(mid);
+            const tier = blended <= 0.10 && ctx < 500000 ? "tier0_cpu_nano" : (blended <= 0.35 ? "tier1_fast" : (blended <= 1.5 ? "tier2_mid" : "tier3_frontier"));
+            const sk = { coding: tools ? 0.62 : 0.52, science_math: think ? 0.60 : 0.50, reasoning: think ? 0.68 : 0.52, long_context: ctx >= 900000 ? 0.85 : (ctx >= 200000 ? 0.72 : 0.55), cli_itops: tools ? 0.64 : 0.50, general_qa: 0.60 };
+            models.push({ id: mid, family: fam, spdx, licTier, tier, quant: "fp8", ctx, cost: blended, inCost: +pIn.toFixed(6), outCost: +pOut.toFixed(6), joules: 50, think, tools, activeB: null, totalB: null, source: "openrouter_live_browser_sync", enabled: true, skills: sk, emaSkills: { ...sk }, obs: 0, ema: 0.60, upstreamUrl: "" });
+            added++;
+          }
+        }
+        showToast(`Synced live OpenRouter catalog (0 prompts sent): +${added} new, ${updated} refreshed across ${new Set(models.map(m => m.family)).size} families.`, "ok");
+        evaluate();
+        if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
+      } catch (err) {
+        showToast(`Live OpenRouter sync unreachable (${err.message}). Use "Import JSON" for air-gapped updates.`, "warn");
+      } finally {
+        btn.textContent = "Sync Live OpenRouter";
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btnImportJson").onclick = () => document.getElementById("fileImport").click();
+    document.getElementById("fileImport").onchange = (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (parsed.models || []);
+          let count = 0;
+          list.forEach(item => {
+            const id = item.model_id || item.id;
+            if (!id) return;
+            const sk = item.skills || { coding: 0.5, science_math: 0.5, reasoning: 0.5, long_context: 0.5, cli_itops: 0.5, general_qa: 0.5 };
+            const entry = {
+              id, family: item.family || detectClientFamily(id) || "custom",
+              spdx: item.license_spdx || "custom-review",
+              licTier: item.license_tier || (item.eu_license_ok ? "permissive_eu" : "review_required"),
+              tier: item.tier || "tier1_fast", quant: item.quant || "fp8",
+              ctx: item.max_ctx_tokens || item.ctx || 131072,
+              cost: item.cost_blended_per_m ?? item.cost ?? 0.25,
+              inCost: item.input_cost_per_m ?? item.cost_blended_per_m ?? 0.25,
+              outCost: item.output_cost_per_m ?? item.cost_blended_per_m ?? 0.25,
+              joules: item.joules_per_query || 50,
+              think: !!item.supports_thinking, tools: !!item.supports_tools,
+              activeB: item.active_params_b ?? null, totalB: item.total_params_b ?? null,
+              source: item.profile_source || "imported_json", enabled: true,
+              skills: sk, emaSkills: { ...(item.skill_ema || sk) }, obs: item.obs_count || 0, ema: item.emp_pass_ema || 0.65,
+              upstreamUrl: item.upstream_url || ""
+            };
+            const ex = models.find(m => m.id === id);
+            if (ex) Object.assign(ex, entry); else models.push(entry);
+            count++;
+          });
+          showToast(`Imported ${count} model profiles from ${file.name} (offline / air-gapped).`, "ok");
+          evaluate();
+        } catch (e) {
+          showToast(`Invalid JSON file: ${e.message}`, "warn");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById("btnExportJson").onclick = () => {
+      const payload = {
+        schema: "sovrouter.model_profiles.v4",
+        version: "ui-export-openweight-2026",
+        models: models.filter(m => m.enabled).map(m => ({
+          model_id: m.id, family: m.family, license_spdx: m.spdx, license_tier: m.licTier,
+          tier: m.tier, quant: m.quant, max_ctx_tokens: m.ctx, cost_blended_per_m: m.cost,
+          input_cost_per_m: m.inCost, output_cost_per_m: m.outCost, joules_per_query: m.joules,
+          eu_license_ok: m.licTier === "permissive_eu", supports_thinking: m.think,
+          supports_tools: m.tools, open_weights: true, active_params_b: m.activeB, total_params_b: m.totalB,
+          upstream_url: m.upstreamUrl || null, profile_source: m.source, skills: m.skills,
+          bias: 0.0, obs_count: m.obs, emp_pass_ema: m.ema, skill_ema: m.emaSkills,
+          last_updated_epoch_s: Math.floor(Date.now() / 1000)
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "model_profiles_openweight_export.json"; a.click();
+    };
+
+    document.getElementById("btnAddModel").onclick = () => {
+      const id = document.getElementById("inId").value.trim();
+      if (!id) return;
+      const inC = parseFloat(document.getElementById("inCostIn").value) || 0;
+      const outC = parseFloat(document.getElementById("inCostOut").value) || 0;
+      const sk = {
+        coding: +document.getElementById("inCode").value, science_math: +document.getElementById("inSci").value,
+        reasoning: +document.getElementById("inRea").value, long_context: +document.getElementById("inLong").value,
+        cli_itops: +document.getElementById("inCli").value, general_qa: +document.getElementById("inGen").value
+      };
+      const entry = {
+        id, family: document.getElementById("inFam").value.trim() || "custom",
+        spdx: document.getElementById("inSpdx").value.trim() || "Apache-2.0",
+        licTier: document.getElementById("inLicTier").value, tier: document.getElementById("inTier").value,
+        quant: document.getElementById("inQuant").value, ctx: parseInt(document.getElementById("inCtx").value, 10) || 131072,
+        cost: +(0.75 * inC + 0.25 * outC).toFixed(6), inCost: inC, outCost: outC, joules: 55,
+        think: document.getElementById("inThink").checked, tools: document.getElementById("inTools").checked,
+        activeB: null, totalB: null, source: "custom_hot_onboard", enabled: true,
+        skills: sk, emaSkills: { ...sk }, obs: 0, ema: +(Object.values(sk).reduce((a,b)=>a+b,0)/6).toFixed(3),
+        upstreamUrl: document.getElementById("inUpstream").value.trim()
+      };
+      const ex = models.find(m => m.id === id);
+      if (ex) Object.assign(ex, entry); else models.push(entry);
+      showToast(`Hot-upserted ${id} into active pool (0 restarts, 0 retraining).`, "ok");
+      evaluate();
+    };
+
+    document.getElementById("landscapeCanvas").addEventListener("mousemove", ev => {
+      const cv = ev.target;
+      const rect = cv.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      let hit = null, bestD = 14;
+      for (const p of landPoints) {
+        const d = Math.hypot(p.x - mx, p.y - my);
+        if (d < bestD) { bestD = d; hit = p; }
+      }
+      const tip = document.getElementById("landTip");
+      if (!hit) { tip.style.display = "none"; return; }
+      const m = hit.m;
+      tip.style.display = "block";
+      tip.style.left = Math.min(rect.width - 260, mx + 12) + "px";
+      tip.style.top = Math.max(8, my - 12) + "px";
+      tip.innerHTML = `<strong>${esc(m.id)}</strong><br/>${esc(m.family)} · ${esc(m.spdx)} (${esc(m.licTier)})<br/>$${m.cost.toFixed(4)}/M (in $${m.inCost} / out $${m.outCost})<br/>Ctx: ${fmtCtx(m.ctx)} ${fmtParams(m) ? "· " + fmtParams(m) : ""} · Score: ${(hit.score * 100).toFixed(1)}%`;
+    });
+    document.getElementById("landscapeCanvas").addEventListener("mouseleave", () => {
+      document.getElementById("landTip").style.display = "none";
+    });
+
     document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
       document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
       btn.classList.add("active");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      if (btn.dataset.tab === "landscape") drawLandscape();
       if (btn.dataset.tab === "pareto") drawPareto();
     });
     document.querySelectorAll(".bench-btn").forEach(btn => btn.onclick = () => {
@@ -532,62 +1102,39 @@
       btn.classList.add("primary");
       drawPareto();
     });
-    const PRESETS = {
-      code: ["Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted. Return valid JSON patch.", 1200, true],
-      sci: ["Prove whether this integral converges and derive the Bayes posterior variance for the quantum likelihood.", 1800, false],
-      long: ["Analyze this 100K-token Kubernetes incident dump and explain why pods OOMKilled after rolling deployment.", 96000, false],
-      sev1: ["SEV-1 critical outage: ingress 502 spike across eu-west cluster, kubectl pods CrashLoopBackOff.", 6000, true],
-      secret: ["Debug curl with Authorization: Bearer sk-1234567890abcdef1234567890 returning 401.", 400, false]
-    };
     document.querySelectorAll(".preset-btn").forEach(btn => btn.onclick = () => {
-      const [txt, tok, st] = PRESETS[btn.dataset.preset];
+      const [txt, tokIdx, st] = PRESETS[btn.dataset.preset];
       document.getElementById("promptInput").value = txt;
-      document.getElementById("tokSlider").value = tok;
+      document.getElementById("tokSlider").value = tokIdx;
       document.getElementById("chkStrict").checked = st;
       evaluate();
     });
-    ["promptInput", "lamSlider", "tokSlider", "chkStrict", "chkEu"].forEach(id => document.getElementById(id).addEventListener("input", evaluate));
+    ["promptInput","lamSlider","tokSlider","chkStrict","chkThink","selLicPolicy"].forEach(id => document.getElementById(id).addEventListener("input", evaluate));
+    document.getElementById("regSearch").addEventListener("input", renderRegistry);
+    document.getElementById("selLandSkill").addEventListener("change", drawLandscape);
+    ["inId","inFam","inTier","inSpdx","inLicTier","inCostIn","inCostOut","inCtx","inQuant","inUpstream","inThink","inTools"].forEach(id => document.getElementById(id).addEventListener("input", updateCurlPreview));
+    [["inCode","lblInCode"],["inSci","lblInSci"],["inRea","lblInRea"],["inLong","lblInLong"],["inCli","lblInCli"],["inGen","lblInGen"]].forEach(([i, l]) => {
+      document.getElementById(i).addEventListener("input", () => {
+        document.getElementById(l).textContent = (+document.getElementById(i).value).toFixed(2);
+        updateCurlPreview();
+      });
+    });
     document.getElementById("btnPass").onclick = () => sendFeedback(true);
     document.getElementById("btnFail").onclick = () => sendFeedback(false);
-    document.getElementById("btnAddModel").onclick = () => {
-      const id = document.getElementById("inId").value.trim();
-      if (!id) return;
-      const skills = { coding: +document.getElementById("inCode").value, science_math: +document.getElementById("inSci").value, reasoning: 0.78, long_context: +document.getElementById("inLong").value, cli_itops: 0.80, general_qa: 0.76 };
-      const existing = models.find(m => m.id === id);
-      const entry = { id, tier: "tier1_fast", quant: document.getElementById("inQuant").value, ctx: +document.getElementById("inCtx").value, cost: +document.getElementById("inCost").value, eu: true, think: false, source: "measured_probe_bullpen", skills, emaSkills: { ...skills }, obs: 400, ema: 0.82 };
-      if (existing) Object.assign(existing, entry); else models.push(entry);
-      document.getElementById("syncStatus").textContent = `Upserted ${id} (0 restarts, 0 retrain).`;
-      evaluate();
-    };
-    document.getElementById("btnSyncOpenRouter").onclick = () => {
-      if (!models.some(m => m.id === "qwen/qwen3-coder-30b-a3b")) {
-        const sk = { coding: 0.91, science_math: 0.70, reasoning: 0.78, long_context: 0.86, cli_itops: 0.84, general_qa: 0.75 };
-        models.push({ id: "qwen/qwen3-coder-30b-a3b", tier: "tier1_fast", quant: "fp8", ctx: 262144, cost: 0.19, eu: true, think: false, source: "openrouter_catalog_sync (unprobed)", skills: sk, emaSkills: { ...sk }, obs: 0, ema: 0.78 });
-      }
-      document.getElementById("syncStatus").textContent = "Simulated OpenRouter metadata sync (+1 model; 0 prompts sent).";
-      evaluate();
-    };
-    document.getElementById("btnExportJson").onclick = () => {
-      const payload = {
-        schema: "sovrouter.model_profiles.v4",
-        models: models.map(m => ({
-          model_id: m.id, tier: m.tier, quant: m.quant, max_ctx_tokens: m.ctx,
-          cost_blended_per_m: m.cost, joules_per_query: 40.0, eu_license_ok: m.eu,
-          supports_thinking: m.think, profile_source: m.source, skills: m.skills,
-          bias: 0.0, obs_count: m.obs, emp_pass_ema: m.ema, skill_ema: m.emaSkills,
-          last_updated_epoch_s: Math.floor(Date.now() / 1000)
-        }))
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "model_profiles_v4.json"; a.click();
-    };
+    document.getElementById("toastClose").onclick = () => document.getElementById("toast").classList.remove("show");
     document.getElementById("btnTheme").onclick = () => {
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
       document.getElementById("btnTheme").textContent = isLight ? "Light Mode" : "Dark Mode";
+      if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
       if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto();
     };
-    window.addEventListener("resize", () => { if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto(); });
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
+      if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto();
+    });
+
+    renderFamilyPills();
     evaluate();
   </script>
 </body>

@@ -10,7 +10,8 @@ Small JSON artifacts and test fixtures ship directly in this Git repository so t
 | `b6_v3_lgbm_stack.json` | `1.20 MB` | Pure-Rust `395`-tree LightGBM + PAVA isotonic stack (`58.7 µs` p50, `1.11e-16` parity) |
 | `b6_v3_parity_fixture.json` | `165 KB` | `200`-prompt Python↔Rust numerical parity verification fixture |
 | `model_profiles_sprout_v4.json` | `12 KB` | `14`-model empirical benchmark fixture from Sprout train split (ready for `--registry`) |
-| `model_profiles_eu_openrouter_v4.json` | `37 KB` | Sample `44`-model catalog after live OpenRouter metadata sync (zero prompts sent) |
+| `model_profiles_openweight_2026.json` | `~65 KB` | `80`-model live Dec 2026 open-weight catalog across `19` families (Mistral 5/4/Small 4/Ministral 3, Qwen4, DeepSeek V4.1, Gemma 4, Nemotron 3.5, `gpt-oss`, GLM-5.3, Kimi K3.2, MiniMax, Granite 4.2, Phi-4, MiMo-V2.6, HY4.1, Step-5, INTELLECT-4, LFM3, Solar Pro 4, plus `eu_blocked` Llama 4 & Codestral) |
+| `model_profiles_eu_openrouter_v4.json` | `~40 KB` | `50`-model strict unmodified Apache-2.0 / MIT open-weight catalog (deduped, zero closed APIs) |
 
 > **Important:** `model_profiles_sprout_v4.json` is an **empirical benchmark fixture**. Before production EU deployment, verify each model's license and set `eu_license_ok` explicitly.
 

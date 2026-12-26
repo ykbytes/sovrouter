@@ -111,3 +111,108 @@ async fn e2e_proxy_routes_sse_preserves_4xx_and_blocks_secrets() {
     assert!(!audit_json.contains("trigger-422"));
     assert!(!audit_json.contains(&fake_tok));
 }
+
+#[tokio::test]
+async fn e2e_bulk_upsert_and_profile_filters() {
+    let cfg = ProxyConfig {
+        listen_addr: "127.0.0.1:0".into(),
+        default_upstream_url: "http://127.0.0.1:8000".into(),
+        ..Default::default()
+    };
+    let mut st = AppState::new(cfg, None);
+    st.admin_token = Some("unit-test-admin-token".into());
+    let state = Arc::new(st);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app(state)).await.unwrap();
+    });
+
+    let client = reqwest::Client::new();
+    let base = format!("http://{addr}");
+
+    // 1. Auth enforced BEFORE JSON parse (invalid JSON + missing bearer -> 401, not 422).
+    let r_unauth = client
+        .post(format!("{base}/admin/models/bulk"))
+        .body("not-json")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r_unauth.status(), 401);
+
+    // 2. Bulk upsert Mistral + Qwen4 + DeepSeek + blocked Llama-4.
+    let bulk = json!([
+        {
+            "model_id": "mistralai/mistral-small-2603",
+            "family": "mistralai",
+            "license_spdx": "Apache-2.0",
+            "license_tier": "permissive_eu",
+            "tier": "tier2_mid",
+            "quant": "fp8",
+            "max_ctx_tokens": 262144,
+            "cost_blended_per_m": 0.2625,
+            "eu_license_ok": true,
+            "supports_thinking": true,
+            "upstream_url": "http://127.0.0.1:9002",
+            "skills": {"coding":0.86,"science_math":0.82,"reasoning":0.84,"long_context":0.80,"cli_itops":0.83,"general_qa":0.84}
+        },
+        {
+            "model_id": "qwen/qwen4-35b-a3b",
+            "family": "qwen",
+            "license_spdx": "Apache-2.0",
+            "license_tier": "permissive_eu",
+            "tier": "tier1_fast",
+            "quant": "fp8",
+            "max_ctx_tokens": 1048576,
+            "cost_blended_per_m": 0.0525,
+            "eu_license_ok": true,
+            "supports_thinking": true,
+            "skills": {"coding":0.85,"science_math":0.78,"reasoning":0.80,"long_context":0.90,"cli_itops":0.84,"general_qa":0.82}
+        },
+        {
+            "model_id": "meta-llama/llama-4-scout",
+            "family": "meta-llama",
+            "license_tier": "eu_blocked",
+            "tier": "tier1_fast",
+            "quant": "fp8",
+            "max_ctx_tokens": 1310720,
+            "cost_blended_per_m": 0.01,
+            "eu_license_ok": false,
+            "supports_thinking": false,
+            "skills": {"coding":0.99,"science_math":0.99,"reasoning":0.99,"long_context":0.99,"cli_itops":0.99,"general_qa":0.99}
+        }
+    ]);
+    let r_ok = client
+        .post(format!("{base}/admin/models/bulk"))
+        .header("Authorization", "Bearer unit-test-admin-token")
+        .json(&bulk)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r_ok.status(), 200);
+    let ok_json: Value = r_ok.json().await.unwrap();
+    assert_eq!(ok_json["total_models"], 3);
+
+    // 3. Family filter on GET /v1/models/profiles
+    let r_fam = client
+        .get(format!("{base}/v1/models/profiles?family=mistralai"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r_fam.status(), 200);
+    let fam_json: Value = r_fam.json().await.unwrap();
+    assert_eq!(fam_json["models"].as_array().unwrap().len(), 1);
+    assert_eq!(fam_json["models"][0]["model_id"], "mistralai/mistral-small-2603");
+
+    // 4. Route picks from open-weight pool and honors per-model upstream_url when Mistral wins.
+    let r_route = client
+        .post(format!("{base}/v1/route"))
+        .json(&json!({"prompt": "SEV-1 outage on ingress cluster, diagnose root cause"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r_route.status(), 200);
+    let d: Value = r_route.json().await.unwrap();
+    assert_eq!(d["model_id"], "mistralai/mistral-small-2603");
+    assert_eq!(d["replica"], "http://127.0.0.1:9002");
+}

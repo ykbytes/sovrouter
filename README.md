@@ -84,14 +84,16 @@ export SOVROUTER_ADMIN_TOKEN="replace-with-a-strong-secret"
   --upstream http://127.0.0.1:8000 \
   --b2 models/b2_v3_tfidf_logreg.json \
   --b6 models/b6_v3_lgbm_stack.json \
-  --registry models/model_profiles_sprout_v4.json
+  --registry models/model_profiles_openweight_2026.json
 ```
 
-Check health and inspect loaded models:
+> **Live December 2026 Open-Weight Catalog:** `models/model_profiles_openweight_2026.json` ships with **80 canonical open-weight models across 19 families** — Mistral (`mistral-5-flash`, `mistral-5-nano`, `mistral-large-4-0`, `mistral-small-2603`, `ministral-3/8/14b`), Qwen4 (`qwen4-35b-a3b`, `qwen3.8-27b`), DeepSeek (`deepseek-v4.1-flash-1214`), Gemma 4 (`26b-a4b`, `31b`), NVIDIA Nemotron 3.5 (`lightning`, `super-vl`, `ultra-550b`), OpenAI `gpt-oss-20b/120b`, Z.ai GLM (`5.3-flash`, `5.3`), Kimi K3.2, MiniMax M3.1/M4, IBM Granite 4.2-8B, Microsoft Phi-4, Xiaomi MiMo-V2.6, Tencent HY4.1, Step-5, INTELLECT-4, LiquidAI LFM3, Upstage Solar Pro 4, plus explicit `eu_blocked` flags for Llama 4 & Codestral (`MNPL`). Use `models/model_profiles_eu_openrouter_v4.json` for strict Apache-2.0 / MIT only (50 models). See [`examples/`](examples/README.md) to run offline or against a local vLLM pool.
+
+Check health and inspect loaded models (filterable by `?family=`, `?license_tier=`, `?min_ctx=`, `?thinking=`):
 
 ```bash
 curl -s http://127.0.0.1:8088/readyz
-curl -s http://127.0.0.1:8088/v1/models/profiles | head -c 400
+curl -s "http://127.0.0.1:8088/v1/models/profiles?family=mistralai" | head -c 400
 ```
 
 ### 3. Route a request (OpenAI-compatible)
@@ -137,17 +139,23 @@ curl -s -X POST http://127.0.0.1:8088/admin/feedback \
 ### 5. Sync new public model prices & context limits (zero prompts sent)
 
 ```bash
+# Refresh all Dec 2026+ open-weight families (fail-closed EU license tiers)
 python3 -m training.sovrouter.sync_openrouter_catalog \
-  --in-registry models/model_profiles_sprout_v4.json \
+  --out models/model_profiles_openweight_2026.json \
+  --eu-policy all --max-new 80
+
+# Strict unmodified Apache-2.0 / MIT only, optionally hot-pushed via POST /admin/models/bulk
+python3 -m training.sovrouter.sync_openrouter_catalog \
   --out models/model_profiles_eu_openrouter_v4.json \
-  --eu-only --max-new 30
+  --eu-policy permissive --max-new 50 \
+  --push-to-proxy http://127.0.0.1:8088
 ```
 
-> **Note:** OpenRouter's public `/api/v1/models` endpoint requires no API key and never receives user prompts. Newly discovered models start marked `openrouter_catalog_sync_unprobed` with conservative `eu_license_ok` hints — operators must verify licensing and score them with a ~400-query probe before production use.
+> **Note:** OpenRouter's public `/api/v1/models` endpoint requires no API key and never receives user prompts. Newly discovered models start marked `openrouter_catalog_sync_unprobed` with conservative `license_tier` flags (`permissive_eu` / `review_required` / `eu_blocked`) — operators must verify licensing and score them with a ~400-query probe before production use.
 
 ### 6. Open the Interactive Control Plane UI
 
-Open [`ui/index.html`](ui/index.html) directly in any browser (or serve it with `python3 -m http.server`). It is **100% self-contained** — zero external CDNs, zero telemetry, dark & light mode, with a live Route Simulator, Model Onboarding tab, and interactive measured Pareto frontier charts.
+Open [`ui/index.html`](ui/index.html) directly in any browser (or serve it with `python3 -m http.server`). It is **100% self-contained** — zero external CDNs, zero telemetry, dark & light mode — with a live Dec 2026 Open-Weight **Route Simulator** (`128` to `1M` tokens, family pills, license policy switcher), **Sync Live OpenRouter** & offline **Import JSON** buttons, **Hot-Onboard Custom / Local vLLM Model** form with auto-generated `curl`, an interactive **Open-Weight Cost vs. Capability Landscape**, and measured `v4.0` Pareto frontier charts.
 
 ---
 

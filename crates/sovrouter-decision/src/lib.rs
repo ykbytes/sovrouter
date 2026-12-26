@@ -89,13 +89,13 @@ impl BudgetEnforcer {
     }
 }
 
-/// Default model ID per tier matching `configs/model_pool_eu.json` (Apache-2.0 / MIT).
+/// Default model ID per tier matching `configs/model_pool_eu.json` (verified Apache-2.0 / MIT).
 pub fn default_model_for_tier(tier: Tier) -> &'static str {
     match tier {
-        Tier::Tier0CpuNano => "Qwen/Qwen3-4B",
-        Tier::Tier1Fast => "Qwen/Qwen3.5-9B",
-        Tier::Tier2Mid => "Qwen/Qwen3.8-27B",
-        Tier::Tier3Frontier => "deepseek-ai/DeepSeek-V4-Flash",
+        Tier::Tier0CpuNano => "mistralai/ministral-8b-2512",
+        Tier::Tier1Fast => "qwen/qwen4-35b-a3b",
+        Tier::Tier2Mid => "mistralai/mistral-small-2603",
+        Tier::Tier3Frontier => "deepseek/deepseek-v4.1-flash-1214",
     }
 }
 

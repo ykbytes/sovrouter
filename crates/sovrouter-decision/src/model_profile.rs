@@ -101,7 +101,7 @@ pub fn select_best_model<'a>(
     let mut best: Option<(usize, &'a ModelProfile, f32, f32)> = None;
 
     for (idx, m) in registry.models.iter().enumerate() {
-        if !m.eu_license_ok {
+        if !m.eu_license_ok || m.license_tier.eq_ignore_ascii_case("eu_blocked") {
             continue;
         }
         if m.max_ctx_tokens < est_tokens {
@@ -197,7 +197,62 @@ pub fn upsert_profile(registry: &mut ModelProfileRegistry, profile: ModelProfile
 mod tests {
     use super::*;
 
+    fn make_test_profile(
+        id: &str,
+        tier: Tier,
+        quant: QuantFormat,
+        ctx: usize,
+        cost: f32,
+        joules: f32,
+        skills: SkillVector,
+    ) -> ModelProfile {
+        ModelProfile {
+            model_id: id.into(),
+            tier,
+            quant,
+            max_ctx_tokens: ctx,
+            cost_blended_per_m: cost,
+            joules_per_query: joules,
+            eu_license_ok: true,
+            supports_thinking: false,
+            profile_source: "unit_test".into(),
+            skills,
+            bias: 0.0,
+            obs_count: 0,
+            emp_pass_ema: 0.5,
+            skill_ema: SkillVector::default(),
+            last_updated_epoch_s: 0,
+            family: String::new(),
+            license_spdx: String::new(),
+            license_tier: String::new(),
+            active_params_b: None,
+            total_params_b: None,
+            input_cost_per_m: None,
+            output_cost_per_m: None,
+            supports_tools: false,
+            open_weights: true,
+            upstream_url: None,
+        }
+    }
+
     fn sample_registry() -> ModelProfileRegistry {
+        let mut sci = make_test_profile(
+            "sci-mid",
+            Tier::Tier2Mid,
+            QuantFormat::Fp8,
+            131_072,
+            0.90,
+            120.0,
+            SkillVector {
+                coding: 0.55,
+                science_math: 0.95,
+                reasoning: 0.90,
+                long_context: 0.92,
+                cli_itops: 0.60,
+                general_qa: 0.80,
+            },
+        );
+        sci.supports_thinking = true;
         ModelProfileRegistry {
             schema: "sovrouter.model_profiles.v4".into(),
             version: "test".into(),
@@ -207,17 +262,14 @@ mod tests {
             ema_alpha: 0.15,
             min_obs_blend: 10.0,
             models: vec![
-                ModelProfile {
-                    model_id: "coder-small".into(),
-                    tier: Tier::Tier1Fast,
-                    quant: QuantFormat::Fp8,
-                    max_ctx_tokens: 16_384,
-                    cost_blended_per_m: 0.30,
-                    joules_per_query: 30.0,
-                    eu_license_ok: true,
-                    supports_thinking: false,
-                    profile_source: "unit_test".into(),
-                    skills: SkillVector {
+                make_test_profile(
+                    "coder-small",
+                    Tier::Tier1Fast,
+                    QuantFormat::Fp8,
+                    16_384,
+                    0.30,
+                    30.0,
+                    SkillVector {
                         coding: 0.90,
                         science_math: 0.30,
                         reasoning: 0.50,
@@ -225,47 +277,16 @@ mod tests {
                         cli_itops: 0.70,
                         general_qa: 0.55,
                     },
-                    bias: 0.0,
-                    obs_count: 0,
-                    emp_pass_ema: 0.5,
-                    skill_ema: SkillVector::default(),
-                    last_updated_epoch_s: 0,
-                },
-                ModelProfile {
-                    model_id: "sci-mid".into(),
-                    tier: Tier::Tier2Mid,
-                    quant: QuantFormat::Fp8,
-                    max_ctx_tokens: 131_072,
-                    cost_blended_per_m: 0.90,
-                    joules_per_query: 120.0,
-                    eu_license_ok: true,
-                    supports_thinking: true,
-                    profile_source: "unit_test".into(),
-                    skills: SkillVector {
-                        coding: 0.55,
-                        science_math: 0.95,
-                        reasoning: 0.90,
-                        long_context: 0.92,
-                        cli_itops: 0.60,
-                        general_qa: 0.80,
-                    },
-                    bias: 0.0,
-                    obs_count: 0,
-                    emp_pass_ema: 0.5,
-                    skill_ema: SkillVector::default(),
-                    last_updated_epoch_s: 0,
-                },
-                ModelProfile {
-                    model_id: "q4-noncompliant".into(),
-                    tier: Tier::Tier0CpuNano,
-                    quant: QuantFormat::Q4Km,
-                    max_ctx_tokens: 32_768,
-                    cost_blended_per_m: 0.05,
-                    joules_per_query: 5.0,
-                    eu_license_ok: true,
-                    supports_thinking: false,
-                    profile_source: "unit_test".into(),
-                    skills: SkillVector {
+                ),
+                sci,
+                make_test_profile(
+                    "q4-noncompliant",
+                    Tier::Tier0CpuNano,
+                    QuantFormat::Q4Km,
+                    32_768,
+                    0.05,
+                    5.0,
+                    SkillVector {
                         coding: 0.80,
                         science_math: 0.80,
                         reasoning: 0.80,
@@ -273,12 +294,7 @@ mod tests {
                         cli_itops: 0.80,
                         general_qa: 0.80,
                     },
-                    bias: 0.0,
-                    obs_count: 0,
-                    emp_pass_ema: 0.5,
-                    skill_ema: SkillVector::default(),
-                    last_updated_epoch_s: 0,
-                },
+                ),
             ],
         }
     }
@@ -329,24 +345,131 @@ mod tests {
         let mut reg = sample_registry();
         let scan = FullScanSignals { byte_len: 400, code_fences: 2, ..Default::default() };
         let q_code = SkillVector { coding: 0.95, general_qa: 0.05, ..Default::default() };
-        upsert_profile(&mut reg, ModelProfile {
-            model_id: "new-eu-coder-8b".into(),
-            tier: Tier::Tier1Fast,
-            quant: QuantFormat::Fp8,
-            max_ctx_tokens: 131_072,
-            cost_blended_per_m: 0.18,
-            joules_per_query: 20.0,
-            eu_license_ok: true,
-            supports_thinking: false,
-            profile_source: "measured_probe_bullpen".into(),
-            skills: SkillVector { coding: 0.97, cli_itops: 0.85, ..Default::default() },
-            bias: 0.2,
-            obs_count: 400,
-            emp_pass_ema: 0.90,
-            skill_ema: SkillVector { coding: 0.97, cli_itops: 0.85, ..Default::default() },
-            last_updated_epoch_s: 1798300000,
-        });
+        let mut new_m = make_test_profile(
+            "new-eu-coder-8b",
+            Tier::Tier1Fast,
+            QuantFormat::Fp8,
+            131_072,
+            0.18,
+            20.0,
+            SkillVector { coding: 0.97, cli_itops: 0.85, ..Default::default() },
+        );
+        new_m.profile_source = "measured_probe_bullpen".into();
+        new_m.bias = 0.2;
+        new_m.obs_count = 400;
+        new_m.emp_pass_ema = 0.90;
+        new_m.skill_ema = SkillVector { coding: 0.97, cli_itops: 0.85, ..Default::default() };
+        new_m.last_updated_epoch_s = 1798300000;
+        upsert_profile(&mut reg, new_m);
         let (_, picked, _, _) = select_best_model(&reg, &scan, Strictness::ToolCallMcp, 0.40, Tier::Tier1Fast, true, None, &q_code).unwrap();
         assert_eq!(picked.model_id, "new-eu-coder-8b");
+    }
+
+    #[test]
+    fn modern_openweight_catalog_routes_mistral_qwen_deepseek_and_blocks_eu_blocked() {
+        let mut mistral = make_test_profile(
+            "mistralai/mistral-small-2603",
+            Tier::Tier2Mid,
+            QuantFormat::Fp8,
+            262_144,
+            0.2625,
+            60.0,
+            SkillVector { coding: 0.86, science_math: 0.82, reasoning: 0.84, long_context: 0.80, cli_itops: 0.83, general_qa: 0.84 },
+        );
+        mistral.family = "mistralai".into();
+        mistral.license_spdx = "Apache-2.0".into();
+        mistral.license_tier = "permissive_eu".into();
+        mistral.supports_thinking = true;
+
+        let mut qwen = make_test_profile(
+            "qwen/qwen4-35b-a3b",
+            Tier::Tier1Fast,
+            QuantFormat::Fp8,
+            1_048_576,
+            0.0525,
+            25.0,
+            SkillVector { coding: 0.85, science_math: 0.78, reasoning: 0.80, long_context: 0.90, cli_itops: 0.84, general_qa: 0.82 },
+        );
+        qwen.family = "qwen".into();
+        qwen.license_spdx = "Apache-2.0".into();
+        qwen.license_tier = "permissive_eu".into();
+
+        let mut ds = make_test_profile(
+            "deepseek/deepseek-v4.1-flash-1214",
+            Tier::Tier3Frontier,
+            QuantFormat::Fp8,
+            1_048_576,
+            0.04,
+            140.0,
+            SkillVector { coding: 0.95, science_math: 0.92, reasoning: 0.94, long_context: 0.93, cli_itops: 0.92, general_qa: 0.88 },
+        );
+        ds.family = "deepseek".into();
+        ds.license_spdx = "MIT".into();
+        ds.license_tier = "permissive_eu".into();
+        ds.supports_thinking = true;
+
+        let mut gpt_oss = make_test_profile(
+            "openai/gpt-oss-120b",
+            Tier::Tier3Frontier,
+            QuantFormat::Fp8,
+            131_072,
+            0.1575,
+            110.0,
+            SkillVector { coding: 0.90, science_math: 0.91, reasoning: 0.92, long_context: 0.72, cli_itops: 0.84, general_qa: 0.89 },
+        );
+        gpt_oss.family = "gpt-oss".into();
+        gpt_oss.license_spdx = "Apache-2.0".into();
+        gpt_oss.license_tier = "permissive_eu".into();
+        gpt_oss.supports_thinking = true;
+
+        // Even if eu_license_ok were erroneously true, license_tier == "eu_blocked" MUST fail closed.
+        let mut llama_blocked = make_test_profile(
+            "meta-llama/llama-4-scout",
+            Tier::Tier1Fast,
+            QuantFormat::Fp8,
+            1_310_720,
+            0.01,
+            1.0,
+            SkillVector { coding: 0.99, science_math: 0.99, reasoning: 0.99, long_context: 0.99, cli_itops: 0.99, general_qa: 0.99 },
+        );
+        llama_blocked.family = "meta-llama".into();
+        llama_blocked.license_tier = "eu_blocked".into();
+
+        let mut codestral_blocked = make_test_profile(
+            "mistralai/codestral-2508",
+            Tier::Tier1Fast,
+            QuantFormat::Fp8,
+            256_000,
+            0.01,
+            1.0,
+            SkillVector { coding: 0.99, science_math: 0.99, reasoning: 0.99, long_context: 0.99, cli_itops: 0.99, general_qa: 0.99 },
+        );
+        codestral_blocked.family = "mistralai".into();
+        codestral_blocked.license_spdx = "MNPL".into();
+        codestral_blocked.license_tier = "eu_blocked".into();
+
+        let reg = ModelProfileRegistry {
+            schema: "sovrouter.model_profiles.v4".into(),
+            version: "openweight-2026".into(),
+            skill_scale: 4.0,
+            lambda_cost: 0.25,
+            lambda_joules: 0.0005,
+            ema_alpha: 0.05,
+            min_obs_blend: 25.0,
+            models: vec![mistral, qwen, ds, gpt_oss, llama_blocked, codestral_blocked],
+        };
+
+        // 1M-token prompt (4 MB) filters out 131K/262K models and blocks eu_blocked Llama-4/Codestral.
+        let long_scan = FullScanSignals { byte_len: 3_600_000, ..Default::default() };
+        let q_long = SkillVector { long_context: 0.7, cli_itops: 0.3, ..Default::default() };
+        let (_, picked_long, _, _) = select_best_model(&reg, &long_scan, Strictness::FreeText, 0.75, Tier::Tier1Fast, true, None, &q_long).unwrap();
+        assert!(matches!(picked_long.model_id.as_str(), "qwen/qwen4-35b-a3b" | "deepseek/deepseek-v4.1-flash-1214"));
+        assert_ne!(picked_long.license_tier, "eu_blocked");
+
+        // Short prompt with allow_tier3=false picks Qwen4 or Mistral Small 4, never eu_blocked.
+        let short_scan = FullScanSignals { byte_len: 512, code_fences: 2, ..Default::default() };
+        let q_code = SkillVector { coding: 0.85, cli_itops: 0.15, ..Default::default() };
+        let (_, picked_short, _, _) = select_best_model(&reg, &short_scan, Strictness::ToolCallMcp, 0.45, Tier::Tier1Fast, false, None, &q_code).unwrap();
+        assert!(matches!(picked_short.model_id.as_str(), "qwen/qwen4-35b-a3b" | "mistralai/mistral-small-2603"));
     }
 }

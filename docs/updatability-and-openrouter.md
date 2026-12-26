@@ -23,12 +23,20 @@ New open-weight models, price drops, and thinking-mode variants ship every week.
 ## 3. Running `sync_openrouter_catalog.py`
 
 ```bash
+# Full Dec 2026 open-weight catalog (80 canonical models across 19 families)
 python3 -m training.sovrouter.sync_openrouter_catalog \
-  --in-registry models/model_profiles_sprout_v4.json \
+  --out models/model_profiles_openweight_2026.json \
+  --eu-policy all --max-new 80
+
+# Strict unmodified Apache-2.0 / MIT only (50 models) + live proxy bulk reload
+python3 -m training.sovrouter.sync_openrouter_catalog \
   --out models/model_profiles_eu_openrouter_v4.json \
-  --eu-only --max-new 30
+  --eu-policy permissive --max-new 50 \
+  --push-to-proxy http://127.0.0.1:8088
 ```
 
-- Existing measured models have **only** `cost_blended_per_m`, `max_ctx_tokens`, `supports_thinking`, and `last_updated_epoch_s` refreshed — their measured `skills` and online `skill_ema` are preserved.
-- Newly discovered models are marked `"profile_source": "openrouter_catalog_sync_unprobed"` with neutral `0.5` skill priors until probed.
-- Note: `models/model_profiles_sprout_v4.json` is an **empirical benchmark fixture** containing Sprout models; verify `eu_license_ok` manually before production EU deployment.
+- Automatically excludes negative-price router entries (e.g., `nvidia/switchyard`) and deduplicates `:free` / `:batch` / `:tee` / `:exacto` aliases (use `--keep-variants` to retain them).
+- Existing measured models have **only** pricing, `max_ctx_tokens`, `supports_thinking`, `supports_tools`, and `last_updated_epoch_s` refreshed — their measured `skills` and online `skill_ema` are preserved.
+- Flagship Dec 2026 open-weight checkpoints receive documented cold-start priors (`"profile_source": "openrouter_live_sync+public_prior_2026"`); newly discovered models start as `"openrouter_catalog_sync_unprobed"` until scored by a `~400`-query probe.
+- Assigns conservative `license_tier` values (`permissive_eu`, `review_required`, `eu_blocked`). Models tagged `eu_blocked` (e.g. Llama 4 EU multimodal, Codestral MNPL) are fail-closed blocked in Rust even if `eu_license_ok` is toggled.
+- Supports offline/air-gapped snapshots via `--source-file <path>`, custom local vLLM/SGLang registration via `--add-custom-model-json <path>`, and filtered reads via `GET /v1/models/profiles?family=mistralai&license_tier=permissive_eu&min_ctx=200000&thinking=true`.

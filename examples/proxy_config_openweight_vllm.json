@@ -1,0 +1,21 @@
+{
+  "listen_addr": "0.0.0.0:8088",
+  "default_upstream_url": "http://127.0.0.1:8001",
+  "tier_upstream_urls": {
+    "tier0_cpu_nano": "http://127.0.0.1:8000",
+    "tier1_fast": "http://127.0.0.1:8001",
+    "tier2_mid": "http://127.0.0.1:8002",
+    "tier3_frontier": "http://127.0.0.1:8003"
+  },
+  "crc_threshold": 0.45,
+  "compress_above_bytes": 32768,
+  "compress_target_bytes": 16384,
+  "shadow_mode": false,
+  "policy": {
+    "sev1_min_tier": "tier2_mid",
+    "chunk_map_reduce_min_tier": "tier1_fast",
+    "secret_cred_action_block": true,
+    "strict_schema_min_quant": "fp8"
+  },
+  "tenant_salt_hex": "0102030405060708090a0b0c0d0e0f10"
+}

@@ -5,7 +5,7 @@
 
 use axum::{
     body::Body,
-    extract::State,
+    extract::{Query, State},
     http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -389,6 +389,11 @@ fn evaluate_request(
                 ) {
                     d.tier = prof.tier;
                     d.model_id = Some(prof.model_id.clone());
+                    if let Some(ref u) = prof.upstream_url {
+                        if !u.trim().is_empty() {
+                            d.replica = Some(u.trim().to_string());
+                        }
+                    }
                     if !prof.supports_thinking && !scan.sev1_hit {
                         d.enable_thinking = false;
                         d.reasoning_effort = "none".into();
@@ -399,7 +404,9 @@ fn evaluate_request(
         }
         d
     };
-    decision.replica = Some(state.upstream_for_tier(decision.tier).to_string());
+    if decision.replica.is_none() {
+        decision.replica = Some(state.upstream_for_tier(decision.tier).to_string());
+    }
 
     // Update Prometheus metrics.
     state.metrics.requests_total.fetch_add(1, Ordering::Relaxed);
@@ -485,10 +492,46 @@ fn check_admin_auth(state: &AppState, headers: &HeaderMap) -> bool {
     }
 }
 
-pub async fn list_model_profiles(State(state): State<Arc<AppState>>) -> Response {
+#[derive(Debug, Default, Deserialize)]
+pub struct ProfileListQuery {
+    pub family: Option<String>,
+    pub license_tier: Option<String>,
+    pub min_ctx: Option<usize>,
+    pub thinking: Option<bool>,
+}
+
+pub async fn list_model_profiles(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<ProfileListQuery>,
+) -> Response {
     match state.registry.read() {
         Ok(g) => match g.as_ref() {
-            Some(reg) => (StatusCode::OK, Json(reg.clone())).into_response(),
+            Some(reg) => {
+                let mut out = reg.clone();
+                if let Some(ref fam) = q.family {
+                    let f_low = fam.trim().to_ascii_lowercase();
+                    if !f_low.is_empty() {
+                        out.models.retain(|m| {
+                            m.family.to_ascii_lowercase() == f_low
+                                || m.model_id.to_ascii_lowercase().starts_with(&f_low)
+                        });
+                    }
+                }
+                if let Some(ref lt) = q.license_tier {
+                    let l_low = lt.trim().to_ascii_lowercase();
+                    if !l_low.is_empty() {
+                        out.models
+                            .retain(|m| m.license_tier.eq_ignore_ascii_case(&l_low));
+                    }
+                }
+                if let Some(min_ctx) = q.min_ctx {
+                    out.models.retain(|m| m.max_ctx_tokens >= min_ctx);
+                }
+                if let Some(think) = q.thinking {
+                    out.models.retain(|m| m.supports_thinking == think);
+                }
+                (StatusCode::OK, Json(out)).into_response()
+            }
             None => (
                 StatusCode::OK,
                 Json(json!({"schema": "sovrouter.model_profiles.v4", "models": []})),
@@ -528,6 +571,50 @@ pub async fn admin_upsert_profile(
     let mid = profile.model_id.clone();
     upsert_profile(reg, profile);
     (StatusCode::OK, Json(json!({"status": "upserted", "model_id": mid, "total_models": reg.models.len()}))).into_response()
+}
+
+pub async fn admin_bulk_upsert_profiles(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    raw: axum::body::Bytes,
+) -> Response {
+    if !check_admin_auth(&state, &headers) {
+        return (StatusCode::UNAUTHORIZED, Json(json!({"error": "unauthorized"}))).into_response();
+    }
+    let profiles: Vec<ModelProfile> = if let Ok(reg_in) = serde_json::from_slice::<ModelProfileRegistry>(&raw) {
+        reg_in.models
+    } else if let Ok(arr) = serde_json::from_slice::<Vec<ModelProfile>>(&raw) {
+        arr
+    } else {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({"error": "expected ModelProfileRegistry object or array of ModelProfile"})),
+        )
+            .into_response();
+    };
+    let mut g = match state.registry.write() {
+        Ok(g) => g,
+        Err(_) => return (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": "registry lock poisoned"}))).into_response(),
+    };
+    let reg = g.get_or_insert_with(|| ModelProfileRegistry {
+        schema: "sovrouter.model_profiles.v4".into(),
+        version: "live".into(),
+        skill_scale: 3.5,
+        lambda_cost: 0.25,
+        lambda_joules: 0.0005,
+        ema_alpha: 0.05,
+        min_obs_blend: 25.0,
+        models: Vec::new(),
+    });
+    let upserted = profiles.len();
+    for p in profiles {
+        upsert_profile(reg, p);
+    }
+    (
+        StatusCode::OK,
+        Json(json!({"status": "bulk_upserted", "upserted": upserted, "total_models": reg.models.len()})),
+    )
+        .into_response()
 }
 
 pub async fn admin_feedback(
@@ -818,6 +905,7 @@ pub fn app(state: Arc<AppState>) -> Router {
         .route("/v1/route", post(route))
         .route("/v1/models/profiles", get(list_model_profiles))
         .route("/admin/models/profile", post(admin_upsert_profile))
+        .route("/admin/models/bulk", post(admin_bulk_upsert_profiles))
         .route("/admin/feedback", post(admin_feedback))
         .route("/healthz", get(healthz))
         .route("/readyz", get(readyz))
