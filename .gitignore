@@ -1,0 +1,25 @@
+# Build outputs
+/target/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+*.secret
+*.pem
+*.key
+
+# Local model/dataset scratch downloads
+/work/
+/data/
+*.onnx
+*.pt
+*.safetensors
+*.bin
+*.jsonl.gz
+
+# OS / editor noise
+.DS_Store
+*.swp
+.vscode/
+.idea/

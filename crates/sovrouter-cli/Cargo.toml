@@ -1,0 +1,23 @@
+[package]
+name = "sovrouter-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sovrouter-cli"
+path = "src/main.rs"
+
+[dependencies]
+axum = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sovrouter-decision = { path = "../sovrouter-decision" }
+sovrouter-features = { path = "../sovrouter-features" }
+sovrouter-proxy = { path = "../sovrouter-proxy" }
+sovrouter-sanitize = { path = "../sovrouter-sanitize" }
+sovrouter-stage0 = { path = "../sovrouter-stage0" }
+sovrouter-types = { path = "../sovrouter-types" }
+thiserror = { workspace = true }
+tokio = { workspace = true }

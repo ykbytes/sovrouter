@@ -1,0 +1,10 @@
+[package]
+name = "sovrouter-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hmac = { workspace = true }
+moka = { workspace = true }
+sha2 = { workspace = true }

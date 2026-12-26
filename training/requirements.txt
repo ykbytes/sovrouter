@@ -1,0 +1,19 @@
+# Core data, feature engineering, calibration, and catalog sync
+numpy>=1.26,<3
+scipy>=1.11
+scikit-learn>=1.4
+lightgbm>=4.3
+pyyaml>=6.0
+drain3>=0.9.11
+datasets>=2.19
+huggingface_hub>=0.24
+
+# GPU neural training & ONNX export (Stage 1)
+torch>=2.3
+transformers>=4.48
+onnx>=1.16
+onnxruntime>=1.18
+
+# Plotting & testing
+matplotlib>=3.8
+pytest>=8.0

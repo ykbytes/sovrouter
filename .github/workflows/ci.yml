@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+      - name: Verify pure-Rust B6 numerical parity (<= 1e-5)
+        run: |
+          cargo run --bin sovrouter-cli -- parity-b6 \
+            --b2 models/b2_v3_tfidf_logreg.json \
+            --b6 models/b6_v3_lgbm_stack.json \
+            --fixture models/b6_v3_parity_fixture.json \
+            --tol 1e-5
+      - name: Lint EU safety policy
+        run: cargo run --bin sovrouter-cli -- policy-lint --path policy/floors.yaml
+
+  hygiene-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test deps
+        run: python -m pip install pyyaml
+      - name: Validate YAML, JSON, and Python syntax
+        run: |
+          python - <<'PY'
+          import json, py_compile, yaml
+          from pathlib import Path
+          for p in Path(".").rglob("*.yaml"):
+              if ".git" in p.parts:
+                  continue
+              list(yaml.safe_load_all(p.read_text(encoding="utf-8")))
+          for p in Path(".").rglob("*.json"):
+              if ".git" in p.parts:
+                  continue
+              json.loads(p.read_text(encoding="utf-8"))
+          for root in ("training", "data_pipeline", "scripts", "tests"):
+              for p in Path(root).rglob("*.py"):
+                  py_compile.compile(str(p), doraise=True)
+          print("All YAML, JSON, and Python files valid.")
+          PY
+      - name: Run fail-closed license check
+        run: python scripts/check_licenses.py .
+      - name: Run hygiene unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Secret leak check
+        run: |
+          ! git grep -nE "github_pat_[A-Za-z0-9_]{10,}|gho_[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|hf_[A-Za-z0-9]{20,}|oc_sk_[A-Za-z0-9_]{10,}|sk-or-[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH|PRIVATE)" -- . ':!.github/workflows/ci.yml'

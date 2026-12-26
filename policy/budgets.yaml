@@ -1,0 +1,4 @@
+budgets:
+  per_request_usd: 0.01
+  per_tenant_daily_usd: 5.0
+  global_daily_usd: 500.0

@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sovrouter-types",
+    "crates/sovrouter-features",
+    "crates/sovrouter-sanitize",
+    "crates/sovrouter-stage0",
+    "crates/sovrouter-decision",
+    "crates/sovrouter-telemetry",
+    "crates/sovrouter-runtime-ort",
+    "crates/sovrouter-runtime-tract",
+    "crates/sovrouter-pool",
+    "crates/sovrouter-cache",
+    "crates/sovrouter-proxy",
+    "crates/sovrouter-cli",
+]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+version = "0.1.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev-fast]
+inherits = "release"
+lto = "thin"
+codegen-units = 4
+strip = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "2"
+aho-corasick = "1.1"
+regex-automata = "0.4"
+memchr = "2"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+unicode-normalization = "0.1"
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+hyper = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+dashmap = "6"
+moka = { version = "0.12", features = ["sync", "future"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+bytes = "1"
+secrecy = "0.10"
+zeroize = "1"
+clap = { version = "4", features = ["derive"] }
+metrics = "0.24"
+ort = { version = "=2.0.0-rc.15", features = ["tls-rustls"] }
+tract-onnx = "0.23"

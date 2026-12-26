@@ -1,0 +1,2622 @@
+{
+  "schema": "sovrouter_v4_model_profile_ablation",
+  "measured": true,
+  "seed": 1337,
+  "device": "cuda",
+  "lmarena_excluded": true,
+  "clean_real_rows": 247022,
+  "benchmarks": {
+    "RouterBench": {
+      "n_train": 27557,
+      "n_val": 1353,
+      "n_test": 3255,
+      "n_models": 11,
+      "models": [
+        "mistralai/mistral-7b-chat",
+        "WizardLM/WizardLM-13B-V1.2",
+        "mistralai/mixtral-8x7b-chat",
+        "meta/code-llama-instruct-34b-chat",
+        "zero-one-ai/Yi-34B-Chat",
+        "meta/llama-2-70b-chat",
+        "claude-instant-v1",
+        "gpt-3.5-turbo-1106",
+        "claude-v1",
+        "claude-v2",
+        "gpt-4-1106-preview"
+      ],
+      "always_best_mid": {
+        "policy": "Always-Best-Mid (zero-one-ai/Yi-34B-Chat)",
+        "n": 3255,
+        "mean_perf": 0.6842,
+        "mean_cost": 1.03531
+      },
+      "always_best_overall": {
+        "policy": "Always-Best-Overall (gpt-4-1106-preview)",
+        "n": 3255,
+        "mean_perf": 0.8275,
+        "mean_cost": 20.45438
+      },
+      "oracle_cheapest_max": {
+        "policy": "Oracle-Cheapest-Max",
+        "n": 3255,
+        "mean_perf": 0.9662,
+        "mean_cost": 1.2369
+      },
+      "scalar_p_hard_tiers": [
+        "mistralai/mixtral-8x7b-chat",
+        "zero-one-ai/Yi-34B-Chat",
+        "gpt-3.5-turbo-1106",
+        "gpt-4-1106-preview"
+      ],
+      "scalar_p_hard_best_ge_mid": {
+        "policy": "scalar_p_hard_thr_0.80",
+        "n": 3255,
+        "mean_perf": 0.6735,
+        "mean_cost": 2.19389,
+        "delta_perf_pp": -1.07,
+        "delta_cost_pct": 111.91
+      },
+      "scalar_p_hard_sweep": [
+        {
+          "policy": "scalar_p_hard_thr_0.20",
+          "n": 3255,
+          "mean_perf": 0.6403,
+          "mean_cost": 2.46071,
+          "delta_perf_pp": -4.39,
+          "delta_cost_pct": 137.68
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.30",
+          "n": 3255,
+          "mean_perf": 0.6406,
+          "mean_cost": 2.45621,
+          "delta_perf_pp": -4.36,
+          "delta_cost_pct": 137.24
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.40",
+          "n": 3255,
+          "mean_perf": 0.6427,
+          "mean_cost": 2.44687,
+          "delta_perf_pp": -4.15,
+          "delta_cost_pct": 136.34
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.50",
+          "n": 3255,
+          "mean_perf": 0.6432,
+          "mean_cost": 2.4234,
+          "delta_perf_pp": -4.1,
+          "delta_cost_pct": 134.07
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.60",
+          "n": 3255,
+          "mean_perf": 0.6417,
+          "mean_cost": 2.36436,
+          "delta_perf_pp": -4.25,
+          "delta_cost_pct": 128.37
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.70",
+          "n": 3255,
+          "mean_perf": 0.6384,
+          "mean_cost": 2.28307,
+          "delta_perf_pp": -4.58,
+          "delta_cost_pct": 120.52
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.80",
+          "n": 3255,
+          "mean_perf": 0.6735,
+          "mean_cost": 2.19389,
+          "delta_perf_pp": -1.07,
+          "delta_cost_pct": 111.91
+        }
+      ],
+      "skill_profile_only": {
+        "mean_model_auc": 0.5389,
+        "best_ge_baseline": {
+          "policy": "skill_profile_only_lam_0.08",
+          "n": 3255,
+          "mean_perf": 0.6842,
+          "mean_cost": 1.03531,
+          "lam": 0.08,
+          "delta_perf_pp": 0.0,
+          "delta_cost_pct": 0.0
+        },
+        "best_within_05pp": {
+          "policy": "skill_profile_only_lam_0.08",
+          "n": 3255,
+          "mean_perf": 0.6842,
+          "mean_cost": 1.03531,
+          "lam": 0.08,
+          "delta_perf_pp": 0.0,
+          "delta_cost_pct": 0.0
+        },
+        "sweep": [
+          {
+            "policy": "skill_profile_only_lam_0",
+            "n": 3255,
+            "mean_perf": 0.8275,
+            "mean_cost": 20.45438,
+            "lam": 0.0,
+            "delta_perf_pp": 14.33,
+            "delta_cost_pct": 1875.68
+          },
+          {
+            "policy": "skill_profile_only_lam_0.005",
+            "n": 3255,
+            "mean_perf": 0.8275,
+            "mean_cost": 20.45438,
+            "lam": 0.005,
+            "delta_perf_pp": 14.33,
+            "delta_cost_pct": 1875.68
+          },
+          {
+            "policy": "skill_profile_only_lam_0.01",
+            "n": 3255,
+            "mean_perf": 0.6833,
+            "mean_cost": 1.03723,
+            "lam": 0.01,
+            "delta_perf_pp": -0.09,
+            "delta_cost_pct": 0.19
+          },
+          {
+            "policy": "skill_profile_only_lam_0.02",
+            "n": 3255,
+            "mean_perf": 0.6839,
+            "mean_cost": 1.03672,
+            "lam": 0.02,
+            "delta_perf_pp": -0.03,
+            "delta_cost_pct": 0.14
+          },
+          {
+            "policy": "skill_profile_only_lam_0.035",
+            "n": 3255,
+            "mean_perf": 0.6845,
+            "mean_cost": 1.03602,
+            "lam": 0.035,
+            "delta_perf_pp": 0.03,
+            "delta_cost_pct": 0.07
+          },
+          {
+            "policy": "skill_profile_only_lam_0.05",
+            "n": 3255,
+            "mean_perf": 0.6842,
+            "mean_cost": 1.03592,
+            "lam": 0.05,
+            "delta_perf_pp": 0.0,
+            "delta_cost_pct": 0.06
+          },
+          {
+            "policy": "skill_profile_only_lam_0.08",
+            "n": 3255,
+            "mean_perf": 0.6842,
+            "mean_cost": 1.03531,
+            "lam": 0.08,
+            "delta_perf_pp": 0.0,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.12",
+            "n": 3255,
+            "mean_perf": 0.6842,
+            "mean_cost": 1.03531,
+            "lam": 0.12,
+            "delta_perf_pp": 0.0,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.18",
+            "n": 3255,
+            "mean_perf": 0.6842,
+            "mean_cost": 1.03531,
+            "lam": 0.18,
+            "delta_perf_pp": 0.0,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.25",
+            "n": 3255,
+            "mean_perf": 0.6842,
+            "mean_cost": 1.03531,
+            "lam": 0.25,
+            "delta_perf_pp": 0.0,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.4",
+            "n": 3255,
+            "mean_perf": 0.4389,
+            "mean_cost": 0.44154,
+            "lam": 0.4,
+            "delta_perf_pp": -24.53,
+            "delta_cost_pct": -57.35
+          },
+          {
+            "policy": "skill_profile_only_lam_0.65",
+            "n": 3255,
+            "mean_perf": 0.4231,
+            "mean_cost": 0.39664,
+            "lam": 0.65,
+            "delta_perf_pp": -26.11,
+            "delta_cost_pct": -61.69
+          },
+          {
+            "policy": "skill_profile_only_lam_1",
+            "n": 3255,
+            "mean_perf": 0.393,
+            "mean_cost": 0.33382,
+            "lam": 1.0,
+            "delta_perf_pp": -29.12,
+            "delta_cost_pct": -67.76
+          },
+          {
+            "policy": "skill_profile_only_lam_1.6",
+            "n": 3255,
+            "mean_perf": 0.3011,
+            "mean_cost": 0.24964,
+            "lam": 1.6,
+            "delta_perf_pp": -38.31,
+            "delta_cost_pct": -75.89
+          },
+          {
+            "policy": "skill_profile_only_lam_2.5",
+            "n": 3255,
+            "mean_perf": 0.3011,
+            "mean_cost": 0.24964,
+            "lam": 2.5,
+            "delta_perf_pp": -38.31,
+            "delta_cost_pct": -75.89
+          }
+        ]
+      },
+      "carrot_per_model_ridge": {
+        "mean_model_auc": 0.6831,
+        "best_ge_baseline": {
+          "policy": "carrot_per_model_ridge_lam_0.25",
+          "n": 3255,
+          "mean_perf": 0.6932,
+          "mean_cost": 0.8849,
+          "lam": 0.25,
+          "delta_perf_pp": 0.9,
+          "delta_cost_pct": -14.53
+        },
+        "best_within_05pp": {
+          "policy": "carrot_per_model_ridge_lam_0.25",
+          "n": 3255,
+          "mean_perf": 0.6932,
+          "mean_cost": 0.8849,
+          "lam": 0.25,
+          "delta_perf_pp": 0.9,
+          "delta_cost_pct": -14.53
+        },
+        "sweep": [
+          {
+            "policy": "carrot_per_model_ridge_lam_0",
+            "n": 3255,
+            "mean_perf": 0.8298,
+            "mean_cost": 18.40134,
+            "lam": 0.0,
+            "delta_perf_pp": 14.56,
+            "delta_cost_pct": 1677.37
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.005",
+            "n": 3255,
+            "mean_perf": 0.8048,
+            "mean_cost": 12.80743,
+            "lam": 0.005,
+            "delta_perf_pp": 12.06,
+            "delta_cost_pct": 1137.06
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.01",
+            "n": 3255,
+            "mean_perf": 0.7382,
+            "mean_cost": 3.44941,
+            "lam": 0.01,
+            "delta_perf_pp": 5.4,
+            "delta_cost_pct": 233.18
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.02",
+            "n": 3255,
+            "mean_perf": 0.707,
+            "mean_cost": 1.09043,
+            "lam": 0.02,
+            "delta_perf_pp": 2.28,
+            "delta_cost_pct": 5.32
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.035",
+            "n": 3255,
+            "mean_perf": 0.7087,
+            "mean_cost": 1.06937,
+            "lam": 0.035,
+            "delta_perf_pp": 2.45,
+            "delta_cost_pct": 3.29
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.05",
+            "n": 3255,
+            "mean_perf": 0.7075,
+            "mean_cost": 1.05137,
+            "lam": 0.05,
+            "delta_perf_pp": 2.33,
+            "delta_cost_pct": 1.55
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.08",
+            "n": 3255,
+            "mean_perf": 0.706,
+            "mean_cost": 1.0203,
+            "lam": 0.08,
+            "delta_perf_pp": 2.18,
+            "delta_cost_pct": -1.45
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.12",
+            "n": 3255,
+            "mean_perf": 0.7053,
+            "mean_cost": 0.98771,
+            "lam": 0.12,
+            "delta_perf_pp": 2.11,
+            "delta_cost_pct": -4.6
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.18",
+            "n": 3255,
+            "mean_perf": 0.7055,
+            "mean_cost": 0.94323,
+            "lam": 0.18,
+            "delta_perf_pp": 2.13,
+            "delta_cost_pct": -8.89
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.25",
+            "n": 3255,
+            "mean_perf": 0.6932,
+            "mean_cost": 0.8849,
+            "lam": 0.25,
+            "delta_perf_pp": 0.9,
+            "delta_cost_pct": -14.53
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.4",
+            "n": 3255,
+            "mean_perf": 0.6665,
+            "mean_cost": 0.76181,
+            "lam": 0.4,
+            "delta_perf_pp": -1.77,
+            "delta_cost_pct": -26.42
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.65",
+            "n": 3255,
+            "mean_perf": 0.6007,
+            "mean_cost": 0.61606,
+            "lam": 0.65,
+            "delta_perf_pp": -8.35,
+            "delta_cost_pct": -40.5
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1",
+            "n": 3255,
+            "mean_perf": 0.4194,
+            "mean_cost": 0.35428,
+            "lam": 1.0,
+            "delta_perf_pp": -26.48,
+            "delta_cost_pct": -65.78
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1.6",
+            "n": 3255,
+            "mean_perf": 0.3647,
+            "mean_cost": 0.29349,
+            "lam": 1.6,
+            "delta_perf_pp": -31.95,
+            "delta_cost_pct": -71.65
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_2.5",
+            "n": 3255,
+            "mean_perf": 0.3054,
+            "mean_cost": 0.25267,
+            "lam": 2.5,
+            "delta_perf_pp": -37.88,
+            "delta_cost_pct": -75.59
+          }
+        ]
+      },
+      "v4_neural_irt_profile": {
+        "mean_model_auc": 0.6913,
+        "best_ge_baseline": {
+          "policy": "v4_neural_irt_profile_lam_0.18",
+          "n": 3255,
+          "mean_perf": 0.6876,
+          "mean_cost": 0.88356,
+          "lam": 0.18,
+          "delta_perf_pp": 0.34,
+          "delta_cost_pct": -14.66
+        },
+        "best_within_05pp": {
+          "policy": "v4_neural_irt_profile_lam_0.18",
+          "n": 3255,
+          "mean_perf": 0.6876,
+          "mean_cost": 0.88356,
+          "lam": 0.18,
+          "delta_perf_pp": 0.34,
+          "delta_cost_pct": -14.66
+        },
+        "sweep": [
+          {
+            "policy": "v4_neural_irt_profile_lam_0",
+            "n": 3255,
+            "mean_perf": 0.8273,
+            "mean_cost": 20.19218,
+            "lam": 0.0,
+            "delta_perf_pp": 14.31,
+            "delta_cost_pct": 1850.35
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.005",
+            "n": 3255,
+            "mean_perf": 0.8022,
+            "mean_cost": 13.03614,
+            "lam": 0.005,
+            "delta_perf_pp": 11.8,
+            "delta_cost_pct": 1159.15
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.01",
+            "n": 3255,
+            "mean_perf": 0.7399,
+            "mean_cost": 4.73639,
+            "lam": 0.01,
+            "delta_perf_pp": 5.57,
+            "delta_cost_pct": 357.49
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.02",
+            "n": 3255,
+            "mean_perf": 0.7009,
+            "mean_cost": 1.06274,
+            "lam": 0.02,
+            "delta_perf_pp": 1.67,
+            "delta_cost_pct": 2.65
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.035",
+            "n": 3255,
+            "mean_perf": 0.6989,
+            "mean_cost": 1.03266,
+            "lam": 0.035,
+            "delta_perf_pp": 1.47,
+            "delta_cost_pct": -0.26
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.05",
+            "n": 3255,
+            "mean_perf": 0.6989,
+            "mean_cost": 1.00981,
+            "lam": 0.05,
+            "delta_perf_pp": 1.47,
+            "delta_cost_pct": -2.46
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.08",
+            "n": 3255,
+            "mean_perf": 0.6984,
+            "mean_cost": 0.97805,
+            "lam": 0.08,
+            "delta_perf_pp": 1.42,
+            "delta_cost_pct": -5.53
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.12",
+            "n": 3255,
+            "mean_perf": 0.6978,
+            "mean_cost": 0.94399,
+            "lam": 0.12,
+            "delta_perf_pp": 1.36,
+            "delta_cost_pct": -8.82
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.18",
+            "n": 3255,
+            "mean_perf": 0.6876,
+            "mean_cost": 0.88356,
+            "lam": 0.18,
+            "delta_perf_pp": 0.34,
+            "delta_cost_pct": -14.66
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.25",
+            "n": 3255,
+            "mean_perf": 0.6757,
+            "mean_cost": 0.82404,
+            "lam": 0.25,
+            "delta_perf_pp": -0.85,
+            "delta_cost_pct": -20.41
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.4",
+            "n": 3255,
+            "mean_perf": 0.6628,
+            "mean_cost": 0.75575,
+            "lam": 0.4,
+            "delta_perf_pp": -2.14,
+            "delta_cost_pct": -27.0
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.65",
+            "n": 3255,
+            "mean_perf": 0.6087,
+            "mean_cost": 0.62449,
+            "lam": 0.65,
+            "delta_perf_pp": -7.55,
+            "delta_cost_pct": -39.68
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1",
+            "n": 3255,
+            "mean_perf": 0.4071,
+            "mean_cost": 0.33856,
+            "lam": 1.0,
+            "delta_perf_pp": -27.71,
+            "delta_cost_pct": -67.3
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1.6",
+            "n": 3255,
+            "mean_perf": 0.3887,
+            "mean_cost": 0.3088,
+            "lam": 1.6,
+            "delta_perf_pp": -29.55,
+            "delta_cost_pct": -70.17
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_2.5",
+            "n": 3255,
+            "mean_perf": 0.3355,
+            "mean_cost": 0.26744,
+            "lam": 2.5,
+            "delta_perf_pp": -34.87,
+            "delta_cost_pct": -74.17
+          }
+        ]
+      },
+      "v4_ensemble_carrot_irt": {
+        "mean_model_auc": 0.6929,
+        "best_ge_baseline": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.25",
+          "n": 3255,
+          "mean_perf": 0.6846,
+          "mean_cost": 0.85867,
+          "lam": 0.25,
+          "delta_perf_pp": 0.04,
+          "delta_cost_pct": -17.06
+        },
+        "best_within_05pp": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.25",
+          "n": 3255,
+          "mean_perf": 0.6846,
+          "mean_cost": 0.85867,
+          "lam": 0.25,
+          "delta_perf_pp": 0.04,
+          "delta_cost_pct": -17.06
+        },
+        "sweep": [
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0",
+            "n": 3255,
+            "mean_perf": 0.829,
+            "mean_cost": 19.35172,
+            "lam": 0.0,
+            "delta_perf_pp": 14.48,
+            "delta_cost_pct": 1769.17
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.005",
+            "n": 3255,
+            "mean_perf": 0.8129,
+            "mean_cost": 13.94844,
+            "lam": 0.005,
+            "delta_perf_pp": 12.87,
+            "delta_cost_pct": 1247.27
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.01",
+            "n": 3255,
+            "mean_perf": 0.7295,
+            "mean_cost": 3.49504,
+            "lam": 0.01,
+            "delta_perf_pp": 4.53,
+            "delta_cost_pct": 237.58
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.02",
+            "n": 3255,
+            "mean_perf": 0.7013,
+            "mean_cost": 1.0771,
+            "lam": 0.02,
+            "delta_perf_pp": 1.71,
+            "delta_cost_pct": 4.04
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.035",
+            "n": 3255,
+            "mean_perf": 0.7016,
+            "mean_cost": 1.0464,
+            "lam": 0.035,
+            "delta_perf_pp": 1.74,
+            "delta_cost_pct": 1.07
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.05",
+            "n": 3255,
+            "mean_perf": 0.7026,
+            "mean_cost": 1.0235,
+            "lam": 0.05,
+            "delta_perf_pp": 1.84,
+            "delta_cost_pct": -1.14
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.08",
+            "n": 3255,
+            "mean_perf": 0.7064,
+            "mean_cost": 0.9914,
+            "lam": 0.08,
+            "delta_perf_pp": 2.22,
+            "delta_cost_pct": -4.24
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.12",
+            "n": 3255,
+            "mean_perf": 0.7052,
+            "mean_cost": 0.96386,
+            "lam": 0.12,
+            "delta_perf_pp": 2.1,
+            "delta_cost_pct": -6.9
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.18",
+            "n": 3255,
+            "mean_perf": 0.7014,
+            "mean_cost": 0.92513,
+            "lam": 0.18,
+            "delta_perf_pp": 1.72,
+            "delta_cost_pct": -10.64
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.25",
+            "n": 3255,
+            "mean_perf": 0.6846,
+            "mean_cost": 0.85867,
+            "lam": 0.25,
+            "delta_perf_pp": 0.04,
+            "delta_cost_pct": -17.06
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.4",
+            "n": 3255,
+            "mean_perf": 0.6702,
+            "mean_cost": 0.75669,
+            "lam": 0.4,
+            "delta_perf_pp": -1.4,
+            "delta_cost_pct": -26.91
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.65",
+            "n": 3255,
+            "mean_perf": 0.6087,
+            "mean_cost": 0.61976,
+            "lam": 0.65,
+            "delta_perf_pp": -7.55,
+            "delta_cost_pct": -40.14
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1",
+            "n": 3255,
+            "mean_perf": 0.4089,
+            "mean_cost": 0.33741,
+            "lam": 1.0,
+            "delta_perf_pp": -27.53,
+            "delta_cost_pct": -67.41
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1.6",
+            "n": 3255,
+            "mean_perf": 0.381,
+            "mean_cost": 0.30158,
+            "lam": 1.6,
+            "delta_perf_pp": -30.32,
+            "delta_cost_pct": -70.87
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_2.5",
+            "n": 3255,
+            "mean_perf": 0.3143,
+            "mean_cost": 0.25633,
+            "lam": 2.5,
+            "delta_perf_pp": -36.99,
+            "delta_cost_pct": -75.24
+          }
+        ]
+      },
+      "fusion_think_diagnostic": null,
+      "sample_model_profiles_train": {
+        "mistralai/mistral-7b-chat": {
+          "mean_perf_train": 0.3154,
+          "n_train": 27557,
+          "cost_unit": 0.249644,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.308,
+            "science_math": 0.2875,
+            "reasoning": 0.3537,
+            "long_context": 0.3347,
+            "cli_itops": 0.3189,
+            "general_qa": 0.3113
+          }
+        },
+        "WizardLM/WizardLM-13B-V1.2": {
+          "mean_perf_train": 0.442,
+          "n_train": 27557,
+          "cost_unit": 0.396638,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.3903,
+            "science_math": 0.4069,
+            "reasoning": 0.4775,
+            "long_context": 0.4237,
+            "cli_itops": 0.4273,
+            "general_qa": 0.4473
+          }
+        },
+        "mistralai/mixtral-8x7b-chat": {
+          "mean_perf_train": 0.5506,
+          "n_train": 27557,
+          "cost_unit": 0.758843,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.5282,
+            "science_math": 0.5304,
+            "reasoning": 0.6534,
+            "long_context": 0.4958,
+            "cli_itops": 0.5632,
+            "general_qa": 0.559
+          }
+        },
+        "meta/code-llama-instruct-34b-chat": {
+          "mean_perf_train": 0.2242,
+          "n_train": 27557,
+          "cost_unit": 0.933898,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.2695,
+            "science_math": 0.1535,
+            "reasoning": 0.194,
+            "long_context": 0.2979,
+            "cli_itops": 0.1905,
+            "general_qa": 0.2136
+          }
+        },
+        "zero-one-ai/Yi-34B-Chat": {
+          "mean_perf_train": 0.6497,
+          "n_train": 27557,
+          "cost_unit": 1.035313,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.5551,
+            "science_math": 0.6499,
+            "reasoning": 0.7424,
+            "long_context": 0.6388,
+            "cli_itops": 0.6397,
+            "general_qa": 0.6521
+          }
+        },
+        "meta/llama-2-70b-chat": {
+          "mean_perf_train": 0.3486,
+          "n_train": 27557,
+          "cost_unit": 1.164614,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.326,
+            "science_math": 0.2482,
+            "reasoning": 0.3063,
+            "long_context": 0.4329,
+            "cli_itops": 0.3171,
+            "general_qa": 0.3377
+          }
+        },
+        "claude-instant-v1": {
+          "mean_perf_train": 0.6094,
+          "n_train": 27557,
+          "cost_unit": 1.361106,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.5953,
+            "science_math": 0.5999,
+            "reasoning": 0.6708,
+            "long_context": 0.6006,
+            "cli_itops": 0.6049,
+            "general_qa": 0.6106
+          }
+        },
+        "gpt-3.5-turbo-1106": {
+          "mean_perf_train": 0.6232,
+          "n_train": 27557,
+          "cost_unit": 1.363147,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6168,
+            "science_math": 0.6008,
+            "reasoning": 0.6787,
+            "long_context": 0.5882,
+            "cli_itops": 0.6118,
+            "general_qa": 0.6301
+          }
+        }
+      }
+    },
+    "Sprout": {
+      "n_train": 21006,
+      "n_val": 1498,
+      "n_test": 3611,
+      "n_models": 14,
+      "models": [
+        "wxai-llama-3-2-1b-instruct",
+        "wxai-llama-3-2-3b-instruct",
+        "wxai-granite-3-2b-instruct-8k-max-tokens",
+        "wxai-granite-3-8b-instruct-8k-max-tokens",
+        "wxai-llama-3-1-8b-instruct",
+        "openai-gpt-4o-mini",
+        "wxai-mixtral-8x7b-instruct-v01",
+        "aws-titan-text-premier-v1",
+        "wxai-llama-3-1-70b-instruct",
+        "wxai-llama-3-3-70b-instruct",
+        "openai-o3-mini",
+        "wxai-llama-3-405b-instruct",
+        "openai-gpt-4o",
+        "aws-claude-3-5-sonnet-v1"
+      ],
+      "always_best_mid": {
+        "policy": "Always-Best-Mid (wxai-llama-3-1-70b-instruct)",
+        "n": 3611,
+        "mean_perf": 0.8082,
+        "mean_cost": 0.9
+      },
+      "always_best_overall": {
+        "policy": "Always-Best-Overall (openai-o3-mini)",
+        "n": 3611,
+        "mean_perf": 0.8988,
+        "mean_cost": 1.925
+      },
+      "oracle_cheapest_max": {
+        "policy": "Oracle-Cheapest-Max",
+        "n": 3611,
+        "mean_perf": 0.984,
+        "mean_cost": 0.31394
+      },
+      "scalar_p_hard_tiers": [
+        "wxai-llama-3-1-8b-instruct",
+        "openai-gpt-4o-mini",
+        "wxai-llama-3-1-70b-instruct",
+        "openai-o3-mini"
+      ],
+      "scalar_p_hard_best_ge_mid": {
+        "policy": "scalar_p_hard_thr_0.20",
+        "n": 3611,
+        "mean_perf": 0.8069,
+        "mean_cost": 0.67697,
+        "delta_perf_pp": -0.13,
+        "delta_cost_pct": -24.78
+      },
+      "scalar_p_hard_sweep": [
+        {
+          "policy": "scalar_p_hard_thr_0.20",
+          "n": 3611,
+          "mean_perf": 0.8069,
+          "mean_cost": 0.67697,
+          "delta_perf_pp": -0.13,
+          "delta_cost_pct": -24.78
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.30",
+          "n": 3611,
+          "mean_perf": 0.8017,
+          "mean_cost": 0.60977,
+          "delta_perf_pp": -0.65,
+          "delta_cost_pct": -32.25
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.40",
+          "n": 3611,
+          "mean_perf": 0.7958,
+          "mean_cost": 0.54086,
+          "delta_perf_pp": -1.24,
+          "delta_cost_pct": -39.9
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.50",
+          "n": 3611,
+          "mean_perf": 0.7902,
+          "mean_cost": 0.46875,
+          "delta_perf_pp": -1.8,
+          "delta_cost_pct": -47.92
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.60",
+          "n": 3611,
+          "mean_perf": 0.7834,
+          "mean_cost": 0.39158,
+          "delta_perf_pp": -2.48,
+          "delta_cost_pct": -56.49
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.70",
+          "n": 3611,
+          "mean_perf": 0.7734,
+          "mean_cost": 0.3265,
+          "delta_perf_pp": -3.48,
+          "delta_cost_pct": -63.72
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.80",
+          "n": 3611,
+          "mean_perf": 0.7609,
+          "mean_cost": 0.26369,
+          "delta_perf_pp": -4.73,
+          "delta_cost_pct": -70.7
+        }
+      ],
+      "skill_profile_only": {
+        "mean_model_auc": 0.6132,
+        "best_ge_baseline": {
+          "policy": "skill_profile_only_lam_0.05",
+          "n": 3611,
+          "mean_perf": 0.8086,
+          "mean_cost": 0.34629,
+          "lam": 0.05,
+          "delta_perf_pp": 0.04,
+          "delta_cost_pct": -61.52
+        },
+        "best_within_05pp": {
+          "policy": "skill_profile_only_lam_0.08",
+          "n": 3611,
+          "mean_perf": 0.804,
+          "mean_cost": 0.2625,
+          "lam": 0.08,
+          "delta_perf_pp": -0.42,
+          "delta_cost_pct": -70.83
+        },
+        "sweep": [
+          {
+            "policy": "skill_profile_only_lam_0",
+            "n": 3611,
+            "mean_perf": 0.8988,
+            "mean_cost": 1.925,
+            "lam": 0.0,
+            "delta_perf_pp": 9.06,
+            "delta_cost_pct": 113.89
+          },
+          {
+            "policy": "skill_profile_only_lam_0.005",
+            "n": 3611,
+            "mean_perf": 0.8988,
+            "mean_cost": 1.925,
+            "lam": 0.005,
+            "delta_perf_pp": 9.06,
+            "delta_cost_pct": 113.89
+          },
+          {
+            "policy": "skill_profile_only_lam_0.01",
+            "n": 3611,
+            "mean_perf": 0.8988,
+            "mean_cost": 1.925,
+            "lam": 0.01,
+            "delta_perf_pp": 9.06,
+            "delta_cost_pct": 113.89
+          },
+          {
+            "policy": "skill_profile_only_lam_0.02",
+            "n": 3611,
+            "mean_perf": 0.8988,
+            "mean_cost": 1.925,
+            "lam": 0.02,
+            "delta_perf_pp": 9.06,
+            "delta_cost_pct": 113.89
+          },
+          {
+            "policy": "skill_profile_only_lam_0.035",
+            "n": 3611,
+            "mean_perf": 0.8741,
+            "mean_cost": 1.30807,
+            "lam": 0.035,
+            "delta_perf_pp": 6.59,
+            "delta_cost_pct": 45.34
+          },
+          {
+            "policy": "skill_profile_only_lam_0.05",
+            "n": 3611,
+            "mean_perf": 0.8086,
+            "mean_cost": 0.34629,
+            "lam": 0.05,
+            "delta_perf_pp": 0.04,
+            "delta_cost_pct": -61.52
+          },
+          {
+            "policy": "skill_profile_only_lam_0.08",
+            "n": 3611,
+            "mean_perf": 0.804,
+            "mean_cost": 0.2625,
+            "lam": 0.08,
+            "delta_perf_pp": -0.42,
+            "delta_cost_pct": -70.83
+          },
+          {
+            "policy": "skill_profile_only_lam_0.12",
+            "n": 3611,
+            "mean_perf": 0.804,
+            "mean_cost": 0.2625,
+            "lam": 0.12,
+            "delta_perf_pp": -0.42,
+            "delta_cost_pct": -70.83
+          },
+          {
+            "policy": "skill_profile_only_lam_0.18",
+            "n": 3611,
+            "mean_perf": 0.804,
+            "mean_cost": 0.2625,
+            "lam": 0.18,
+            "delta_perf_pp": -0.42,
+            "delta_cost_pct": -70.83
+          },
+          {
+            "policy": "skill_profile_only_lam_0.25",
+            "n": 3611,
+            "mean_perf": 0.804,
+            "mean_cost": 0.2625,
+            "lam": 0.25,
+            "delta_perf_pp": -0.42,
+            "delta_cost_pct": -70.83
+          },
+          {
+            "policy": "skill_profile_only_lam_0.4",
+            "n": 3611,
+            "mean_perf": 0.804,
+            "mean_cost": 0.2625,
+            "lam": 0.4,
+            "delta_perf_pp": -0.42,
+            "delta_cost_pct": -70.83
+          },
+          {
+            "policy": "skill_profile_only_lam_0.65",
+            "n": 3611,
+            "mean_perf": 0.6898,
+            "mean_cost": 0.10626,
+            "lam": 0.65,
+            "delta_perf_pp": -11.84,
+            "delta_cost_pct": -88.19
+          },
+          {
+            "policy": "skill_profile_only_lam_1",
+            "n": 3611,
+            "mean_perf": 0.6377,
+            "mean_cost": 0.06,
+            "lam": 1.0,
+            "delta_perf_pp": -17.05,
+            "delta_cost_pct": -93.33
+          },
+          {
+            "policy": "skill_profile_only_lam_1.6",
+            "n": 3611,
+            "mean_perf": 0.6377,
+            "mean_cost": 0.06,
+            "lam": 1.6,
+            "delta_perf_pp": -17.05,
+            "delta_cost_pct": -93.33
+          },
+          {
+            "policy": "skill_profile_only_lam_2.5",
+            "n": 3611,
+            "mean_perf": 0.6377,
+            "mean_cost": 0.06,
+            "lam": 2.5,
+            "delta_perf_pp": -17.05,
+            "delta_cost_pct": -93.33
+          }
+        ]
+      },
+      "carrot_per_model_ridge": {
+        "mean_model_auc": 0.7694,
+        "best_ge_baseline": {
+          "policy": "carrot_per_model_ridge_lam_0.12",
+          "n": 3611,
+          "mean_perf": 0.8258,
+          "mean_cost": 0.35029,
+          "lam": 0.12,
+          "delta_perf_pp": 1.76,
+          "delta_cost_pct": -61.08
+        },
+        "best_within_05pp": {
+          "policy": "carrot_per_model_ridge_lam_0.18",
+          "n": 3611,
+          "mean_perf": 0.8071,
+          "mean_cost": 0.26387,
+          "lam": 0.18,
+          "delta_perf_pp": -0.11,
+          "delta_cost_pct": -70.68
+        },
+        "sweep": [
+          {
+            "policy": "carrot_per_model_ridge_lam_0",
+            "n": 3611,
+            "mean_perf": 0.9013,
+            "mean_cost": 2.28969,
+            "lam": 0.0,
+            "delta_perf_pp": 9.31,
+            "delta_cost_pct": 154.41
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.005",
+            "n": 3611,
+            "mean_perf": 0.8951,
+            "mean_cost": 1.62293,
+            "lam": 0.005,
+            "delta_perf_pp": 8.69,
+            "delta_cost_pct": 80.33
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.01",
+            "n": 3611,
+            "mean_perf": 0.8924,
+            "mean_cost": 1.40992,
+            "lam": 0.01,
+            "delta_perf_pp": 8.42,
+            "delta_cost_pct": 56.66
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.02",
+            "n": 3611,
+            "mean_perf": 0.889,
+            "mean_cost": 1.2111,
+            "lam": 0.02,
+            "delta_perf_pp": 8.08,
+            "delta_cost_pct": 34.57
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.035",
+            "n": 3611,
+            "mean_perf": 0.8847,
+            "mean_cost": 1.01748,
+            "lam": 0.035,
+            "delta_perf_pp": 7.65,
+            "delta_cost_pct": 13.05
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.05",
+            "n": 3611,
+            "mean_perf": 0.8772,
+            "mean_cost": 0.82739,
+            "lam": 0.05,
+            "delta_perf_pp": 6.9,
+            "delta_cost_pct": -8.07
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.08",
+            "n": 3611,
+            "mean_perf": 0.8522,
+            "mean_cost": 0.5255,
+            "lam": 0.08,
+            "delta_perf_pp": 4.4,
+            "delta_cost_pct": -41.61
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.12",
+            "n": 3611,
+            "mean_perf": 0.8258,
+            "mean_cost": 0.35029,
+            "lam": 0.12,
+            "delta_perf_pp": 1.76,
+            "delta_cost_pct": -61.08
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.18",
+            "n": 3611,
+            "mean_perf": 0.8071,
+            "mean_cost": 0.26387,
+            "lam": 0.18,
+            "delta_perf_pp": -0.11,
+            "delta_cost_pct": -70.68
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.25",
+            "n": 3611,
+            "mean_perf": 0.8,
+            "mean_cost": 0.23782,
+            "lam": 0.25,
+            "delta_perf_pp": -0.82,
+            "delta_cost_pct": -73.58
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.4",
+            "n": 3611,
+            "mean_perf": 0.7828,
+            "mean_cost": 0.2032,
+            "lam": 0.4,
+            "delta_perf_pp": -2.54,
+            "delta_cost_pct": -77.42
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.65",
+            "n": 3611,
+            "mean_perf": 0.7507,
+            "mean_cost": 0.14961,
+            "lam": 0.65,
+            "delta_perf_pp": -5.75,
+            "delta_cost_pct": -83.38
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1",
+            "n": 3611,
+            "mean_perf": 0.6683,
+            "mean_cost": 0.07933,
+            "lam": 1.0,
+            "delta_perf_pp": -13.99,
+            "delta_cost_pct": -91.19
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1.6",
+            "n": 3611,
+            "mean_perf": 0.6396,
+            "mean_cost": 0.06089,
+            "lam": 1.6,
+            "delta_perf_pp": -16.86,
+            "delta_cost_pct": -93.23
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_2.5",
+            "n": 3611,
+            "mean_perf": 0.6376,
+            "mean_cost": 0.06006,
+            "lam": 2.5,
+            "delta_perf_pp": -17.06,
+            "delta_cost_pct": -93.33
+          }
+        ]
+      },
+      "v4_neural_irt_profile": {
+        "mean_model_auc": 0.789,
+        "best_ge_baseline": {
+          "policy": "v4_neural_irt_profile_lam_0.18",
+          "n": 3611,
+          "mean_perf": 0.8149,
+          "mean_cost": 0.28107,
+          "lam": 0.18,
+          "delta_perf_pp": 0.67,
+          "delta_cost_pct": -68.77
+        },
+        "best_within_05pp": {
+          "policy": "v4_neural_irt_profile_lam_0.25",
+          "n": 3611,
+          "mean_perf": 0.8047,
+          "mean_cost": 0.24791,
+          "lam": 0.25,
+          "delta_perf_pp": -0.35,
+          "delta_cost_pct": -72.45
+        },
+        "sweep": [
+          {
+            "policy": "v4_neural_irt_profile_lam_0",
+            "n": 3611,
+            "mean_perf": 0.9039,
+            "mean_cost": 2.52167,
+            "lam": 0.0,
+            "delta_perf_pp": 9.57,
+            "delta_cost_pct": 180.19
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.005",
+            "n": 3611,
+            "mean_perf": 0.9024,
+            "mean_cost": 1.5604,
+            "lam": 0.005,
+            "delta_perf_pp": 9.42,
+            "delta_cost_pct": 73.38
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.01",
+            "n": 3611,
+            "mean_perf": 0.8976,
+            "mean_cost": 1.32221,
+            "lam": 0.01,
+            "delta_perf_pp": 8.94,
+            "delta_cost_pct": 46.91
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.02",
+            "n": 3611,
+            "mean_perf": 0.8907,
+            "mean_cost": 1.10024,
+            "lam": 0.02,
+            "delta_perf_pp": 8.25,
+            "delta_cost_pct": 22.25
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.035",
+            "n": 3611,
+            "mean_perf": 0.8821,
+            "mean_cost": 0.92647,
+            "lam": 0.035,
+            "delta_perf_pp": 7.39,
+            "delta_cost_pct": 2.94
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.05",
+            "n": 3611,
+            "mean_perf": 0.8744,
+            "mean_cost": 0.77944,
+            "lam": 0.05,
+            "delta_perf_pp": 6.62,
+            "delta_cost_pct": -13.4
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.08",
+            "n": 3611,
+            "mean_perf": 0.8561,
+            "mean_cost": 0.55821,
+            "lam": 0.08,
+            "delta_perf_pp": 4.79,
+            "delta_cost_pct": -37.98
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.12",
+            "n": 3611,
+            "mean_perf": 0.8338,
+            "mean_cost": 0.37988,
+            "lam": 0.12,
+            "delta_perf_pp": 2.56,
+            "delta_cost_pct": -57.79
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.18",
+            "n": 3611,
+            "mean_perf": 0.8149,
+            "mean_cost": 0.28107,
+            "lam": 0.18,
+            "delta_perf_pp": 0.67,
+            "delta_cost_pct": -68.77
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.25",
+            "n": 3611,
+            "mean_perf": 0.8047,
+            "mean_cost": 0.24791,
+            "lam": 0.25,
+            "delta_perf_pp": -0.35,
+            "delta_cost_pct": -72.45
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.4",
+            "n": 3611,
+            "mean_perf": 0.7806,
+            "mean_cost": 0.19651,
+            "lam": 0.4,
+            "delta_perf_pp": -2.76,
+            "delta_cost_pct": -78.17
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.65",
+            "n": 3611,
+            "mean_perf": 0.7546,
+            "mean_cost": 0.14792,
+            "lam": 0.65,
+            "delta_perf_pp": -5.36,
+            "delta_cost_pct": -83.56
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1",
+            "n": 3611,
+            "mean_perf": 0.6889,
+            "mean_cost": 0.09489,
+            "lam": 1.0,
+            "delta_perf_pp": -11.93,
+            "delta_cost_pct": -89.46
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1.6",
+            "n": 3611,
+            "mean_perf": 0.6388,
+            "mean_cost": 0.06074,
+            "lam": 1.6,
+            "delta_perf_pp": -16.94,
+            "delta_cost_pct": -93.25
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_2.5",
+            "n": 3611,
+            "mean_perf": 0.6378,
+            "mean_cost": 0.06001,
+            "lam": 2.5,
+            "delta_perf_pp": -17.04,
+            "delta_cost_pct": -93.33
+          }
+        ]
+      },
+      "v4_ensemble_carrot_irt": {
+        "mean_model_auc": 0.7891,
+        "best_ge_baseline": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.18",
+          "n": 3611,
+          "mean_perf": 0.8114,
+          "mean_cost": 0.27236,
+          "lam": 0.18,
+          "delta_perf_pp": 0.32,
+          "delta_cost_pct": -69.74
+        },
+        "best_within_05pp": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.25",
+          "n": 3611,
+          "mean_perf": 0.8053,
+          "mean_cost": 0.24452,
+          "lam": 0.25,
+          "delta_perf_pp": -0.29,
+          "delta_cost_pct": -72.83
+        },
+        "sweep": [
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0",
+            "n": 3611,
+            "mean_perf": 0.9057,
+            "mean_cost": 2.50993,
+            "lam": 0.0,
+            "delta_perf_pp": 9.75,
+            "delta_cost_pct": 178.88
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.005",
+            "n": 3611,
+            "mean_perf": 0.9024,
+            "mean_cost": 1.65566,
+            "lam": 0.005,
+            "delta_perf_pp": 9.42,
+            "delta_cost_pct": 83.96
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.01",
+            "n": 3611,
+            "mean_perf": 0.8991,
+            "mean_cost": 1.40557,
+            "lam": 0.01,
+            "delta_perf_pp": 9.09,
+            "delta_cost_pct": 56.17
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.02",
+            "n": 3611,
+            "mean_perf": 0.8946,
+            "mean_cost": 1.1667,
+            "lam": 0.02,
+            "delta_perf_pp": 8.64,
+            "delta_cost_pct": 29.63
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.035",
+            "n": 3611,
+            "mean_perf": 0.8908,
+            "mean_cost": 0.98156,
+            "lam": 0.035,
+            "delta_perf_pp": 8.26,
+            "delta_cost_pct": 9.06
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.05",
+            "n": 3611,
+            "mean_perf": 0.8793,
+            "mean_cost": 0.80476,
+            "lam": 0.05,
+            "delta_perf_pp": 7.11,
+            "delta_cost_pct": -10.58
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.08",
+            "n": 3611,
+            "mean_perf": 0.8588,
+            "mean_cost": 0.54515,
+            "lam": 0.08,
+            "delta_perf_pp": 5.06,
+            "delta_cost_pct": -39.43
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.12",
+            "n": 3611,
+            "mean_perf": 0.831,
+            "mean_cost": 0.35497,
+            "lam": 0.12,
+            "delta_perf_pp": 2.28,
+            "delta_cost_pct": -60.56
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.18",
+            "n": 3611,
+            "mean_perf": 0.8114,
+            "mean_cost": 0.27236,
+            "lam": 0.18,
+            "delta_perf_pp": 0.32,
+            "delta_cost_pct": -69.74
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.25",
+            "n": 3611,
+            "mean_perf": 0.8053,
+            "mean_cost": 0.24452,
+            "lam": 0.25,
+            "delta_perf_pp": -0.29,
+            "delta_cost_pct": -72.83
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.4",
+            "n": 3611,
+            "mean_perf": 0.7844,
+            "mean_cost": 0.19934,
+            "lam": 0.4,
+            "delta_perf_pp": -2.38,
+            "delta_cost_pct": -77.85
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.65",
+            "n": 3611,
+            "mean_perf": 0.7567,
+            "mean_cost": 0.14882,
+            "lam": 0.65,
+            "delta_perf_pp": -5.15,
+            "delta_cost_pct": -83.46
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1",
+            "n": 3611,
+            "mean_perf": 0.6749,
+            "mean_cost": 0.08402,
+            "lam": 1.0,
+            "delta_perf_pp": -13.33,
+            "delta_cost_pct": -90.66
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1.6",
+            "n": 3611,
+            "mean_perf": 0.638,
+            "mean_cost": 0.06017,
+            "lam": 1.6,
+            "delta_perf_pp": -17.02,
+            "delta_cost_pct": -93.31
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_2.5",
+            "n": 3611,
+            "mean_perf": 0.6378,
+            "mean_cost": 0.06001,
+            "lam": 2.5,
+            "delta_perf_pp": -17.04,
+            "delta_cost_pct": -93.33
+          }
+        ]
+      },
+      "fusion_think_diagnostic": null,
+      "sample_model_profiles_train": {
+        "wxai-llama-3-2-1b-instruct": {
+          "mean_perf_train": 0.4618,
+          "n_train": 21006,
+          "cost_unit": 0.06,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.4874,
+            "science_math": 0.4678,
+            "reasoning": 0.3294,
+            "long_context": 0.3714,
+            "cli_itops": 0.367,
+            "general_qa": 0.5005
+          }
+        },
+        "wxai-llama-3-2-3b-instruct": {
+          "mean_perf_train": 0.629,
+          "n_train": 21006,
+          "cost_unit": 0.06,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6651,
+            "science_math": 0.6476,
+            "reasoning": 0.4844,
+            "long_context": 0.5218,
+            "cli_itops": 0.5233,
+            "general_qa": 0.6705
+          }
+        },
+        "wxai-granite-3-2b-instruct-8k-max-tokens": {
+          "mean_perf_train": 0.5556,
+          "n_train": 21006,
+          "cost_unit": 0.1,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6185,
+            "science_math": 0.551,
+            "reasoning": 0.4214,
+            "long_context": 0.4934,
+            "cli_itops": 0.4744,
+            "general_qa": 0.5909
+          }
+        },
+        "wxai-granite-3-8b-instruct-8k-max-tokens": {
+          "mean_perf_train": 0.6585,
+          "n_train": 21006,
+          "cost_unit": 0.2,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6931,
+            "science_math": 0.6674,
+            "reasoning": 0.5281,
+            "long_context": 0.5862,
+            "cli_itops": 0.573,
+            "general_qa": 0.6936
+          }
+        },
+        "wxai-llama-3-1-8b-instruct": {
+          "mean_perf_train": 0.6894,
+          "n_train": 21006,
+          "cost_unit": 0.2,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.723,
+            "science_math": 0.6984,
+            "reasoning": 0.5653,
+            "long_context": 0.6217,
+            "cli_itops": 0.6061,
+            "general_qa": 0.7229
+          }
+        },
+        "openai-gpt-4o-mini": {
+          "mean_perf_train": 0.8082,
+          "n_train": 21006,
+          "cost_unit": 0.2625,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.8059,
+            "science_math": 0.8206,
+            "reasoning": 0.719,
+            "long_context": 0.6995,
+            "cli_itops": 0.7318,
+            "general_qa": 0.8391
+          }
+        },
+        "wxai-mixtral-8x7b-instruct-v01": {
+          "mean_perf_train": 0.6155,
+          "n_train": 21006,
+          "cost_unit": 0.6,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6754,
+            "science_math": 0.5806,
+            "reasoning": 0.5503,
+            "long_context": 0.5936,
+            "cli_itops": 0.5917,
+            "general_qa": 0.633
+          }
+        },
+        "aws-titan-text-premier-v1": {
+          "mean_perf_train": 0.5774,
+          "n_train": 21006,
+          "cost_unit": 0.75,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.6016,
+            "science_math": 0.5675,
+            "reasoning": 0.4632,
+            "long_context": 0.5196,
+            "cli_itops": 0.5097,
+            "general_qa": 0.6089
+          }
+        }
+      }
+    },
+    "FusionBench": {
+      "n_train": 4450,
+      "n_val": 322,
+      "n_test": 747,
+      "n_models": 40,
+      "models": [
+        "gemma-2-9b-it",
+        "gemma-2-9b-it_think",
+        "codegemma-7b",
+        "codegemma-7b_think",
+        "gemma-7b",
+        "gemma-7b_think",
+        "granite-3.0-8b-instruct",
+        "granite-3.0-8b-instruct_think",
+        "llama-3.1-8b-instruct",
+        "llama-3.1-8b-instruct_think",
+        "llama3-chatqa-1.5-8b",
+        "llama3-chatqa-1.5-8b_think",
+        "mistral-7b-instruct-v0.3",
+        "mistral-7b-instruct-v0.3_think",
+        "qwen2-7b-instruct",
+        "qwen2-7b-instruct_think",
+        "mistral-nemo-12b-instruct",
+        "mistral-nemo-12b-instruct_think",
+        "qwen2.5-7b-instruct",
+        "qwen2.5-7b-instruct_think",
+        "mixtral-8x7b-instruct-v0.1",
+        "mixtral-8x7b-instruct-v0.1_think",
+        "granite-34b-code-instruct",
+        "granite-34b-code-instruct_think",
+        "llama-3.1-70b-instruct",
+        "llama-3.1-70b-instruct_think",
+        "llama-3.1-nemotron-51b-instruct",
+        "llama-3.1-nemotron-51b-instruct_think",
+        "llama-3.3-nemotron-super-49b-v1",
+        "llama-3.3-nemotron-super-49b-v1_think",
+        "llama3-70b-instruct",
+        "llama3-70b-instruct_think",
+        "llama3-chatqa-1.5-70b",
+        "llama3-chatqa-1.5-70b_think",
+        "mixtral-8x22b-instruct-v0.1",
+        "mixtral-8x22b-instruct-v0.1_think",
+        "palmyra-creative-122b",
+        "palmyra-creative-122b_think",
+        "deepseek-r1",
+        "deepseek-r1_think"
+      ],
+      "always_best_mid": {
+        "policy": "Always-Best-Mid (llama-3.1-70b-instruct)",
+        "n": 747,
+        "mean_perf": 0.7082,
+        "mean_cost": 0.9
+      },
+      "always_best_overall": {
+        "policy": "Always-Best-Overall (llama-3.3-nemotron-super-49b-v1_think)",
+        "n": 747,
+        "mean_perf": 0.7216,
+        "mean_cost": 0.9
+      },
+      "oracle_cheapest_max": {
+        "policy": "Oracle-Cheapest-Max",
+        "n": 747,
+        "mean_perf": 0.9023,
+        "mean_cost": 0.1664
+      },
+      "scalar_p_hard_tiers": [
+        "llama-3.1-8b-instruct_think",
+        "llama-3.1-8b-instruct_think",
+        "llama-3.3-nemotron-super-49b-v1_think",
+        "llama-3.3-nemotron-super-49b-v1_think"
+      ],
+      "scalar_p_hard_best_ge_mid": {
+        "policy": "scalar_p_hard_thr_0.30",
+        "n": 747,
+        "mean_perf": 0.7135,
+        "mean_cost": 0.70509,
+        "delta_perf_pp": 0.53,
+        "delta_cost_pct": -21.66
+      },
+      "scalar_p_hard_sweep": [
+        {
+          "policy": "scalar_p_hard_thr_0.20",
+          "n": 747,
+          "mean_perf": 0.7162,
+          "mean_cost": 0.81191,
+          "delta_perf_pp": 0.8,
+          "delta_cost_pct": -9.79
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.30",
+          "n": 747,
+          "mean_perf": 0.7135,
+          "mean_cost": 0.70509,
+          "delta_perf_pp": 0.53,
+          "delta_cost_pct": -21.66
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.40",
+          "n": 747,
+          "mean_perf": 0.7001,
+          "mean_cost": 0.60013,
+          "delta_perf_pp": -0.81,
+          "delta_cost_pct": -33.32
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.50",
+          "n": 747,
+          "mean_perf": 0.6921,
+          "mean_cost": 0.54672,
+          "delta_perf_pp": -1.61,
+          "delta_cost_pct": -39.25
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.60",
+          "n": 747,
+          "mean_perf": 0.6894,
+          "mean_cost": 0.51767,
+          "delta_perf_pp": -1.88,
+          "delta_cost_pct": -42.48
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.70",
+          "n": 747,
+          "mean_perf": 0.6801,
+          "mean_cost": 0.48019,
+          "delta_perf_pp": -2.81,
+          "delta_cost_pct": -46.65
+        },
+        {
+          "policy": "scalar_p_hard_thr_0.80",
+          "n": 747,
+          "mean_perf": 0.6801,
+          "mean_cost": 0.41084,
+          "delta_perf_pp": -2.81,
+          "delta_cost_pct": -54.35
+        }
+      ],
+      "skill_profile_only": {
+        "mean_model_auc": 0.5794,
+        "best_ge_baseline": {
+          "policy": "skill_profile_only_lam_0",
+          "n": 747,
+          "mean_perf": 0.7216,
+          "mean_cost": 0.9,
+          "lam": 0.0,
+          "delta_perf_pp": 1.34,
+          "delta_cost_pct": 0.0
+        },
+        "best_within_05pp": {
+          "policy": "skill_profile_only_lam_0",
+          "n": 747,
+          "mean_perf": 0.7216,
+          "mean_cost": 0.9,
+          "lam": 0.0,
+          "delta_perf_pp": 1.34,
+          "delta_cost_pct": 0.0
+        },
+        "sweep": [
+          {
+            "policy": "skill_profile_only_lam_0",
+            "n": 747,
+            "mean_perf": 0.7216,
+            "mean_cost": 0.9,
+            "lam": 0.0,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.005",
+            "n": 747,
+            "mean_perf": 0.7216,
+            "mean_cost": 0.9,
+            "lam": 0.005,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.01",
+            "n": 747,
+            "mean_perf": 0.7216,
+            "mean_cost": 0.9,
+            "lam": 0.01,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.02",
+            "n": 747,
+            "mean_perf": 0.7216,
+            "mean_cost": 0.9,
+            "lam": 0.02,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.035",
+            "n": 747,
+            "mean_perf": 0.7216,
+            "mean_cost": 0.9,
+            "lam": 0.035,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": 0.0
+          },
+          {
+            "policy": "skill_profile_only_lam_0.05",
+            "n": 747,
+            "mean_perf": 0.6854,
+            "mean_cost": 0.30656,
+            "lam": 0.05,
+            "delta_perf_pp": -2.28,
+            "delta_cost_pct": -65.94
+          },
+          {
+            "policy": "skill_profile_only_lam_0.08",
+            "n": 747,
+            "mean_perf": 0.6774,
+            "mean_cost": 0.18688,
+            "lam": 0.08,
+            "delta_perf_pp": -3.08,
+            "delta_cost_pct": -79.24
+          },
+          {
+            "policy": "skill_profile_only_lam_0.12",
+            "n": 747,
+            "mean_perf": 0.6814,
+            "mean_cost": 0.17323,
+            "lam": 0.12,
+            "delta_perf_pp": -2.68,
+            "delta_cost_pct": -80.75
+          },
+          {
+            "policy": "skill_profile_only_lam_0.18",
+            "n": 747,
+            "mean_perf": 0.6533,
+            "mean_cost": 0.11312,
+            "lam": 0.18,
+            "delta_perf_pp": -5.49,
+            "delta_cost_pct": -87.43
+          },
+          {
+            "policy": "skill_profile_only_lam_0.25",
+            "n": 747,
+            "mean_perf": 0.6479,
+            "mean_cost": 0.10991,
+            "lam": 0.25,
+            "delta_perf_pp": -6.03,
+            "delta_cost_pct": -87.79
+          },
+          {
+            "policy": "skill_profile_only_lam_0.4",
+            "n": 747,
+            "mean_perf": 0.6519,
+            "mean_cost": 0.1083,
+            "lam": 0.4,
+            "delta_perf_pp": -5.63,
+            "delta_cost_pct": -87.97
+          },
+          {
+            "policy": "skill_profile_only_lam_0.65",
+            "n": 747,
+            "mean_perf": 0.6312,
+            "mean_cost": 0.1,
+            "lam": 0.65,
+            "delta_perf_pp": -7.7,
+            "delta_cost_pct": -88.89
+          },
+          {
+            "policy": "skill_profile_only_lam_1",
+            "n": 747,
+            "mean_perf": 0.6312,
+            "mean_cost": 0.1,
+            "lam": 1.0,
+            "delta_perf_pp": -7.7,
+            "delta_cost_pct": -88.89
+          },
+          {
+            "policy": "skill_profile_only_lam_1.6",
+            "n": 747,
+            "mean_perf": 0.6312,
+            "mean_cost": 0.1,
+            "lam": 1.6,
+            "delta_perf_pp": -7.7,
+            "delta_cost_pct": -88.89
+          },
+          {
+            "policy": "skill_profile_only_lam_2.5",
+            "n": 747,
+            "mean_perf": 0.6312,
+            "mean_cost": 0.1,
+            "lam": 2.5,
+            "delta_perf_pp": -7.7,
+            "delta_cost_pct": -88.89
+          }
+        ]
+      },
+      "carrot_per_model_ridge": {
+        "mean_model_auc": 0.8055,
+        "best_ge_baseline": {
+          "policy": "carrot_per_model_ridge_lam_0.08",
+          "n": 747,
+          "mean_perf": 0.7149,
+          "mean_cost": 0.23989,
+          "lam": 0.08,
+          "delta_perf_pp": 0.67,
+          "delta_cost_pct": -73.35
+        },
+        "best_within_05pp": {
+          "policy": "carrot_per_model_ridge_lam_0.08",
+          "n": 747,
+          "mean_perf": 0.7149,
+          "mean_cost": 0.23989,
+          "lam": 0.08,
+          "delta_perf_pp": 0.67,
+          "delta_cost_pct": -73.35
+        },
+        "sweep": [
+          {
+            "policy": "carrot_per_model_ridge_lam_0",
+            "n": 747,
+            "mean_perf": 0.7456,
+            "mean_cost": 1.24565,
+            "lam": 0.0,
+            "delta_perf_pp": 3.74,
+            "delta_cost_pct": 38.41
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.005",
+            "n": 747,
+            "mean_perf": 0.743,
+            "mean_cost": 1.04337,
+            "lam": 0.005,
+            "delta_perf_pp": 3.48,
+            "delta_cost_pct": 15.93
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.01",
+            "n": 747,
+            "mean_perf": 0.7443,
+            "mean_cost": 0.9083,
+            "lam": 0.01,
+            "delta_perf_pp": 3.61,
+            "delta_cost_pct": 0.92
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.02",
+            "n": 747,
+            "mean_perf": 0.7416,
+            "mean_cost": 0.6925,
+            "lam": 0.02,
+            "delta_perf_pp": 3.34,
+            "delta_cost_pct": -23.06
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.035",
+            "n": 747,
+            "mean_perf": 0.7323,
+            "mean_cost": 0.4581,
+            "lam": 0.035,
+            "delta_perf_pp": 2.41,
+            "delta_cost_pct": -49.1
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.05",
+            "n": 747,
+            "mean_perf": 0.7162,
+            "mean_cost": 0.34953,
+            "lam": 0.05,
+            "delta_perf_pp": 0.8,
+            "delta_cost_pct": -61.16
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.08",
+            "n": 747,
+            "mean_perf": 0.7149,
+            "mean_cost": 0.23989,
+            "lam": 0.08,
+            "delta_perf_pp": 0.67,
+            "delta_cost_pct": -73.35
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.12",
+            "n": 747,
+            "mean_perf": 0.7015,
+            "mean_cost": 0.18327,
+            "lam": 0.12,
+            "delta_perf_pp": -0.67,
+            "delta_cost_pct": -79.64
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.18",
+            "n": 747,
+            "mean_perf": 0.6948,
+            "mean_cost": 0.15756,
+            "lam": 0.18,
+            "delta_perf_pp": -1.34,
+            "delta_cost_pct": -82.49
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.25",
+            "n": 747,
+            "mean_perf": 0.6894,
+            "mean_cost": 0.14378,
+            "lam": 0.25,
+            "delta_perf_pp": -1.88,
+            "delta_cost_pct": -84.02
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.4",
+            "n": 747,
+            "mean_perf": 0.678,
+            "mean_cost": 0.12718,
+            "lam": 0.4,
+            "delta_perf_pp": -3.02,
+            "delta_cost_pct": -85.87
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_0.65",
+            "n": 747,
+            "mean_perf": 0.67,
+            "mean_cost": 0.11312,
+            "lam": 0.65,
+            "delta_perf_pp": -3.82,
+            "delta_cost_pct": -87.43
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1",
+            "n": 747,
+            "mean_perf": 0.6566,
+            "mean_cost": 0.10442,
+            "lam": 1.0,
+            "delta_perf_pp": -5.16,
+            "delta_cost_pct": -88.4
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_1.6",
+            "n": 747,
+            "mean_perf": 0.6539,
+            "mean_cost": 0.10201,
+            "lam": 1.6,
+            "delta_perf_pp": -5.43,
+            "delta_cost_pct": -88.67
+          },
+          {
+            "policy": "carrot_per_model_ridge_lam_2.5",
+            "n": 747,
+            "mean_perf": 0.6432,
+            "mean_cost": 0.10027,
+            "lam": 2.5,
+            "delta_perf_pp": -6.5,
+            "delta_cost_pct": -88.86
+          }
+        ]
+      },
+      "v4_neural_irt_profile": {
+        "mean_model_auc": 0.8021,
+        "best_ge_baseline": {
+          "policy": "v4_neural_irt_profile_lam_0.02",
+          "n": 747,
+          "mean_perf": 0.7135,
+          "mean_cost": 0.64672,
+          "lam": 0.02,
+          "delta_perf_pp": 0.53,
+          "delta_cost_pct": -28.14
+        },
+        "best_within_05pp": {
+          "policy": "v4_neural_irt_profile_lam_0.035",
+          "n": 747,
+          "mean_perf": 0.7041,
+          "mean_cost": 0.41084,
+          "lam": 0.035,
+          "delta_perf_pp": -0.41,
+          "delta_cost_pct": -54.35
+        },
+        "sweep": [
+          {
+            "policy": "v4_neural_irt_profile_lam_0",
+            "n": 747,
+            "mean_perf": 0.7483,
+            "mean_cost": 1.47015,
+            "lam": 0.0,
+            "delta_perf_pp": 4.01,
+            "delta_cost_pct": 63.35
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.005",
+            "n": 747,
+            "mean_perf": 0.7403,
+            "mean_cost": 0.9751,
+            "lam": 0.005,
+            "delta_perf_pp": 3.21,
+            "delta_cost_pct": 8.34
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.01",
+            "n": 747,
+            "mean_perf": 0.7282,
+            "mean_cost": 0.84324,
+            "lam": 0.01,
+            "delta_perf_pp": 2.0,
+            "delta_cost_pct": -6.31
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.02",
+            "n": 747,
+            "mean_perf": 0.7135,
+            "mean_cost": 0.64672,
+            "lam": 0.02,
+            "delta_perf_pp": 0.53,
+            "delta_cost_pct": -28.14
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.035",
+            "n": 747,
+            "mean_perf": 0.7041,
+            "mean_cost": 0.41084,
+            "lam": 0.035,
+            "delta_perf_pp": -0.41,
+            "delta_cost_pct": -54.35
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.05",
+            "n": 747,
+            "mean_perf": 0.6988,
+            "mean_cost": 0.30241,
+            "lam": 0.05,
+            "delta_perf_pp": -0.94,
+            "delta_cost_pct": -66.4
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.08",
+            "n": 747,
+            "mean_perf": 0.6961,
+            "mean_cost": 0.19143,
+            "lam": 0.08,
+            "delta_perf_pp": -1.21,
+            "delta_cost_pct": -78.73
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.12",
+            "n": 747,
+            "mean_perf": 0.6894,
+            "mean_cost": 0.13534,
+            "lam": 0.12,
+            "delta_perf_pp": -1.88,
+            "delta_cost_pct": -84.96
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.18",
+            "n": 747,
+            "mean_perf": 0.6894,
+            "mean_cost": 0.12718,
+            "lam": 0.18,
+            "delta_perf_pp": -1.88,
+            "delta_cost_pct": -85.87
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.25",
+            "n": 747,
+            "mean_perf": 0.6894,
+            "mean_cost": 0.12303,
+            "lam": 0.25,
+            "delta_perf_pp": -1.88,
+            "delta_cost_pct": -86.33
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.4",
+            "n": 747,
+            "mean_perf": 0.6867,
+            "mean_cost": 0.11633,
+            "lam": 0.4,
+            "delta_perf_pp": -2.15,
+            "delta_cost_pct": -87.07
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_0.65",
+            "n": 747,
+            "mean_perf": 0.6747,
+            "mean_cost": 0.11111,
+            "lam": 0.65,
+            "delta_perf_pp": -3.35,
+            "delta_cost_pct": -87.65
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1",
+            "n": 747,
+            "mean_perf": 0.662,
+            "mean_cost": 0.10428,
+            "lam": 1.0,
+            "delta_perf_pp": -4.62,
+            "delta_cost_pct": -88.41
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_1.6",
+            "n": 747,
+            "mean_perf": 0.6513,
+            "mean_cost": 0.1,
+            "lam": 1.6,
+            "delta_perf_pp": -5.69,
+            "delta_cost_pct": -88.89
+          },
+          {
+            "policy": "v4_neural_irt_profile_lam_2.5",
+            "n": 747,
+            "mean_perf": 0.6513,
+            "mean_cost": 0.1,
+            "lam": 2.5,
+            "delta_perf_pp": -5.69,
+            "delta_cost_pct": -88.89
+          }
+        ]
+      },
+      "v4_ensemble_carrot_irt": {
+        "mean_model_auc": 0.8105,
+        "best_ge_baseline": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.035",
+          "n": 747,
+          "mean_perf": 0.7202,
+          "mean_cost": 0.42035,
+          "lam": 0.035,
+          "delta_perf_pp": 1.2,
+          "delta_cost_pct": -53.29
+        },
+        "best_within_05pp": {
+          "policy": "v4_ensemble_carrot_irt_lam_0.05",
+          "n": 747,
+          "mean_perf": 0.7068,
+          "mean_cost": 0.32276,
+          "lam": 0.05,
+          "delta_perf_pp": -0.14,
+          "delta_cost_pct": -64.14
+        },
+        "sweep": [
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0",
+            "n": 747,
+            "mean_perf": 0.7684,
+            "mean_cost": 1.43735,
+            "lam": 0.0,
+            "delta_perf_pp": 6.02,
+            "delta_cost_pct": 59.71
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.005",
+            "n": 747,
+            "mean_perf": 0.7537,
+            "mean_cost": 1.12999,
+            "lam": 0.005,
+            "delta_perf_pp": 4.55,
+            "delta_cost_pct": 25.55
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.01",
+            "n": 747,
+            "mean_perf": 0.7523,
+            "mean_cost": 0.92517,
+            "lam": 0.01,
+            "delta_perf_pp": 4.41,
+            "delta_cost_pct": 2.8
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.02",
+            "n": 747,
+            "mean_perf": 0.7309,
+            "mean_cost": 0.6071,
+            "lam": 0.02,
+            "delta_perf_pp": 2.27,
+            "delta_cost_pct": -32.54
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.035",
+            "n": 747,
+            "mean_perf": 0.7202,
+            "mean_cost": 0.42035,
+            "lam": 0.035,
+            "delta_perf_pp": 1.2,
+            "delta_cost_pct": -53.29
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.05",
+            "n": 747,
+            "mean_perf": 0.7068,
+            "mean_cost": 0.32276,
+            "lam": 0.05,
+            "delta_perf_pp": -0.14,
+            "delta_cost_pct": -64.14
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.08",
+            "n": 747,
+            "mean_perf": 0.6908,
+            "mean_cost": 0.21379,
+            "lam": 0.08,
+            "delta_perf_pp": -1.74,
+            "delta_cost_pct": -76.25
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.12",
+            "n": 747,
+            "mean_perf": 0.6881,
+            "mean_cost": 0.15556,
+            "lam": 0.12,
+            "delta_perf_pp": -2.01,
+            "delta_cost_pct": -82.72
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.18",
+            "n": 747,
+            "mean_perf": 0.6854,
+            "mean_cost": 0.13788,
+            "lam": 0.18,
+            "delta_perf_pp": -2.28,
+            "delta_cost_pct": -84.68
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.25",
+            "n": 747,
+            "mean_perf": 0.6827,
+            "mean_cost": 0.12851,
+            "lam": 0.25,
+            "delta_perf_pp": -2.55,
+            "delta_cost_pct": -85.72
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.4",
+            "n": 747,
+            "mean_perf": 0.6814,
+            "mean_cost": 0.11727,
+            "lam": 0.4,
+            "delta_perf_pp": -2.68,
+            "delta_cost_pct": -86.97
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_0.65",
+            "n": 747,
+            "mean_perf": 0.674,
+            "mean_cost": 0.11004,
+            "lam": 0.65,
+            "delta_perf_pp": -3.42,
+            "delta_cost_pct": -87.77
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1",
+            "n": 747,
+            "mean_perf": 0.6647,
+            "mean_cost": 0.10495,
+            "lam": 1.0,
+            "delta_perf_pp": -4.35,
+            "delta_cost_pct": -88.34
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_1.6",
+            "n": 747,
+            "mean_perf": 0.6459,
+            "mean_cost": 0.1,
+            "lam": 1.6,
+            "delta_perf_pp": -6.23,
+            "delta_cost_pct": -88.89
+          },
+          {
+            "policy": "v4_ensemble_carrot_irt_lam_2.5",
+            "n": 747,
+            "mean_perf": 0.6459,
+            "mean_cost": 0.1,
+            "lam": 2.5,
+            "delta_perf_pp": -6.23,
+            "delta_cost_pct": -88.89
+          }
+        ]
+      },
+      "fusion_think_diagnostic": {
+        "n_think_models": 20,
+        "n_nonthink_models": 20,
+        "selected_think_fraction": 0.656
+      },
+      "sample_model_profiles_train": {
+        "gemma-2-9b-it": {
+          "mean_perf_train": 0.5676,
+          "n_train": 4450,
+          "cost_unit": 0.1,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.481,
+            "science_math": 0.3386,
+            "reasoning": 0.6599,
+            "long_context": 0.6083,
+            "cli_itops": 0.6752,
+            "general_qa": 0.5685
+          }
+        },
+        "gemma-2-9b-it_think": {
+          "mean_perf_train": 0.6294,
+          "n_train": 4450,
+          "cost_unit": 0.1,
+          "is_think_variant": true,
+          "skills_train": {
+            "coding": 0.2727,
+            "science_math": 0.4665,
+            "reasoning": 0.7359,
+            "long_context": 0.7258,
+            "cli_itops": 0.7652,
+            "general_qa": 0.6359
+          }
+        },
+        "codegemma-7b": {
+          "mean_perf_train": 0.428,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.4812,
+            "science_math": 0.2576,
+            "reasoning": 0.4506,
+            "long_context": 0.4293,
+            "cli_itops": 0.4732,
+            "general_qa": 0.4277
+          }
+        },
+        "codegemma-7b_think": {
+          "mean_perf_train": 0.3901,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": true,
+          "skills_train": {
+            "coding": 0.5078,
+            "science_math": 0.2513,
+            "reasoning": 0.3481,
+            "long_context": 0.3589,
+            "cli_itops": 0.4246,
+            "general_qa": 0.39
+          }
+        },
+        "gemma-7b": {
+          "mean_perf_train": 0.489,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.2018,
+            "science_math": 0.2712,
+            "reasoning": 0.6366,
+            "long_context": 0.6102,
+            "cli_itops": 0.6376,
+            "general_qa": 0.4897
+          }
+        },
+        "gemma-7b_think": {
+          "mean_perf_train": 0.5061,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": true,
+          "skills_train": {
+            "coding": 0.2536,
+            "science_math": 0.304,
+            "reasoning": 0.6899,
+            "long_context": 0.6213,
+            "cli_itops": 0.6614,
+            "general_qa": 0.5038
+          }
+        },
+        "granite-3.0-8b-instruct": {
+          "mean_perf_train": 0.5794,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": false,
+          "skills_train": {
+            "coding": 0.5404,
+            "science_math": 0.3594,
+            "reasoning": 0.4475,
+            "long_context": 0.5224,
+            "cli_itops": 0.6123,
+            "general_qa": 0.5949
+          }
+        },
+        "granite-3.0-8b-instruct_think": {
+          "mean_perf_train": 0.5721,
+          "n_train": 4450,
+          "cost_unit": 0.2,
+          "is_think_variant": true,
+          "skills_train": {
+            "coding": 0.4864,
+            "science_math": 0.3809,
+            "reasoning": 0.4353,
+            "long_context": 0.5169,
+            "cli_itops": 0.6169,
+            "general_qa": 0.5884
+          }
+        }
+      }
+    }
+  },
+  "autobench_v4_length_check": {
+    "n": 252,
+    "train_rows_no_lmarena": 175832,
+    "len_baseline_auc": 0.6504,
+    "v4_no_arena_svd_struct32_loglen_auc": 0.5893,
+    "delta_vs_v3_b6_05433": 0.046,
+    "delta_vs_len_baseline": -0.0611
+  }
+}

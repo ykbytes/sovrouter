@@ -1,0 +1,28 @@
+{
+  "cold_start_400probe_proof": {
+    "RouterBench": {
+      "probe_queries": 400,
+      "n_models": 11,
+      "mae_vs_full_train": 0.0162,
+      "max_err": 0.0351,
+      "rank_pearson_r": 0.9971
+    },
+    "Sprout": {
+      "probe_queries": 400,
+      "n_models": 14,
+      "mae_vs_full_train": 0.0346,
+      "max_err": 0.0796,
+      "rank_pearson_r": 0.987
+    }
+  },
+  "online_adaptation_proof": {
+    "sprout_simulated_regression": {
+      "target_model": "openai-gpt-4o-mini",
+      "shock_at_step": 1000,
+      "target_share_before_shock": 0.585,
+      "target_share_150_350_steps_after": 0.015,
+      "final_ema_target": 0.4373
+    }
+  },
+  "elapsed_s": 56.8
+}

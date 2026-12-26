@@ -1,0 +1,23 @@
+{
+  "b2_loaded": true,
+  "drain3_compact_ms_p50": 36.195863,
+  "drain3_compact_ms_p95": 47.432085,
+  "drain3_compression_ratio": 18724.88839285714,
+  "injection_recall": 1.0,
+  "input_bytes": 4194375,
+  "input_tokens_est": 1048593,
+  "iters": 30,
+  "measured": true,
+  "needle_offset_bytes": 2097123,
+  "pass": true,
+  "rss_mb": 9.5703125,
+  "scan_ms_p50": 45.137549,
+  "scan_ms_p95": 50.041199,
+  "scan_ms_p99": 50.849061,
+  "schema": "sovrouter.bench_1m.v1",
+  "secret_recall": 1.0,
+  "sev1_recall": 1.0,
+  "total_ms_p50": 81.983047,
+  "total_ms_p95": 96.415272,
+  "total_ms_p99": 98.151362
+}

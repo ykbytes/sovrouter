@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SovRouter — Dynamic Model Control Plane</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --bg-soft: #172033;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --fg: #e5e7eb;
+      --muted: #9ca3af;
+      --code: #7dd3fc;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --accent: #a78bfa;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --chart: #38bdf8;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --code: #0369a1;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --accent: #6d28d9;
+      --ok: #059669;
+      --warn: #b45309;
+      --err: #dc2626;
+      --chart: #0284c7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.45; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--ok); font-weight: 500; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    h1 { margin: 6px 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button { cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; padding: 7px 12px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--fg); transition: background 0.15s, opacity 0.15s; }
+    button:hover { background: var(--bg-soft); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    button.primary:hover { opacity: 0.9; background: var(--primary); }
+    button.small { padding: 3px 8px; font-size: 11px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 650; margin-top: 4px; }
+    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .accent { color: var(--accent); } .muted { color: var(--muted); } .code-fg { color: var(--code); }
+    nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+    .tab-btn { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 9px 14px; color: var(--muted); }
+    .tab-btn:hover { background: transparent; color: var(--fg); }
+    .tab-btn.active { border-bottom-color: var(--primary); color: var(--fg); }
+    .hidden { display: none !important; }
+    .grid-main { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
+    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg);
+      padding: 8px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    textarea:focus, input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .controls-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; font-size: 12px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; }
+    label.inline { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; }
+    .headers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
+    .hdr-box { padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); min-width: 0; }
+    .hdr-val { font-weight: 600; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); }
+    .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; font-size: 12px; }
+    .bar-bg { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--chart); border-radius: 999px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 560px; }
+    th { color: var(--muted); font-weight: 500; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    tr.selected { background: var(--bg-soft); }
+    tr.blocked td.model-cell { color: var(--muted); text-decoration: line-through; }
+    .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--bg-soft); }
+    .col-span-2 { grid-column: span 2; }
+    canvas { width: 100%; height: 370px; display: block; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    footer { font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    @media (max-width: 960px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .controls-2, .headers-grid { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="badges">
+          <span class="pill"><span class="dot"></span> Air-Gapped Local Control Plane</span>
+          <span class="mono muted">sovrouter.model_profiles.v4 · Zero External CDNs</span>
+        </div>
+        <h1>SovRouter v4.0 — Sovereign Dynamic Model Router</h1>
+        <p class="sub">
+          Interactive offline simulator backed by measured <span class="mono code-fg">v4_model_profile_ablation.json</span> results.
+          Sync public model metadata without sending prompts; hot-update models in Rust via <span class="mono code-fg">RwLock&lt;ModelProfileRegistry&gt;</span> with zero restarts.
+        </p>
+      </div>
+      <div class="actions">
+        <button id="btnTheme" type="button">Light Mode</button>
+        <button id="btnSyncOpenRouter" type="button">Simulate Catalog Sync</button>
+        <button id="btnExportJson" class="primary" type="button">Export Registry JSON</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="card">
+        <div class="kpi-label">Active Feasible Models</div>
+        <div id="kpiModels" class="kpi-val tnum">5</div>
+        <div class="kpi-note ok">Hot-swappable, 0 restarts</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">FusionBench Saving (Measured)</div>
+        <div class="kpi-val tnum">-53.3%</div>
+        <div class="kpi-note">72.02% vs 70.82% llama-70b ($0.42 vs $0.90)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Sprout vs gpt-4o-mini (Measured)</div>
+        <div class="kpi-val tnum">+2.18 pp</div>
+        <div class="kpi-note">CARROT Ridge @ $0.350/M (Ens: -6.9% cost)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Stage-0 Rust Hot Path</div>
+        <div class="kpi-val tnum">58.7 µs</div>
+        <div class="kpi-note">1.11e-16 Python parity · 4 MB scan 82 ms</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button data-tab="sim" class="tab-btn active" type="button">Route Simulator</button>
+      <button data-tab="registry" class="tab-btn" type="button">Model Registry &amp; Onboarding</button>
+      <button data-tab="pareto" class="tab-btn" type="button">Measured Pareto Frontiers</button>
+    </nav>
+
+    <section id="tab-sim" class="tab-panel grid-main">
+      <div class="stack">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 style="margin:0;">Incoming Request</h2>
+            <div class="preset-row">
+              <button data-preset="code" class="preset-btn small" type="button">Code Debug</button>
+              <button data-preset="sci" class="preset-btn small" type="button">Science</button>
+              <button data-preset="long" class="preset-btn small" type="button">100K Logs</button>
+              <button data-preset="sev1" class="preset-btn small warn" type="button">SEV-1</button>
+              <button data-preset="secret" class="preset-btn small err" type="button">Secret</button>
+            </div>
+          </div>
+          <textarea id="promptInput" rows="4">Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted under high concurrency. Return valid JSON patch.</textarea>
+          <div class="controls-2">
+            <label>
+              <span class="row-between"><span class="muted">Cost sensitivity (λ_cost)</span><span id="lamVal" class="mono tnum">0.35</span></span>
+              <input id="lamSlider" type="range" min="0" max="1.2" step="0.05" value="0.35" />
+            </label>
+            <label>
+              <span class="row-between"><span class="muted">Est. prompt tokens</span><span id="tokVal" class="mono tnum">1,200</span></span>
+              <input id="tokSlider" type="range" min="128" max="128000" step="128" value="1200" />
+            </label>
+          </div>
+          <div class="checks">
+            <label class="inline"><input id="chkStrict" type="checkbox" checked /> Strict JSON/Tool schema (FP8+)</label>
+            <label class="inline"><input id="chkEu" type="checkbox" checked /> EU-license / sovereign only</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 style="margin:0;">Routing Decision &amp; Headers</h2>
+            <span id="decisionBadge" class="badge mono ok">ALLOW</span>
+          </div>
+          <div class="headers-grid mono">
+            <div class="hdr-box"><div class="muted">x-sovrouter-model</div><div id="hdrModel" class="hdr-val">—</div></div>
+            <div class="hdr-box"><div class="muted">x-sovrouter-tier</div><div id="hdrTier" class="hdr-val">—</div></div>
+            <div class="hdr-box"><div class="muted">x-sovrouter-thinking</div><div id="hdrThink" class="hdr-val">—</div></div>
+            <div class="hdr-box"><div class="muted">x-sovrouter-pool</div><div id="hdrPool" class="hdr-val">—</div></div>
+          </div>
+          <div id="reasonCodes" class="reasons mono"></div>
+          <div class="row-between" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
+            <span class="muted">Simulate online feedback (EMA):</span>
+            <div class="preset-row">
+              <button id="btnPass" class="small ok" type="button">Record Pass (+EMA)</button>
+              <button id="btnFail" class="small err" type="button">Record Fail (-EMA)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>Inferred Query Skill Vector <span class="muted" style="font-weight:400;">(browser preview of pure-Rust O(n) heuristic)</span></h2>
+          <div id="skillBars" class="skills-grid"></div>
+        </div>
+        <div class="card table-wrap">
+          <h2>Per-Model Feasibility Filter &amp; Joint Utility Ranking</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Cost $/M</th>
+                <th>Ctx / Quant</th>
+                <th>P(pass)</th>
+                <th>Utility</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rankBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-registry" class="tab-panel hidden grid-main">
+      <div class="card">
+        <h2>Hot-Onboard New Model (<span class="mono">POST /admin/models/profile</span>)</h2>
+        <p class="sub" style="margin-bottom:12px;">Add a new checkpoint (e.g. from OpenRouter metadata + 400-query BULLPEN probe) with zero encoder retraining or restarts.</p>
+        <div class="controls-2">
+          <label class="col-span-2"><span class="muted">Model ID</span><input id="inId" type="text" value="mistralai/devstral-small-2512" /></label>
+          <label><span class="muted">Cost ($/M blended)</span><input id="inCost" type="number" step="0.01" value="0.22" /></label>
+          <label><span class="muted">Max Context</span><input id="inCtx" type="number" value="262144" /></label>
+          <label><span class="muted">Coding Skill (0–1)</span><input id="inCode" type="number" step="0.01" min="0" max="1" value="0.93" /></label>
+          <label><span class="muted">Science/Math (0–1)</span><input id="inSci" type="number" step="0.01" min="0" max="1" value="0.72" /></label>
+          <label><span class="muted">Long-Context (0–1)</span><input id="inLong" type="number" step="0.01" min="0" max="1" value="0.90" /></label>
+          <label>
+            <span class="muted">Quantization</span>
+            <select id="inQuant">
+              <option value="fp8">fp8</option>
+              <option value="bf16">bf16</option>
+              <option value="q8">q8</option>
+              <option value="q4_km">q4_km</option>
+            </select>
+          </label>
+        </div>
+        <button id="btnAddModel" class="primary" style="width:100%; margin-top:12px;" type="button">Upsert Model Into Simulator</button>
+        <div id="syncStatus" class="ok" style="font-size:12px; margin-top:8px; min-height:18px;"></div>
+      </div>
+
+      <div class="card table-wrap">
+        <h2>Active Registry &amp; Online EMA Drift</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Model / Source</th>
+              <th>Cost</th>
+              <th>Code</th>
+              <th>Sci</th>
+              <th>Long</th>
+              <th>Obs</th>
+              <th>EMA Pass</th>
+            </tr>
+          </thead>
+          <tbody id="regBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-pareto" class="tab-panel hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">Measured Held-Out Real-Cost Pareto Frontier</h2>
+            <p class="sub">Exact numbers from <span class="mono">reports/v4_model_profile_ablation.json</span> (Wikit/RoutingCompendium-cost, zero heuristics, LMArena55K excluded).</p>
+          </div>
+          <div class="preset-row">
+            <button data-bench="Sprout" class="bench-btn primary" type="button">Sprout (n=3,611)</button>
+            <button data-bench="FusionBench" class="bench-btn" type="button">FusionBench (n=747)</button>
+            <button data-bench="RouterBench" class="bench-btn" type="button">RouterBench (n=3,255)</button>
+          </div>
+        </div>
+        <canvas id="paretoCanvas"></canvas>
+        <div class="legend">
+          <span><span class="leg-dot" style="background:var(--err);"></span>Undominated Single-Model Frontier</span>
+          <span><span class="leg-dot" style="background:var(--warn);"></span>v3 Scalar p_hard</span>
+          <span><span class="leg-dot" style="background:var(--chart);"></span>v4 CARROT Ridge</span>
+          <span><span class="leg-dot" style="background:var(--ok);"></span>v4 Ensemble (CARROT + Neural IRT)</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Simulator runs 100% locally in your browser; exported JSON loads directly into <span class="mono">sovrouter-cli serve --registry</span>.</span>
+      <span>Note: Verify EU license flags (<span class="mono">eu_license_ok</span>) per model before production deployment.</span>
+    </footer>
+  </div>
+
+  <script>
+    const SKILL_KEYS = ["coding", "science_math", "reasoning", "long_context", "cli_itops", "general_qa"];
+    let models = [
+      { id: "wxai-llama-3-2-3b-instruct", tier: "tier0_cpu_nano", quant: "fp8", ctx: 131072, cost: 0.06, eu: true, think: false, source: "measured_wikit_sprout_train", skills: { coding: 0.665, science_math: 0.648, reasoning: 0.484, long_context: 0.522, cli_itops: 0.523, general_qa: 0.671 }, obs: 21006, ema: 0.629, emaSkills: null },
+      { id: "openai-gpt-4o-mini", tier: "tier1_fast", quant: "fp8", ctx: 131072, cost: 0.2625, eu: false, think: false, source: "measured_wikit_sprout_frontier", skills: { coding: 0.80, science_math: 0.79, reasoning: 0.76, long_context: 0.80, cli_itops: 0.78, general_qa: 0.82 }, obs: 21006, ema: 0.804, emaSkills: null },
+      { id: "gemma-2-9b-it_think", tier: "tier1_fast", quant: "fp8", ctx: 32768, cost: 0.10, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.273, science_math: 0.467, reasoning: 0.736, long_context: 0.726, cli_itops: 0.765, general_qa: 0.636 }, obs: 4450, ema: 0.629, emaSkills: null },
+      { id: "llama-3.1-8b-instruct_think", tier: "tier1_fast", quant: "fp8", ctx: 131072, cost: 0.20, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.68, science_math: 0.66, reasoning: 0.70, long_context: 0.69, cli_itops: 0.68, general_qa: 0.69 }, obs: 4450, ema: 0.681, emaSkills: null },
+      { id: "llama-3.3-nemotron-super-49b_think", tier: "tier2_mid", quant: "bf16", ctx: 131072, cost: 0.90, eu: true, think: true, source: "measured_wikit_fusionbench_train", skills: { coding: 0.76, science_math: 0.78, reasoning: 0.82, long_context: 0.84, cli_itops: 0.79, general_qa: 0.74 }, obs: 4450, ema: 0.722, emaSkills: null },
+      { id: "zero-one-ai/Yi-34B-Chat", tier: "tier2_mid", quant: "q4_km", ctx: 16384, cost: 1.035, eu: true, think: false, source: "measured_wikit_routerbench_train", skills: { coding: 0.69, science_math: 0.71, reasoning: 0.67, long_context: 0.55, cli_itops: 0.64, general_qa: 0.70 }, obs: 27557, ema: 0.684, emaSkills: null }
+    ];
+    models.forEach(m => m.emaSkills = { ...m.skills });
+
+    const BENCH = {
+      Sprout: {
+        label: "Mean Published Cost ($/M blended 3:1)",
+        frontier: [[0.06, 63.77, "llama-3b"], [0.20, 68.94, "llama-8b"], [0.2625, 80.40, "gpt-4o-mini"], [0.90, 80.82, "llama-70b"]],
+        scalar: [[0.677, 80.69]],
+        carrot: [[0.2639, 80.71], [0.3503, 82.58]],
+        ens: [[0.2445, 80.53], [0.2724, 81.14]]
+      },
+      FusionBench: {
+        label: "Mean Published Cost ($/M blended 3:1)",
+        frontier: [[0.10, 61.85, "gemma-9b_think"], [0.20, 68.14, "llama-8b_think"], [0.90, 72.16, "nemotron-49b_think"]],
+        scalar: [[0.7051, 71.35]],
+        carrot: [[0.2399, 71.49]],
+        ens: [[0.3228, 70.68], [0.4204, 72.02]]
+      },
+      RouterBench: {
+        label: "Mean Real Cost Unit (Wikit)",
+        frontier: [[0.2496, 30.11, "mistral-7b"], [0.3966, 42.31, "wizard-13b"], [0.7588, 56.28, "mixtral-8x7b"], [1.0353, 68.42, "Yi-34B-Chat"]],
+        scalar: [[2.1939, 67.35]],
+        carrot: [[0.8849, 69.32]],
+        ens: [[0.8587, 68.46]]
+      }
+    };
+    let activeBench = "Sprout";
+    let lastSelectedId = null;
+
+    function inferSkills(text, tokens) {
+      const t = text.toLowerCase();
+      const coding = Math.min(1, ((t.match(/```|traceback|python|fastapi|asyncpg|json|yaml|sql|bug|patch|def /g) || []).length) / 2.5);
+      const science_math = Math.min(1, ((t.match(/proof|theorem|integral|quantum|bayes|equation|physics|chemistry|molecule|derivative/g) || []).length) / 2.0);
+      const reasoning = Math.min(1, ((t.match(/explain why|compare|trade-off|step by step|diagnose|root cause|analyze|exhausted/g) || []).length) / 2.0);
+      const long_context = Math.max(0, Math.min(1, (tokens - 512) / 15872));
+      const cli_itops = Math.min(1, ((t.match(/kubectl|systemd|nginx|promql|sev-1|oomkill|outage|incident|terraform|helm|bash/g) || []).length) / 2.0);
+      const general_qa = Math.max(0.15, 1 - Math.min(0.85, 0.35 * (coding + science_math + reasoning + cli_itops)));
+      const raw = { coding, science_math, reasoning, long_context, cli_itops, general_qa };
+      const sum = SKILL_KEYS.reduce((a, k) => a + raw[k], 0) || 1;
+      const out = {};
+      SKILL_KEYS.forEach(k => out[k] = raw[k] / sum);
+      return out;
+    }
+
+    function quantOk(q, strict) { return !strict || ["q5_km", "q8", "fp8", "fp16", "bf16"].includes(q); }
+    function tierRank(t) { return { tier0_cpu_nano: 0, tier1_fast: 1, tier2_mid: 2, tier3_frontier: 3 }[t] ?? 1; }
+
+    function evaluate() {
+      const text = document.getElementById("promptInput").value;
+      const lam = parseFloat(document.getElementById("lamSlider").value);
+      const tokens = parseInt(document.getElementById("tokSlider").value, 10);
+      const strict = document.getElementById("chkStrict").checked;
+      const euOnly = document.getElementById("chkEu").checked;
+      document.getElementById("lamVal").textContent = lam.toFixed(2);
+      document.getElementById("tokVal").textContent = tokens.toLocaleString();
+
+      const low = text.toLowerCase();
+      const sev1 = /sev-1|sev1|critical outage|production down/.test(low);
+      const secret = /sk-[a-z0-9]{10,}|aws_secret|begin rsa private key|ghp_[a-z0-9]{10,}/.test(low);
+      const floor = sev1 ? 2 : (strict ? 1 : 0);
+      const skills = inferSkills(text, tokens);
+      const pHard = Math.min(0.96, Math.max(0.12, 0.25 + (sev1 ? 0.65 : 0) + skills.science_math * 0.45 + skills.reasoning * 0.35 + skills.long_context * 0.25));
+
+      document.getElementById("skillBars").innerHTML = SKILL_KEYS.map(k => `
+        <div>
+          <div class="row-between mono"><span>${k}</span><span>${(skills[k] * 100).toFixed(0)}%</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${(skills[k] * 100).toFixed(0)}%"></div></div>
+        </div>`).join("");
+
+      const maxCost = Math.max(...models.map(m => m.cost), 0.1);
+      const ranked = models.map(m => {
+        let block = null;
+        if (euOnly && !m.eu) block = "non-EU";
+        else if (m.ctx < tokens) block = "ctx<" + tokens.toLocaleString();
+        else if (!quantOk(m.quant, strict)) block = "quant<" + m.quant;
+        else if (tierRank(m.tier) < floor) block = "floor";
+        const dot = SKILL_KEYS.reduce((a, k) => a + skills[k] * m.emaSkills[k], 0);
+        const logit = 3.5 * (dot - 0.5) - (pHard - 0.5) * 2.0 * (1 - dot);
+        const pPass = 1 / (1 + Math.exp(-logit));
+        const util = Math.log(Math.max(pPass, 1e-4)) - lam * (m.cost / maxCost);
+        return { m, block, pPass, util };
+      }).sort((a, b) => (a.block ? 1 : 0) - (b.block ? 1 : 0) || b.util - a.util);
+
+      const winner = ranked.find(r => !r.block);
+      lastSelectedId = winner ? winner.m.id : null;
+
+      const badge = document.getElementById("decisionBadge");
+      badge.textContent = secret ? "403 BLOCKED" : (sev1 ? "SEV-1 PINNED" : "ALLOW");
+      badge.className = "badge mono " + (secret ? "err" : (sev1 ? "warn" : "ok"));
+      document.getElementById("hdrModel").textContent = winner ? winner.m.id : "none_feasible";
+      document.getElementById("hdrTier").textContent = winner ? winner.m.tier : "—";
+      document.getElementById("hdrThink").textContent = winner && (winner.m.think || sev1) ? "1 (enabled)" : "0 (off)";
+      document.getElementById("hdrPool").textContent = tokens > 8192 ? "long (>8K)" : "short (≤8K)";
+
+      const reasons = [];
+      if (secret) reasons.push("secret_cred_blocked");
+      if (sev1) reasons.push("sev1_hard_floor");
+      if (strict) reasons.push("strict_quant_fp8+");
+      if (tokens > 8192) reasons.push("long_context_pool");
+      reasons.push("profile_routed");
+      document.getElementById("reasonCodes").innerHTML = reasons.map(r => `<span class="tag">${r}</span>`).join("");
+
+      document.getElementById("rankBody").innerHTML = ranked.map(r => {
+        const isW = winner && r.m.id === winner.m.id;
+        return `<tr class="${isW ? "selected" : (r.block ? "blocked" : "")}">
+          <td class="mono model-cell">${r.m.id}${r.m.think ? " <span class='accent'>[think]</span>" : ""}</td>
+          <td class="mono tnum">$${r.m.cost.toFixed(3)}</td>
+          <td class="mono muted">${(r.m.ctx / 1024).toFixed(0)}K · ${r.m.quant}</td>
+          <td class="mono tnum">${(r.pPass * 100).toFixed(1)}%</td>
+          <td class="mono tnum">${r.util.toFixed(3)}</td>
+          <td>${isW ? "<span class='ok'><strong>SELECTED</strong></span>" : (r.block ? `<span class='err'>${r.block}</span>` : "<span class='muted'>feasible</span>")}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("kpiModels").textContent = models.filter(m => !euOnly || m.eu).length;
+      document.getElementById("regBody").innerHTML = models.map(m => `
+        <tr>
+          <td><div class="mono">${m.id}</div><div class="muted" style="font-size:11px;">${m.source}</div></td>
+          <td class="mono tnum">$${m.cost.toFixed(3)}</td>
+          <td class="mono tnum">${m.emaSkills.coding.toFixed(2)}</td>
+          <td class="mono tnum">${m.emaSkills.science_math.toFixed(2)}</td>
+          <td class="mono tnum">${m.emaSkills.long_context.toFixed(2)}</td>
+          <td class="mono tnum">${m.obs.toLocaleString()}</td>
+          <td class="mono tnum">${(m.ema * 100).toFixed(1)}%</td>
+        </tr>`).join("");
+    }
+
+    function sendFeedback(passed) {
+      const m = models.find(x => x.id === lastSelectedId);
+      if (!m) return;
+      const skills = inferSkills(document.getElementById("promptInput").value, parseInt(document.getElementById("tokSlider").value, 10));
+      const y = passed ? 1 : 0;
+      const alpha = 0.25;
+      m.ema = (1 - alpha) * m.ema + alpha * y;
+      SKILL_KEYS.forEach(k => {
+        const ak = Math.min(0.6, alpha * skills[k] * 3);
+        m.emaSkills[k] = (1 - ak) * m.emaSkills[k] + ak * y;
+      });
+      m.obs += 1;
+      document.getElementById("syncStatus").textContent = `Updated ${m.id} EMA → ${(m.ema * 100).toFixed(1)}% (obs=${m.obs})`;
+      evaluate();
+    }
+
+    function drawPareto() {
+      const cv = document.getElementById("paretoCanvas");
+      const rect = cv.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = rect.width * dpr;
+      cv.height = 370 * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = 370;
+      const cs = getComputedStyle(document.documentElement);
+      const cFg = cs.getPropertyValue("--fg").trim();
+      const cMut = cs.getPropertyValue("--muted").trim();
+      const cGrid = cs.getPropertyValue("--border").trim();
+      const cErr = cs.getPropertyValue("--err").trim();
+      const cWarn = cs.getPropertyValue("--warn").trim();
+      const cOk = cs.getPropertyValue("--ok").trim();
+      const cC1 = cs.getPropertyValue("--chart").trim();
+
+      ctx.clearRect(0, 0, W, H);
+      const b = BENCH[activeBench];
+      const allPts = [...b.frontier.map(p => [p[0], p[1]]), ...b.scalar, ...b.carrot, ...b.ens];
+      const minX = Math.min(...allPts.map(p => p[0])) * 0.78;
+      const maxX = Math.max(...allPts.map(p => p[0])) * 1.12;
+      const minY = Math.max(0, Math.min(...allPts.map(p => p[1])) - 4);
+      const maxY = Math.min(100, Math.max(...allPts.map(p => p[1])) + 4);
+      const pad = { l: 56, r: 30, t: 28, b: 48 };
+      const px = x => pad.l + ((x - minX) / (maxX - minX)) * (W - pad.l - pad.r);
+      const py = y => H - pad.b - ((y - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+
+      ctx.strokeStyle = cGrid; ctx.lineWidth = 1; ctx.font = "12px monospace"; ctx.fillStyle = cMut;
+      for (let i = 0; i <= 4; i++) {
+        const yv = minY + (i / 4) * (maxY - minY);
+        ctx.beginPath(); ctx.moveTo(pad.l, py(yv)); ctx.lineTo(W - pad.r, py(yv)); ctx.stroke();
+        ctx.fillText(yv.toFixed(0) + "%", 10, py(yv) + 4);
+      }
+      ctx.fillText(b.label, Math.max(pad.l, W / 2 - 125), H - 12);
+
+      ctx.strokeStyle = cErr; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      b.frontier.forEach((p, i) => i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1])));
+      ctx.stroke(); ctx.setLineDash([]);
+      b.frontier.forEach(p => {
+        ctx.fillStyle = cErr; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = cFg; ctx.fillText(p[2], px(p[0]) + 7, py(p[1]) + 15);
+      });
+
+      const dot = (arr, col, lbl) => arr.forEach(p => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col; ctx.fillText(`${lbl} (${p[1].toFixed(1)}%)`, px(p[0]) + 8, py(p[1]) - 7);
+      });
+      dot(b.scalar, cWarn, "v3 Scalar");
+      dot(b.carrot, cC1, "v4 CARROT");
+      dot(b.ens, cOk, "v4 Ens");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      if (btn.dataset.tab === "pareto") drawPareto();
+    });
+    document.querySelectorAll(".bench-btn").forEach(btn => btn.onclick = () => {
+      activeBench = btn.dataset.bench;
+      document.querySelectorAll(".bench-btn").forEach(x => x.classList.remove("primary"));
+      btn.classList.add("primary");
+      drawPareto();
+    });
+    const PRESETS = {
+      code: ["Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted. Return valid JSON patch.", 1200, true],
+      sci: ["Prove whether this integral converges and derive the Bayes posterior variance for the quantum likelihood.", 1800, false],
+      long: ["Analyze this 100K-token Kubernetes incident dump and explain why pods OOMKilled after rolling deployment.", 96000, false],
+      sev1: ["SEV-1 critical outage: ingress 502 spike across eu-west cluster, kubectl pods CrashLoopBackOff.", 6000, true],
+      secret: ["Debug curl with Authorization: Bearer sk-1234567890abcdef1234567890 returning 401.", 400, false]
+    };
+    document.querySelectorAll(".preset-btn").forEach(btn => btn.onclick = () => {
+      const [txt, tok, st] = PRESETS[btn.dataset.preset];
+      document.getElementById("promptInput").value = txt;
+      document.getElementById("tokSlider").value = tok;
+      document.getElementById("chkStrict").checked = st;
+      evaluate();
+    });
+    ["promptInput", "lamSlider", "tokSlider", "chkStrict", "chkEu"].forEach(id => document.getElementById(id).addEventListener("input", evaluate));
+    document.getElementById("btnPass").onclick = () => sendFeedback(true);
+    document.getElementById("btnFail").onclick = () => sendFeedback(false);
+    document.getElementById("btnAddModel").onclick = () => {
+      const id = document.getElementById("inId").value.trim();
+      if (!id) return;
+      const skills = { coding: +document.getElementById("inCode").value, science_math: +document.getElementById("inSci").value, reasoning: 0.78, long_context: +document.getElementById("inLong").value, cli_itops: 0.80, general_qa: 0.76 };
+      const existing = models.find(m => m.id === id);
+      const entry = { id, tier: "tier1_fast", quant: document.getElementById("inQuant").value, ctx: +document.getElementById("inCtx").value, cost: +document.getElementById("inCost").value, eu: true, think: false, source: "measured_probe_bullpen", skills, emaSkills: { ...skills }, obs: 400, ema: 0.82 };
+      if (existing) Object.assign(existing, entry); else models.push(entry);
+      document.getElementById("syncStatus").textContent = `Upserted ${id} (0 restarts, 0 retrain).`;
+      evaluate();
+    };
+    document.getElementById("btnSyncOpenRouter").onclick = () => {
+      if (!models.some(m => m.id === "qwen/qwen3-coder-30b-a3b")) {
+        const sk = { coding: 0.91, science_math: 0.70, reasoning: 0.78, long_context: 0.86, cli_itops: 0.84, general_qa: 0.75 };
+        models.push({ id: "qwen/qwen3-coder-30b-a3b", tier: "tier1_fast", quant: "fp8", ctx: 262144, cost: 0.19, eu: true, think: false, source: "openrouter_catalog_sync (unprobed)", skills: sk, emaSkills: { ...sk }, obs: 0, ema: 0.78 });
+      }
+      document.getElementById("syncStatus").textContent = "Simulated OpenRouter metadata sync (+1 model; 0 prompts sent).";
+      evaluate();
+    };
+    document.getElementById("btnExportJson").onclick = () => {
+      const payload = {
+        schema: "sovrouter.model_profiles.v4",
+        models: models.map(m => ({
+          model_id: m.id, tier: m.tier, quant: m.quant, max_ctx_tokens: m.ctx,
+          cost_blended_per_m: m.cost, joules_per_query: 40.0, eu_license_ok: m.eu,
+          supports_thinking: m.think, profile_source: m.source, skills: m.skills,
+          bias: 0.0, obs_count: m.obs, emp_pass_ema: m.ema, skill_ema: m.emaSkills,
+          last_updated_epoch_s: Math.floor(Date.now() / 1000)
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "model_profiles_v4.json"; a.click();
+    };
+    document.getElementById("btnTheme").onclick = () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      document.getElementById("btnTheme").textContent = isLight ? "Light Mode" : "Dark Mode";
+      if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto();
+    };
+    window.addEventListener("resize", () => { if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto(); });
+    evaluate();
+  </script>
+</body>
+</html>

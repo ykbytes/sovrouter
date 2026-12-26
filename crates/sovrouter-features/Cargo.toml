@@ -1,0 +1,10 @@
+[package]
+name = "sovrouter-features"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aho-corasick = { workspace = true }
+memchr = { workspace = true }
+sovrouter-types = { path = "../sovrouter-types" }

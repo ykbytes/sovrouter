@@ -1,0 +1,193 @@
+{
+  "schema": "sovrouter_v4_ettin68m_fused_report",
+  "measured": true,
+  "model": "jhu-clsp/ettin-encoder-68m",
+  "head_len": 192,
+  "tail_len": 64,
+  "scalar_features": 39,
+  "lmarena_excluded": true,
+  "train_rows": 175832,
+  "test_rows_no_lmarena": 28300,
+  "test_auc": 0.881,
+  "test_auc_ci95": [
+    0.8768,
+    0.885
+  ],
+  "test_acc": 0.818,
+  "brier_platt": 0.1314,
+  "ece_platt": 0.0158,
+  "crc_third_split": {
+    "alpha_0.01": {
+      "lambda": 0.045,
+      "n_hard_crc": 10906,
+      "fn_count": 72,
+      "emp_fn_risk": 0.0066,
+      "clopper_pearson_95_upper": 0.008,
+      "pass_alpha_plus_2se": true
+    },
+    "alpha_0.03": {
+      "lambda": 0.1,
+      "n_hard_crc": 10906,
+      "fn_count": 307,
+      "emp_fn_risk": 0.0281,
+      "clopper_pearson_95_upper": 0.0309,
+      "pass_alpha_plus_2se": true
+    },
+    "alpha_0.05": {
+      "lambda": 0.135,
+      "n_hard_crc": 10906,
+      "fn_count": 511,
+      "emp_fn_risk": 0.0469,
+      "clopper_pearson_95_upper": 0.0503,
+      "pass_alpha_plus_2se": true
+    }
+  },
+  "wikit_6bench": {
+    "n_test": 14175,
+    "auc": 0.8385,
+    "ece_platt": 0.0132
+  },
+  "per_source": {
+    "RouteLLM:train": {
+      "n": 12873,
+      "auc": 0.7483,
+      "ece": 0.0294
+    },
+    "RouteLLM:validation": {
+      "n": 1252,
+      "auc": 0.7473,
+      "ece": 0.0237
+    },
+    "Wikit:EmbedLLM": {
+      "n": 3434,
+      "auc": 0.8582,
+      "ece": 0.0408
+    },
+    "Wikit:FusionBench": {
+      "n": 747,
+      "auc": 0.7924,
+      "ece": 0.0518
+    },
+    "Wikit:OpenSWETraces_3di": {
+      "n": 794,
+      "auc": 0.6202,
+      "ece": 0.0417
+    },
+    "Wikit:R2Bench2D": {
+      "n": 2334,
+      "auc": 0.7641,
+      "ece": 0.1892
+    },
+    "Wikit:RouterBench": {
+      "n": 3255,
+      "auc": 0.7509,
+      "ece": 0.0694
+    },
+    "Wikit:Sprout": {
+      "n": 3611,
+      "auc": 0.8401,
+      "ece": 0.0719
+    }
+  },
+  "ood_routerarena": {
+    "rows": 8396,
+    "auc": 0.6439,
+    "auc_ci95": [
+      0.6308,
+      0.6576
+    ],
+    "by_domain": {
+      "0 Computer science, information, and general works": {
+        "n": 1400,
+        "auc": 0.7557
+      },
+      "1 Philosophy and psychology": {
+        "n": 700,
+        "auc": 0.6686
+      },
+      "3 Social Science": {
+        "n": 700,
+        "auc": 0.6506
+      },
+      "4 Language": {
+        "n": 700,
+        "auc": 0.7618
+      },
+      "5 Science": {
+        "n": 1397,
+        "auc": 0.7146
+      },
+      "6 Technology": {
+        "n": 1399,
+        "auc": 0.5474
+      },
+      "7 Arts & recreation": {
+        "n": 700,
+        "auc": 0.6146
+      },
+      "8 Literature": {
+        "n": 700,
+        "auc": 0.5496
+      },
+      "9 History": {
+        "n": 700,
+        "auc": 0.568
+      }
+    }
+  },
+  "ood_autobench_wave3": {
+    "n": 252,
+    "len_baseline_auc": 0.6504,
+    "auc_hard_below_median": 0.5748,
+    "auc_ci95": [
+      0.5042,
+      0.6417
+    ],
+    "auc_large_model_gap": 0.6413,
+    "stem_auc": 0.6229
+  },
+  "elapsed_s": 1534.9,
+  "onnx_audit": {
+    "fp32_onnx_mb": 273.15,
+    "dyn_int8_onnx_mb": 69.07,
+    "excluded_fp32_nodes": 20,
+    "parity": {
+      "32": {
+        "n_prompts": 100,
+        "fp32_max_abs_diff": 0.000101,
+        "fp32_pearson_r": 1.0,
+        "fp32_top1_agree": 1.0,
+        "dyn_int8_pearson_r": 0.90925,
+        "dyn_int8_top1_agree": 0.96,
+        "dyn_int8_4t_p50_ms": 13.65
+      },
+      "128": {
+        "n_prompts": 100,
+        "fp32_max_abs_diff": 8e-06,
+        "fp32_pearson_r": 1.0,
+        "fp32_top1_agree": 1.0,
+        "dyn_int8_pearson_r": 0.93012,
+        "dyn_int8_top1_agree": 1.0,
+        "dyn_int8_4t_p50_ms": 46.13
+      },
+      "256": {
+        "n_prompts": 100,
+        "fp32_max_abs_diff": 3.1e-05,
+        "fp32_pearson_r": 1.0,
+        "fp32_top1_agree": 1.0,
+        "dyn_int8_pearson_r": 0.91173,
+        "dyn_int8_top1_agree": 1.0,
+        "dyn_int8_4t_p50_ms": 102.38
+      },
+      "512": {
+        "n_prompts": 30,
+        "fp32_max_abs_diff": 5e-06,
+        "fp32_pearson_r": 1.0,
+        "fp32_top1_agree": 1.0,
+        "dyn_int8_pearson_r": 0.90741,
+        "dyn_int8_top1_agree": 1.0,
+        "dyn_int8_4t_p50_ms": 262.41
+      }
+    }
+  }
+}

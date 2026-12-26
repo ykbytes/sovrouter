@@ -1,0 +1,2146 @@
+{
+  "schema": "sovrouter_v3_scale_report",
+  "measured": true,
+  "seed": 1337,
+  "dataset_rows": {
+    "total": 270900,
+    "train": 192531,
+    "val": 12972,
+    "cal": 21417,
+    "crc": 12888,
+    "test": 31092
+  },
+  "heuristic_labels_in_training": false,
+  "b2_v3": {
+    "vocab_size": 20000,
+    "bytes": 1170214,
+    "test_auc": 0.7971,
+    "test_auc_ci95": [
+      0.7916,
+      0.8024
+    ],
+    "test_acc": 0.7558,
+    "brier": 0.1732,
+    "ece_temp": 0.0243,
+    "per_source": {
+      "LMArena55K:strong_vs_weak": {
+        "n": 2792,
+        "pos_rate": 0.5261,
+        "auc": 0.4744,
+        "acc": 0.471,
+        "brier": 0.3385,
+        "ece": 0.269
+      },
+      "RouteLLM:train": {
+        "n": 12873,
+        "pos_rate": 0.1338,
+        "auc": 0.6639,
+        "acc": 0.8519,
+        "brier": 0.1254,
+        "ece": 0.1057
+      },
+      "RouteLLM:validation": {
+        "n": 1252,
+        "pos_rate": 0.1318,
+        "auc": 0.6839,
+        "acc": 0.8474,
+        "brier": 0.1241,
+        "ece": 0.1068
+      },
+      "Wikit:EmbedLLM": {
+        "n": 3434,
+        "pos_rate": 0.7778,
+        "auc": 0.7733,
+        "acc": 0.7851,
+        "brier": 0.1498,
+        "ece": 0.0729
+      },
+      "Wikit:FusionBench": {
+        "n": 747,
+        "pos_rate": 0.5087,
+        "auc": 0.7248,
+        "acc": 0.6948,
+        "brier": 0.2081,
+        "ece": 0.0585
+      },
+      "Wikit:OpenSWETraces_3di": {
+        "n": 794,
+        "pos_rate": 0.3199,
+        "auc": 0.6132,
+        "acc": 0.6486,
+        "brier": 0.2155,
+        "ece": 0.0483
+      },
+      "Wikit:R2Bench2D": {
+        "n": 2334,
+        "pos_rate": 0.9289,
+        "auc": 0.6866,
+        "acc": 0.6979,
+        "brier": 0.1988,
+        "ece": 0.3143
+      },
+      "Wikit:RouterBench": {
+        "n": 3255,
+        "pos_rate": 0.682,
+        "auc": 0.6683,
+        "acc": 0.6817,
+        "brier": 0.2015,
+        "ece": 0.0404
+      },
+      "Wikit:Sprout": {
+        "n": 3611,
+        "pos_rate": 0.3672,
+        "auc": 0.806,
+        "acc": 0.7139,
+        "brier": 0.1968,
+        "ece": 0.1589
+      }
+    }
+  },
+  "b6_v3": {
+    "num_trees": 395,
+    "bytes": 1201097,
+    "test_auc": 0.8106,
+    "test_auc_ci95": [
+      0.8053,
+      0.8156
+    ],
+    "test_acc": 0.7689,
+    "brier_iso": 0.1652,
+    "ece_raw": 0.0067,
+    "ece_platt": 0.0081,
+    "ece_iso": 0.0123,
+    "crc_third_split": {
+      "alpha_0.01": {
+        "lambda": 0.095,
+        "n_hard_crc": 12375,
+        "fn_count": 135,
+        "emp_fn_risk": 0.0109,
+        "clopper_pearson_95_upper": 0.0126,
+        "pass_alpha_plus_2se": true
+      },
+      "alpha_0.03": {
+        "lambda": 0.145,
+        "n_hard_crc": 12375,
+        "fn_count": 362,
+        "emp_fn_risk": 0.0293,
+        "clopper_pearson_95_upper": 0.0319,
+        "pass_alpha_plus_2se": true
+      },
+      "alpha_0.05": {
+        "lambda": 0.16,
+        "n_hard_crc": 12375,
+        "fn_count": 635,
+        "emp_fn_risk": 0.0513,
+        "clopper_pearson_95_upper": 0.0547,
+        "pass_alpha_plus_2se": true
+      }
+    },
+    "per_source": {
+      "LMArena55K:strong_vs_weak": {
+        "n": 2792,
+        "pos_rate": 0.5261,
+        "auc": 0.4771,
+        "acc": 0.4721,
+        "brier": 0.3465,
+        "ece": 0.2923
+      },
+      "RouteLLM:train": {
+        "n": 12873,
+        "pos_rate": 0.1338,
+        "auc": 0.6738,
+        "acc": 0.8644,
+        "brier": 0.1168,
+        "ece": 0.0807
+      },
+      "RouteLLM:validation": {
+        "n": 1252,
+        "pos_rate": 0.1318,
+        "auc": 0.6991,
+        "acc": 0.869,
+        "brier": 0.1137,
+        "ece": 0.0798
+      },
+      "Wikit:EmbedLLM": {
+        "n": 3434,
+        "pos_rate": 0.7778,
+        "auc": 0.8,
+        "acc": 0.7892,
+        "brier": 0.1428,
+        "ece": 0.0666
+      },
+      "Wikit:FusionBench": {
+        "n": 747,
+        "pos_rate": 0.5087,
+        "auc": 0.7028,
+        "acc": 0.6774,
+        "brier": 0.2145,
+        "ece": 0.1104
+      },
+      "Wikit:OpenSWETraces_3di": {
+        "n": 794,
+        "pos_rate": 0.3199,
+        "auc": 0.6129,
+        "acc": 0.6851,
+        "brier": 0.2105,
+        "ece": 0.0294
+      },
+      "Wikit:R2Bench2D": {
+        "n": 2334,
+        "pos_rate": 0.9289,
+        "auc": 0.7039,
+        "acc": 0.7129,
+        "brier": 0.1845,
+        "ece": 0.2607
+      },
+      "Wikit:RouterBench": {
+        "n": 3255,
+        "pos_rate": 0.682,
+        "auc": 0.682,
+        "acc": 0.694,
+        "brier": 0.198,
+        "ece": 0.032
+      },
+      "Wikit:Sprout": {
+        "n": 3611,
+        "pos_rate": 0.3672,
+        "auc": 0.8103,
+        "acc": 0.7449,
+        "brier": 0.1748,
+        "ece": 0.0665
+      }
+    },
+    "real_cost_wikit_replay": {
+      "RouterBench": {
+        "tier_models": [
+          "WizardLM/WizardLM-13B-V1.2",
+          "meta/code-llama-instruct-34b-chat",
+          "gpt-3.5-turbo-1106",
+          "claude-v2"
+        ],
+        "tier_real_cost_units": [
+          0.396638,
+          0.933898,
+          1.363147,
+          14.5041
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 3255,
+          "mean_perf": 0.1433,
+          "mean_cost_unit": 0.9339
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 3255,
+          "mean_perf": 0.6286,
+          "mean_cost_unit": 1.3631
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 3255,
+          "mean_perf": 0.847,
+          "mean_cost_unit": 4.2027
+        },
+        "best_near_t2_quality": {
+          "policy": "B6_v3_thr_0.20",
+          "n": 3255,
+          "mean_perf": 0.6287,
+          "mean_cost_unit": 1.8383,
+          "threshold": 0.2,
+          "delta_perf_pp": 0.01,
+          "delta_cost_pct": 34.86
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6_v3_thr_0.20",
+            "n": 3255,
+            "mean_perf": 0.6287,
+            "mean_cost_unit": 1.8383,
+            "threshold": 0.2,
+            "delta_perf_pp": 0.01,
+            "delta_cost_pct": 34.86
+          },
+          {
+            "policy": "B6_v3_thr_0.25",
+            "n": 3255,
+            "mean_perf": 0.6221,
+            "mean_cost_unit": 1.8334,
+            "threshold": 0.25,
+            "delta_perf_pp": -0.65,
+            "delta_cost_pct": 34.5
+          },
+          {
+            "policy": "B6_v3_thr_0.30",
+            "n": 3255,
+            "mean_perf": 0.6019,
+            "mean_cost_unit": 1.8183,
+            "threshold": 0.3,
+            "delta_perf_pp": -2.67,
+            "delta_cost_pct": 33.39
+          },
+          {
+            "policy": "B6_v3_thr_0.35",
+            "n": 3255,
+            "mean_perf": 0.5923,
+            "mean_cost_unit": 1.8111,
+            "threshold": 0.35,
+            "delta_perf_pp": -3.63,
+            "delta_cost_pct": 32.87
+          },
+          {
+            "policy": "B6_v3_thr_0.45",
+            "n": 3255,
+            "mean_perf": 0.5458,
+            "mean_cost_unit": 1.7702,
+            "threshold": 0.45,
+            "delta_perf_pp": -8.28,
+            "delta_cost_pct": 29.87
+          },
+          {
+            "policy": "B6_v3_thr_0.55",
+            "n": 3255,
+            "mean_perf": 0.5001,
+            "mean_cost_unit": 1.7235,
+            "threshold": 0.55,
+            "delta_perf_pp": -12.85,
+            "delta_cost_pct": 26.44
+          },
+          {
+            "policy": "B6_v3_thr_0.65",
+            "n": 3255,
+            "mean_perf": 0.4057,
+            "mean_cost_unit": 1.6336,
+            "threshold": 0.65,
+            "delta_perf_pp": -22.29,
+            "delta_cost_pct": 19.84
+          },
+          {
+            "policy": "B6_v3_thr_0.75",
+            "n": 3255,
+            "mean_perf": 0.361,
+            "mean_cost_unit": 1.5554,
+            "threshold": 0.75,
+            "delta_perf_pp": -26.76,
+            "delta_cost_pct": 14.11
+          }
+        ]
+      },
+      "Sprout": {
+        "tier_models": [
+          "wxai-llama-3-2-3b-instruct",
+          "wxai-llama-3-1-8b-instruct",
+          "wxai-llama-3-1-70b-instruct",
+          "openai-gpt-4o"
+        ],
+        "tier_real_cost_units": [
+          0.06,
+          0.2,
+          0.9,
+          4.375
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 3611,
+          "mean_perf": 0.6894,
+          "mean_cost_unit": 0.2
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 3611,
+          "mean_perf": 0.8082,
+          "mean_cost_unit": 0.9
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 3611,
+          "mean_perf": 0.9134,
+          "mean_cost_unit": 1.4803
+        },
+        "best_near_t2_quality": {
+          "policy": "B6_v3_thr_0.20",
+          "n": 3611,
+          "mean_perf": 0.7996,
+          "mean_cost_unit": 0.8273,
+          "threshold": 0.2,
+          "delta_perf_pp": -0.86,
+          "delta_cost_pct": -8.08
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6_v3_thr_0.20",
+            "n": 3611,
+            "mean_perf": 0.7996,
+            "mean_cost_unit": 0.8273,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.86,
+            "delta_cost_pct": -8.08
+          },
+          {
+            "policy": "B6_v3_thr_0.25",
+            "n": 3611,
+            "mean_perf": 0.795,
+            "mean_cost_unit": 0.7517,
+            "threshold": 0.25,
+            "delta_perf_pp": -1.32,
+            "delta_cost_pct": -16.48
+          },
+          {
+            "policy": "B6_v3_thr_0.30",
+            "n": 3611,
+            "mean_perf": 0.7852,
+            "mean_cost_unit": 0.6439,
+            "threshold": 0.3,
+            "delta_perf_pp": -2.3,
+            "delta_cost_pct": -28.46
+          },
+          {
+            "policy": "B6_v3_thr_0.35",
+            "n": 3611,
+            "mean_perf": 0.7826,
+            "mean_cost_unit": 0.6238,
+            "threshold": 0.35,
+            "delta_perf_pp": -2.56,
+            "delta_cost_pct": -30.69
+          },
+          {
+            "policy": "B6_v3_thr_0.45",
+            "n": 3611,
+            "mean_perf": 0.7646,
+            "mean_cost_unit": 0.5198,
+            "threshold": 0.45,
+            "delta_perf_pp": -4.36,
+            "delta_cost_pct": -42.24
+          },
+          {
+            "policy": "B6_v3_thr_0.55",
+            "n": 3611,
+            "mean_perf": 0.7396,
+            "mean_cost_unit": 0.4195,
+            "threshold": 0.55,
+            "delta_perf_pp": -6.86,
+            "delta_cost_pct": -53.39
+          },
+          {
+            "policy": "B6_v3_thr_0.65",
+            "n": 3611,
+            "mean_perf": 0.704,
+            "mean_cost_unit": 0.2944,
+            "threshold": 0.65,
+            "delta_perf_pp": -10.42,
+            "delta_cost_pct": -67.29
+          },
+          {
+            "policy": "B6_v3_thr_0.75",
+            "n": 3611,
+            "mean_perf": 0.6911,
+            "mean_cost_unit": 0.2396,
+            "threshold": 0.75,
+            "delta_perf_pp": -11.71,
+            "delta_cost_pct": -73.38
+          }
+        ]
+      },
+      "FusionBench": {
+        "tier_models": [
+          "codegemma-7b_think",
+          "qwen2-7b-instruct",
+          "llama-3.3-nemotron-super-49b-v1",
+          "palmyra-creative-122b_think"
+        ],
+        "tier_real_cost_units": [
+          0.2,
+          0.2,
+          0.9,
+          1.8
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 747,
+          "mean_perf": 0.5917,
+          "mean_cost_unit": 0.2
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 747,
+          "mean_perf": 0.6653,
+          "mean_cost_unit": 0.9
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 747,
+          "mean_perf": 0.8046,
+          "mean_cost_unit": 0.6293
+        },
+        "best_near_t2_quality": {
+          "policy": "B6_v3_thr_0.20",
+          "n": 747,
+          "mean_perf": 0.6493,
+          "mean_cost_unit": 0.9075,
+          "threshold": 0.2,
+          "delta_perf_pp": -1.6,
+          "delta_cost_pct": 0.83
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6_v3_thr_0.20",
+            "n": 747,
+            "mean_perf": 0.6493,
+            "mean_cost_unit": 0.9075,
+            "threshold": 0.2,
+            "delta_perf_pp": -1.6,
+            "delta_cost_pct": 0.83
+          },
+          {
+            "policy": "B6_v3_thr_0.25",
+            "n": 747,
+            "mean_perf": 0.6519,
+            "mean_cost_unit": 0.8138,
+            "threshold": 0.25,
+            "delta_perf_pp": -1.34,
+            "delta_cost_pct": -9.58
+          },
+          {
+            "policy": "B6_v3_thr_0.30",
+            "n": 747,
+            "mean_perf": 0.66,
+            "mean_cost_unit": 0.6554,
+            "threshold": 0.3,
+            "delta_perf_pp": -0.53,
+            "delta_cost_pct": -27.18
+          },
+          {
+            "policy": "B6_v3_thr_0.35",
+            "n": 747,
+            "mean_perf": 0.6479,
+            "mean_cost_unit": 0.6339,
+            "threshold": 0.35,
+            "delta_perf_pp": -1.74,
+            "delta_cost_pct": -29.57
+          },
+          {
+            "policy": "B6_v3_thr_0.45",
+            "n": 747,
+            "mean_perf": 0.6386,
+            "mean_cost_unit": 0.557,
+            "threshold": 0.45,
+            "delta_perf_pp": -2.67,
+            "delta_cost_pct": -38.11
+          },
+          {
+            "policy": "B6_v3_thr_0.55",
+            "n": 747,
+            "mean_perf": 0.5944,
+            "mean_cost_unit": 0.5308,
+            "threshold": 0.55,
+            "delta_perf_pp": -7.09,
+            "delta_cost_pct": -41.02
+          },
+          {
+            "policy": "B6_v3_thr_0.65",
+            "n": 747,
+            "mean_perf": 0.5542,
+            "mean_cost_unit": 0.5074,
+            "threshold": 0.65,
+            "delta_perf_pp": -11.11,
+            "delta_cost_pct": -43.62
+          },
+          {
+            "policy": "B6_v3_thr_0.75",
+            "n": 747,
+            "mean_perf": 0.5234,
+            "mean_cost_unit": 0.4914,
+            "threshold": 0.75,
+            "delta_perf_pp": -14.19,
+            "delta_cost_pct": -45.4
+          }
+        ]
+      }
+    }
+  },
+  "neural_runs": [
+    {
+      "model": "jhu-clsp/ettin-encoder-32m",
+      "params_m": 31.89,
+      "train_seconds": 667.6,
+      "epochs": 2,
+      "batch_size": 64,
+      "bf16": true,
+      "val_auc": 0.8352,
+      "test_auc": 0.8356,
+      "test_auc_ci95": [
+        0.8308,
+        0.8404
+      ],
+      "test_acc": 0.7861,
+      "brier_platt": 0.1533,
+      "ece_raw": 0.0224,
+      "ece_platt": 0.0137,
+      "temperature_T": 1.1728,
+      "per_source": {
+        "LMArena55K:strong_vs_weak": {
+          "n": 2792,
+          "pos_rate": 0.5261,
+          "auc": 0.4726,
+          "acc": 0.4731,
+          "brier": 0.3396,
+          "ece": 0.2723
+        },
+        "RouteLLM:train": {
+          "n": 12873,
+          "pos_rate": 0.1338,
+          "auc": 0.7178,
+          "acc": 0.8665,
+          "brier": 0.1118,
+          "ece": 0.0712
+        },
+        "RouteLLM:validation": {
+          "n": 1252,
+          "pos_rate": 0.1318,
+          "auc": 0.7343,
+          "acc": 0.8626,
+          "brier": 0.1092,
+          "ece": 0.0731
+        },
+        "Wikit:EmbedLLM": {
+          "n": 3434,
+          "pos_rate": 0.7778,
+          "auc": 0.8592,
+          "acc": 0.8276,
+          "brier": 0.1209,
+          "ece": 0.036
+        },
+        "Wikit:FusionBench": {
+          "n": 747,
+          "pos_rate": 0.5087,
+          "auc": 0.8005,
+          "acc": 0.7296,
+          "brier": 0.1793,
+          "ece": 0.0528
+        },
+        "Wikit:OpenSWETraces_3di": {
+          "n": 794,
+          "pos_rate": 0.3199,
+          "auc": 0.6319,
+          "acc": 0.6587,
+          "brier": 0.2101,
+          "ece": 0.0438
+        },
+        "Wikit:R2Bench2D": {
+          "n": 2334,
+          "pos_rate": 0.9289,
+          "auc": 0.7382,
+          "acc": 0.7678,
+          "brier": 0.1443,
+          "ece": 0.1709
+        },
+        "Wikit:RouterBench": {
+          "n": 3255,
+          "pos_rate": 0.682,
+          "auc": 0.7489,
+          "acc": 0.737,
+          "brier": 0.1816,
+          "ece": 0.0507
+        },
+        "Wikit:Sprout": {
+          "n": 3611,
+          "pos_rate": 0.3672,
+          "auc": 0.8432,
+          "acc": 0.771,
+          "brier": 0.1655,
+          "ece": 0.0906
+        }
+      },
+      "real_cost_wikit_replay": {
+        "RouterBench": {
+          "tier_models": [
+            "WizardLM/WizardLM-13B-V1.2",
+            "meta/code-llama-instruct-34b-chat",
+            "gpt-3.5-turbo-1106",
+            "claude-v2"
+          ],
+          "tier_real_cost_units": [
+            0.396638,
+            0.933898,
+            1.363147,
+            14.5041
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 3255,
+            "mean_perf": 0.1433,
+            "mean_cost_unit": 0.9339
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 3255,
+            "mean_perf": 0.6286,
+            "mean_cost_unit": 1.3631
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 3255,
+            "mean_perf": 0.847,
+            "mean_cost_unit": 4.2027
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-32m_thr_0.20",
+            "n": 3255,
+            "mean_perf": 0.6216,
+            "mean_cost_unit": 1.9841,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.7,
+            "delta_cost_pct": 45.56
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.20",
+              "n": 3255,
+              "mean_perf": 0.6216,
+              "mean_cost_unit": 1.9841,
+              "threshold": 0.2,
+              "delta_perf_pp": -0.7,
+              "delta_cost_pct": 45.56
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.25",
+              "n": 3255,
+              "mean_perf": 0.6133,
+              "mean_cost_unit": 1.9762,
+              "threshold": 0.25,
+              "delta_perf_pp": -1.53,
+              "delta_cost_pct": 44.98
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.30",
+              "n": 3255,
+              "mean_perf": 0.6009,
+              "mean_cost_unit": 1.9658,
+              "threshold": 0.3,
+              "delta_perf_pp": -2.77,
+              "delta_cost_pct": 44.22
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.35",
+              "n": 3255,
+              "mean_perf": 0.5767,
+              "mean_cost_unit": 1.9488,
+              "threshold": 0.35,
+              "delta_perf_pp": -5.19,
+              "delta_cost_pct": 42.97
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.45",
+              "n": 3255,
+              "mean_perf": 0.5267,
+              "mean_cost_unit": 1.9101,
+              "threshold": 0.45,
+              "delta_perf_pp": -10.19,
+              "delta_cost_pct": 40.13
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.55",
+              "n": 3255,
+              "mean_perf": 0.4604,
+              "mean_cost_unit": 1.8438,
+              "threshold": 0.55,
+              "delta_perf_pp": -16.82,
+              "delta_cost_pct": 35.27
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.65",
+              "n": 3255,
+              "mean_perf": 0.3796,
+              "mean_cost_unit": 1.7456,
+              "threshold": 0.65,
+              "delta_perf_pp": -24.9,
+              "delta_cost_pct": 28.06
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.75",
+              "n": 3255,
+              "mean_perf": 0.3017,
+              "mean_cost_unit": 1.6263,
+              "threshold": 0.75,
+              "delta_perf_pp": -32.69,
+              "delta_cost_pct": 19.31
+            }
+          ]
+        },
+        "Sprout": {
+          "tier_models": [
+            "wxai-llama-3-2-3b-instruct",
+            "wxai-llama-3-1-8b-instruct",
+            "wxai-llama-3-1-70b-instruct",
+            "openai-gpt-4o"
+          ],
+          "tier_real_cost_units": [
+            0.06,
+            0.2,
+            0.9,
+            4.375
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 3611,
+            "mean_perf": 0.6894,
+            "mean_cost_unit": 0.2
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 3611,
+            "mean_perf": 0.8082,
+            "mean_cost_unit": 0.9
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 3611,
+            "mean_perf": 0.9134,
+            "mean_cost_unit": 1.4803
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-32m_thr_0.20",
+            "n": 3611,
+            "mean_perf": 0.8008,
+            "mean_cost_unit": 0.8101,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.74,
+            "delta_cost_pct": -9.99
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.20",
+              "n": 3611,
+              "mean_perf": 0.8008,
+              "mean_cost_unit": 0.8101,
+              "threshold": 0.2,
+              "delta_perf_pp": -0.74,
+              "delta_cost_pct": -9.99
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.25",
+              "n": 3611,
+              "mean_perf": 0.7983,
+              "mean_cost_unit": 0.7454,
+              "threshold": 0.25,
+              "delta_perf_pp": -0.99,
+              "delta_cost_pct": -17.18
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.30",
+              "n": 3611,
+              "mean_perf": 0.7929,
+              "mean_cost_unit": 0.6808,
+              "threshold": 0.3,
+              "delta_perf_pp": -1.53,
+              "delta_cost_pct": -24.36
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.35",
+              "n": 3611,
+              "mean_perf": 0.7825,
+              "mean_cost_unit": 0.6242,
+              "threshold": 0.35,
+              "delta_perf_pp": -2.57,
+              "delta_cost_pct": -30.64
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.45",
+              "n": 3611,
+              "mean_perf": 0.761,
+              "mean_cost_unit": 0.523,
+              "threshold": 0.45,
+              "delta_perf_pp": -4.72,
+              "delta_cost_pct": -41.89
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.55",
+              "n": 3611,
+              "mean_perf": 0.7381,
+              "mean_cost_unit": 0.4224,
+              "threshold": 0.55,
+              "delta_perf_pp": -7.01,
+              "delta_cost_pct": -53.07
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.65",
+              "n": 3611,
+              "mean_perf": 0.7197,
+              "mean_cost_unit": 0.3363,
+              "threshold": 0.65,
+              "delta_perf_pp": -8.85,
+              "delta_cost_pct": -62.63
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.75",
+              "n": 3611,
+              "mean_perf": 0.7025,
+              "mean_cost_unit": 0.2523,
+              "threshold": 0.75,
+              "delta_perf_pp": -10.57,
+              "delta_cost_pct": -71.97
+            }
+          ]
+        },
+        "FusionBench": {
+          "tier_models": [
+            "codegemma-7b_think",
+            "qwen2-7b-instruct",
+            "llama-3.3-nemotron-super-49b-v1",
+            "palmyra-creative-122b_think"
+          ],
+          "tier_real_cost_units": [
+            0.2,
+            0.2,
+            0.9,
+            1.8
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 747,
+            "mean_perf": 0.5917,
+            "mean_cost_unit": 0.2
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 747,
+            "mean_perf": 0.6653,
+            "mean_cost_unit": 0.9
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 747,
+            "mean_perf": 0.8046,
+            "mean_cost_unit": 0.6293
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-32m_thr_0.35",
+            "n": 747,
+            "mean_perf": 0.672,
+            "mean_cost_unit": 0.6905,
+            "threshold": 0.35,
+            "delta_perf_pp": 0.67,
+            "delta_cost_pct": -23.28
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.20",
+              "n": 747,
+              "mean_perf": 0.6613,
+              "mean_cost_unit": 0.9088,
+              "threshold": 0.2,
+              "delta_perf_pp": -0.4,
+              "delta_cost_pct": 0.98
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.25",
+              "n": 747,
+              "mean_perf": 0.6693,
+              "mean_cost_unit": 0.8395,
+              "threshold": 0.25,
+              "delta_perf_pp": 0.4,
+              "delta_cost_pct": -6.72
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.30",
+              "n": 747,
+              "mean_perf": 0.676,
+              "mean_cost_unit": 0.7645,
+              "threshold": 0.3,
+              "delta_perf_pp": 1.07,
+              "delta_cost_pct": -15.06
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.35",
+              "n": 747,
+              "mean_perf": 0.672,
+              "mean_cost_unit": 0.6905,
+              "threshold": 0.35,
+              "delta_perf_pp": 0.67,
+              "delta_cost_pct": -23.28
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.45",
+              "n": 747,
+              "mean_perf": 0.6466,
+              "mean_cost_unit": 0.6071,
+              "threshold": 0.45,
+              "delta_perf_pp": -1.87,
+              "delta_cost_pct": -32.54
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.55",
+              "n": 747,
+              "mean_perf": 0.6104,
+              "mean_cost_unit": 0.5584,
+              "threshold": 0.55,
+              "delta_perf_pp": -5.49,
+              "delta_cost_pct": -37.96
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.65",
+              "n": 747,
+              "mean_perf": 0.581,
+              "mean_cost_unit": 0.5368,
+              "threshold": 0.65,
+              "delta_perf_pp": -8.43,
+              "delta_cost_pct": -40.36
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-32m_thr_0.75",
+              "n": 747,
+              "mean_perf": 0.5315,
+              "mean_cost_unit": 0.5087,
+              "threshold": 0.75,
+              "delta_perf_pp": -13.38,
+              "delta_cost_pct": -43.48
+            }
+          ]
+        }
+      }
+    },
+    {
+      "model": "jhu-clsp/ettin-encoder-68m",
+      "params_m": 68.15,
+      "train_seconds": 1833.8,
+      "epochs": 2,
+      "batch_size": 64,
+      "bf16": true,
+      "val_auc": 0.8361,
+      "test_auc": 0.8371,
+      "test_auc_ci95": [
+        0.8321,
+        0.8418
+      ],
+      "test_acc": 0.7873,
+      "brier_platt": 0.1524,
+      "ece_raw": 0.0222,
+      "ece_platt": 0.0167,
+      "temperature_T": 1.1885,
+      "per_source": {
+        "LMArena55K:strong_vs_weak": {
+          "n": 2792,
+          "pos_rate": 0.5261,
+          "auc": 0.4763,
+          "acc": 0.4721,
+          "brier": 0.3392,
+          "ece": 0.2724
+        },
+        "RouteLLM:train": {
+          "n": 12873,
+          "pos_rate": 0.1338,
+          "auc": 0.7167,
+          "acc": 0.8682,
+          "brier": 0.1112,
+          "ece": 0.0704
+        },
+        "RouteLLM:validation": {
+          "n": 1252,
+          "pos_rate": 0.1318,
+          "auc": 0.7267,
+          "acc": 0.8658,
+          "brier": 0.1098,
+          "ece": 0.0678
+        },
+        "Wikit:EmbedLLM": {
+          "n": 3434,
+          "pos_rate": 0.7778,
+          "auc": 0.8613,
+          "acc": 0.8273,
+          "brier": 0.1204,
+          "ece": 0.0354
+        },
+        "Wikit:FusionBench": {
+          "n": 747,
+          "pos_rate": 0.5087,
+          "auc": 0.8048,
+          "acc": 0.739,
+          "brier": 0.1751,
+          "ece": 0.0539
+        },
+        "Wikit:OpenSWETraces_3di": {
+          "n": 794,
+          "pos_rate": 0.3199,
+          "auc": 0.6299,
+          "acc": 0.6474,
+          "brier": 0.2127,
+          "ece": 0.0424
+        },
+        "Wikit:R2Bench2D": {
+          "n": 2334,
+          "pos_rate": 0.9289,
+          "auc": 0.753,
+          "acc": 0.7661,
+          "brier": 0.1439,
+          "ece": 0.1776
+        },
+        "Wikit:RouterBench": {
+          "n": 3255,
+          "pos_rate": 0.682,
+          "auc": 0.7573,
+          "acc": 0.741,
+          "brier": 0.1792,
+          "ece": 0.056
+        },
+        "Wikit:Sprout": {
+          "n": 3611,
+          "pos_rate": 0.3672,
+          "auc": 0.8437,
+          "acc": 0.7737,
+          "brier": 0.1635,
+          "ece": 0.0843
+        }
+      },
+      "real_cost_wikit_replay": {
+        "RouterBench": {
+          "tier_models": [
+            "WizardLM/WizardLM-13B-V1.2",
+            "meta/code-llama-instruct-34b-chat",
+            "gpt-3.5-turbo-1106",
+            "claude-v2"
+          ],
+          "tier_real_cost_units": [
+            0.396638,
+            0.933898,
+            1.363147,
+            14.5041
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 3255,
+            "mean_perf": 0.1433,
+            "mean_cost_unit": 0.9339
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 3255,
+            "mean_perf": 0.6286,
+            "mean_cost_unit": 1.3631
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 3255,
+            "mean_perf": 0.847,
+            "mean_cost_unit": 4.2027
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-68m_thr_0.20",
+            "n": 3255,
+            "mean_perf": 0.6157,
+            "mean_cost_unit": 1.9406,
+            "threshold": 0.2,
+            "delta_perf_pp": -1.29,
+            "delta_cost_pct": 42.37
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.20",
+              "n": 3255,
+              "mean_perf": 0.6157,
+              "mean_cost_unit": 1.9406,
+              "threshold": 0.2,
+              "delta_perf_pp": -1.29,
+              "delta_cost_pct": 42.37
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.25",
+              "n": 3255,
+              "mean_perf": 0.6034,
+              "mean_cost_unit": 1.9299,
+              "threshold": 0.25,
+              "delta_perf_pp": -2.52,
+              "delta_cost_pct": 41.58
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.30",
+              "n": 3255,
+              "mean_perf": 0.5837,
+              "mean_cost_unit": 1.9153,
+              "threshold": 0.3,
+              "delta_perf_pp": -4.49,
+              "delta_cost_pct": 40.51
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.35",
+              "n": 3255,
+              "mean_perf": 0.5633,
+              "mean_cost_unit": 1.9008,
+              "threshold": 0.35,
+              "delta_perf_pp": -6.53,
+              "delta_cost_pct": 39.45
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.45",
+              "n": 3255,
+              "mean_perf": 0.5169,
+              "mean_cost_unit": 1.856,
+              "threshold": 0.45,
+              "delta_perf_pp": -11.17,
+              "delta_cost_pct": 36.16
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.55",
+              "n": 3255,
+              "mean_perf": 0.4721,
+              "mean_cost_unit": 1.7925,
+              "threshold": 0.55,
+              "delta_perf_pp": -15.65,
+              "delta_cost_pct": 31.5
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.65",
+              "n": 3255,
+              "mean_perf": 0.3906,
+              "mean_cost_unit": 1.6867,
+              "threshold": 0.65,
+              "delta_perf_pp": -23.8,
+              "delta_cost_pct": 23.74
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.75",
+              "n": 3255,
+              "mean_perf": 0.317,
+              "mean_cost_unit": 1.5732,
+              "threshold": 0.75,
+              "delta_perf_pp": -31.16,
+              "delta_cost_pct": 15.41
+            }
+          ]
+        },
+        "Sprout": {
+          "tier_models": [
+            "wxai-llama-3-2-3b-instruct",
+            "wxai-llama-3-1-8b-instruct",
+            "wxai-llama-3-1-70b-instruct",
+            "openai-gpt-4o"
+          ],
+          "tier_real_cost_units": [
+            0.06,
+            0.2,
+            0.9,
+            4.375
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 3611,
+            "mean_perf": 0.6894,
+            "mean_cost_unit": 0.2
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 3611,
+            "mean_perf": 0.8082,
+            "mean_cost_unit": 0.9
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 3611,
+            "mean_perf": 0.9134,
+            "mean_cost_unit": 1.4803
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-68m_thr_0.20",
+            "n": 3611,
+            "mean_perf": 0.801,
+            "mean_cost_unit": 0.8294,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.72,
+            "delta_cost_pct": -7.84
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.20",
+              "n": 3611,
+              "mean_perf": 0.801,
+              "mean_cost_unit": 0.8294,
+              "threshold": 0.2,
+              "delta_perf_pp": -0.72,
+              "delta_cost_pct": -7.84
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.25",
+              "n": 3611,
+              "mean_perf": 0.7967,
+              "mean_cost_unit": 0.7628,
+              "threshold": 0.25,
+              "delta_perf_pp": -1.15,
+              "delta_cost_pct": -15.24
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.30",
+              "n": 3611,
+              "mean_perf": 0.7884,
+              "mean_cost_unit": 0.6867,
+              "threshold": 0.3,
+              "delta_perf_pp": -1.98,
+              "delta_cost_pct": -23.7
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.35",
+              "n": 3611,
+              "mean_perf": 0.7781,
+              "mean_cost_unit": 0.6226,
+              "threshold": 0.35,
+              "delta_perf_pp": -3.01,
+              "delta_cost_pct": -30.82
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.45",
+              "n": 3611,
+              "mean_perf": 0.7574,
+              "mean_cost_unit": 0.5175,
+              "threshold": 0.45,
+              "delta_perf_pp": -5.08,
+              "delta_cost_pct": -42.5
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.55",
+              "n": 3611,
+              "mean_perf": 0.7337,
+              "mean_cost_unit": 0.4149,
+              "threshold": 0.55,
+              "delta_perf_pp": -7.45,
+              "delta_cost_pct": -53.9
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.65",
+              "n": 3611,
+              "mean_perf": 0.7133,
+              "mean_cost_unit": 0.3263,
+              "threshold": 0.65,
+              "delta_perf_pp": -9.49,
+              "delta_cost_pct": -63.74
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.75",
+              "n": 3611,
+              "mean_perf": 0.6952,
+              "mean_cost_unit": 0.26,
+              "threshold": 0.75,
+              "delta_perf_pp": -11.3,
+              "delta_cost_pct": -71.11
+            }
+          ]
+        },
+        "FusionBench": {
+          "tier_models": [
+            "codegemma-7b_think",
+            "qwen2-7b-instruct",
+            "llama-3.3-nemotron-super-49b-v1",
+            "palmyra-creative-122b_think"
+          ],
+          "tier_real_cost_units": [
+            0.2,
+            0.2,
+            0.9,
+            1.8
+          ],
+          "always_tier1": {
+            "policy": "Always-Tier1",
+            "n": 747,
+            "mean_perf": 0.5917,
+            "mean_cost_unit": 0.2
+          },
+          "always_tier2": {
+            "policy": "Always-Tier2",
+            "n": 747,
+            "mean_perf": 0.6653,
+            "mean_cost_unit": 0.9
+          },
+          "oracle": {
+            "policy": "Oracle",
+            "n": 747,
+            "mean_perf": 0.8046,
+            "mean_cost_unit": 0.6293
+          },
+          "best_near_t2_quality": {
+            "policy": "jhu-clsp__ettin-encoder-68m_thr_0.35",
+            "n": 747,
+            "mean_perf": 0.664,
+            "mean_cost_unit": 0.7316,
+            "threshold": 0.35,
+            "delta_perf_pp": -0.13,
+            "delta_cost_pct": -18.71
+          },
+          "pareto_sweep": [
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.20",
+              "n": 747,
+              "mean_perf": 0.6573,
+              "mean_cost_unit": 0.9331,
+              "threshold": 0.2,
+              "delta_perf_pp": -0.8,
+              "delta_cost_pct": 3.68
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.25",
+              "n": 747,
+              "mean_perf": 0.6667,
+              "mean_cost_unit": 0.875,
+              "threshold": 0.25,
+              "delta_perf_pp": 0.14,
+              "delta_cost_pct": -2.78
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.30",
+              "n": 747,
+              "mean_perf": 0.6707,
+              "mean_cost_unit": 0.8019,
+              "threshold": 0.3,
+              "delta_perf_pp": 0.54,
+              "delta_cost_pct": -10.9
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.35",
+              "n": 747,
+              "mean_perf": 0.664,
+              "mean_cost_unit": 0.7316,
+              "threshold": 0.35,
+              "delta_perf_pp": -0.13,
+              "delta_cost_pct": -18.71
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.45",
+              "n": 747,
+              "mean_perf": 0.6546,
+              "mean_cost_unit": 0.6379,
+              "threshold": 0.45,
+              "delta_perf_pp": -1.07,
+              "delta_cost_pct": -29.12
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.55",
+              "n": 747,
+              "mean_perf": 0.6238,
+              "mean_cost_unit": 0.5901,
+              "threshold": 0.55,
+              "delta_perf_pp": -4.15,
+              "delta_cost_pct": -34.43
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.65",
+              "n": 747,
+              "mean_perf": 0.5823,
+              "mean_cost_unit": 0.5573,
+              "threshold": 0.65,
+              "delta_perf_pp": -8.3,
+              "delta_cost_pct": -38.08
+            },
+            {
+              "policy": "jhu-clsp__ettin-encoder-68m_thr_0.75",
+              "n": 747,
+              "mean_perf": 0.5248,
+              "mean_cost_unit": 0.5245,
+              "threshold": 0.75,
+              "delta_perf_pp": -14.05,
+              "delta_cost_pct": -41.72
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "ood_b6_v3": {
+    "routerarena_iclr2026": {
+      "measured": true,
+      "rows": 8396,
+      "hard_rate": 0.234,
+      "auc_hard_vs_not": 0.5292,
+      "auc_ci95": [
+        0.5139,
+        0.5441
+      ],
+      "by_domain": {
+        "0 Computer science, information, and general works": {
+          "n": 1400,
+          "auc": 0.7189
+        },
+        "1 Philosophy and psychology": {
+          "n": 700,
+          "auc": 0.5718
+        },
+        "3 Social Science": {
+          "n": 700,
+          "auc": 0.5954
+        },
+        "4 Language": {
+          "n": 700,
+          "auc": 0.5008
+        },
+        "5 Science": {
+          "n": 1397,
+          "auc": 0.646
+        },
+        "6 Technology": {
+          "n": 1399,
+          "auc": 0.5334
+        },
+        "7 Arts & recreation": {
+          "n": 700,
+          "auc": 0.455
+        },
+        "8 Literature": {
+          "n": 700,
+          "auc": 0.528
+        },
+        "9 History": {
+          "n": 700,
+          "auc": 0.5834
+        }
+      }
+    },
+    "autobench_wave3_oct2026": {
+      "measured": false,
+      "q_cols": [
+        "prompt_id",
+        "source_run",
+        "source_iteration",
+        "question",
+        "ddc_domain",
+        "ddc_category",
+        "difficulty",
+        "has_context",
+        "register",
+        "intended_skill",
+        "topic"
+      ],
+      "m_cols": [
+        "prompt_id",
+        "model",
+        "score",
+        "score_sd",
+        "n_judges",
+        "cost",
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "judges_json",
+        "source",
+        "has_answer"
+      ]
+    }
+  },
+  "stacked_b6_v3_plus_neural": {
+    "winner_backbone": "jhu-clsp/ettin-encoder-68m",
+    "weights": [
+      0.1876,
+      0.7512
+    ],
+    "intercept": -0.0148,
+    "test_auc": 0.8384,
+    "test_auc_ci95": [
+      0.8335,
+      0.8431
+    ],
+    "test_acc": 0.7772,
+    "brier_platt": 0.1578,
+    "ece_platt": 0.0508,
+    "crc_third_split": {
+      "alpha_0.01": {
+        "lambda": 0.1,
+        "n_hard_crc": 12375,
+        "fn_count": 99,
+        "emp_fn_risk": 0.008,
+        "clopper_pearson_95_upper": 0.0094,
+        "pass_alpha_plus_2se": true
+      },
+      "alpha_0.03": {
+        "lambda": 0.135,
+        "n_hard_crc": 12375,
+        "fn_count": 335,
+        "emp_fn_risk": 0.0271,
+        "clopper_pearson_95_upper": 0.0296,
+        "pass_alpha_plus_2se": true
+      },
+      "alpha_0.05": {
+        "lambda": 0.155,
+        "n_hard_crc": 12375,
+        "fn_count": 563,
+        "emp_fn_risk": 0.0455,
+        "clopper_pearson_95_upper": 0.0487,
+        "pass_alpha_plus_2se": true
+      }
+    },
+    "per_source": {
+      "LMArena55K:strong_vs_weak": {
+        "n": 2792,
+        "pos_rate": 0.5261,
+        "auc": 0.4744,
+        "acc": 0.4713,
+        "brier": 0.3442,
+        "ece": 0.2923
+      },
+      "RouteLLM:train": {
+        "n": 12873,
+        "pos_rate": 0.1338,
+        "auc": 0.7202,
+        "acc": 0.8718,
+        "brier": 0.1088,
+        "ece": 0.0643
+      },
+      "RouteLLM:validation": {
+        "n": 1252,
+        "pos_rate": 0.1318,
+        "auc": 0.7343,
+        "acc": 0.8738,
+        "brier": 0.1073,
+        "ece": 0.0633
+      },
+      "Wikit:EmbedLLM": {
+        "n": 3434,
+        "pos_rate": 0.7778,
+        "auc": 0.8614,
+        "acc": 0.8034,
+        "brier": 0.1352,
+        "ece": 0.1117
+      },
+      "Wikit:FusionBench": {
+        "n": 747,
+        "pos_rate": 0.5087,
+        "auc": 0.7963,
+        "acc": 0.7082,
+        "brier": 0.1829,
+        "ece": 0.0786
+      },
+      "Wikit:OpenSWETraces_3di": {
+        "n": 794,
+        "pos_rate": 0.3199,
+        "auc": 0.6384,
+        "acc": 0.6713,
+        "brier": 0.2093,
+        "ece": 0.0454
+      },
+      "Wikit:R2Bench2D": {
+        "n": 2334,
+        "pos_rate": 0.9289,
+        "auc": 0.7531,
+        "acc": 0.7254,
+        "brier": 0.1716,
+        "ece": 0.2537
+      },
+      "Wikit:RouterBench": {
+        "n": 3255,
+        "pos_rate": 0.682,
+        "auc": 0.7585,
+        "acc": 0.694,
+        "brier": 0.1996,
+        "ece": 0.1471
+      },
+      "Wikit:Sprout": {
+        "n": 3611,
+        "pos_rate": 0.3672,
+        "auc": 0.8494,
+        "acc": 0.7643,
+        "brier": 0.1646,
+        "ece": 0.1056
+      }
+    },
+    "real_cost_wikit_replay": {
+      "RouterBench": {
+        "tier_models": [
+          "WizardLM/WizardLM-13B-V1.2",
+          "meta/code-llama-instruct-34b-chat",
+          "gpt-3.5-turbo-1106",
+          "claude-v2"
+        ],
+        "tier_real_cost_units": [
+          0.396638,
+          0.933898,
+          1.363147,
+          14.5041
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 3255,
+          "mean_perf": 0.1433,
+          "mean_cost_unit": 0.9339
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 3255,
+          "mean_perf": 0.6286,
+          "mean_cost_unit": 1.3631
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 3255,
+          "mean_perf": 0.847,
+          "mean_cost_unit": 4.2027
+        },
+        "best_near_t2_quality": {
+          "policy": "B6v3+Neural_thr_0.20",
+          "n": 3255,
+          "mean_perf": 0.62,
+          "mean_cost_unit": 1.3544,
+          "threshold": 0.2,
+          "delta_perf_pp": -0.86,
+          "delta_cost_pct": -0.64
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6v3+Neural_thr_0.20",
+            "n": 3255,
+            "mean_perf": 0.62,
+            "mean_cost_unit": 1.3544,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.86,
+            "delta_cost_pct": -0.64
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.25",
+            "n": 3255,
+            "mean_perf": 0.6,
+            "mean_cost_unit": 1.3417,
+            "threshold": 0.25,
+            "delta_perf_pp": -2.86,
+            "delta_cost_pct": -1.57
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.30",
+            "n": 3255,
+            "mean_perf": 0.5732,
+            "mean_cost_unit": 1.3252,
+            "threshold": 0.3,
+            "delta_perf_pp": -5.54,
+            "delta_cost_pct": -2.78
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.35",
+            "n": 3255,
+            "mean_perf": 0.5385,
+            "mean_cost_unit": 1.2998,
+            "threshold": 0.35,
+            "delta_perf_pp": -9.01,
+            "delta_cost_pct": -4.64
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.45",
+            "n": 3255,
+            "mean_perf": 0.4604,
+            "mean_cost_unit": 1.2273,
+            "threshold": 0.45,
+            "delta_perf_pp": -16.82,
+            "delta_cost_pct": -9.96
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.55",
+            "n": 3255,
+            "mean_perf": 0.3571,
+            "mean_cost_unit": 1.1042,
+            "threshold": 0.55,
+            "delta_perf_pp": -27.15,
+            "delta_cost_pct": -18.99
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.65",
+            "n": 3255,
+            "mean_perf": 0.285,
+            "mean_cost_unit": 0.9699,
+            "threshold": 0.65,
+            "delta_perf_pp": -34.36,
+            "delta_cost_pct": -28.85
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.75",
+            "n": 3255,
+            "mean_perf": 0.2691,
+            "mean_cost_unit": 0.8958,
+            "threshold": 0.75,
+            "delta_perf_pp": -35.95,
+            "delta_cost_pct": -34.28
+          }
+        ]
+      },
+      "Sprout": {
+        "tier_models": [
+          "wxai-llama-3-2-3b-instruct",
+          "wxai-llama-3-1-8b-instruct",
+          "wxai-llama-3-1-70b-instruct",
+          "openai-gpt-4o"
+        ],
+        "tier_real_cost_units": [
+          0.06,
+          0.2,
+          0.9,
+          4.375
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 3611,
+          "mean_perf": 0.6894,
+          "mean_cost_unit": 0.2
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 3611,
+          "mean_perf": 0.8082,
+          "mean_cost_unit": 0.9
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 3611,
+          "mean_perf": 0.9134,
+          "mean_cost_unit": 1.4803
+        },
+        "best_near_t2_quality": {
+          "policy": "B6v3+Neural_thr_0.20",
+          "n": 3611,
+          "mean_perf": 0.8039,
+          "mean_cost_unit": 0.7986,
+          "threshold": 0.2,
+          "delta_perf_pp": -0.43,
+          "delta_cost_pct": -11.27
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6v3+Neural_thr_0.20",
+            "n": 3611,
+            "mean_perf": 0.8039,
+            "mean_cost_unit": 0.7986,
+            "threshold": 0.2,
+            "delta_perf_pp": -0.43,
+            "delta_cost_pct": -11.27
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.25",
+            "n": 3611,
+            "mean_perf": 0.7975,
+            "mean_cost_unit": 0.6954,
+            "threshold": 0.25,
+            "delta_perf_pp": -1.07,
+            "delta_cost_pct": -22.73
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.30",
+            "n": 3611,
+            "mean_perf": 0.7845,
+            "mean_cost_unit": 0.6074,
+            "threshold": 0.3,
+            "delta_perf_pp": -2.37,
+            "delta_cost_pct": -32.51
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.35",
+            "n": 3611,
+            "mean_perf": 0.7711,
+            "mean_cost_unit": 0.5335,
+            "threshold": 0.35,
+            "delta_perf_pp": -3.71,
+            "delta_cost_pct": -40.72
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.45",
+            "n": 3611,
+            "mean_perf": 0.7356,
+            "mean_cost_unit": 0.397,
+            "threshold": 0.45,
+            "delta_perf_pp": -7.26,
+            "delta_cost_pct": -55.89
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.55",
+            "n": 3611,
+            "mean_perf": 0.7092,
+            "mean_cost_unit": 0.2804,
+            "threshold": 0.55,
+            "delta_perf_pp": -9.9,
+            "delta_cost_pct": -68.84
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.65",
+            "n": 3611,
+            "mean_perf": 0.6951,
+            "mean_cost_unit": 0.2051,
+            "threshold": 0.65,
+            "delta_perf_pp": -11.31,
+            "delta_cost_pct": -77.21
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.75",
+            "n": 3611,
+            "mean_perf": 0.6797,
+            "mean_cost_unit": 0.1496,
+            "threshold": 0.75,
+            "delta_perf_pp": -12.85,
+            "delta_cost_pct": -83.38
+          }
+        ]
+      },
+      "FusionBench": {
+        "tier_models": [
+          "codegemma-7b_think",
+          "qwen2-7b-instruct",
+          "llama-3.3-nemotron-super-49b-v1",
+          "palmyra-creative-122b_think"
+        ],
+        "tier_real_cost_units": [
+          0.2,
+          0.2,
+          0.9,
+          1.8
+        ],
+        "always_tier1": {
+          "policy": "Always-Tier1",
+          "n": 747,
+          "mean_perf": 0.5917,
+          "mean_cost_unit": 0.2
+        },
+        "always_tier2": {
+          "policy": "Always-Tier2",
+          "n": 747,
+          "mean_perf": 0.6653,
+          "mean_cost_unit": 0.9
+        },
+        "oracle": {
+          "policy": "Oracle",
+          "n": 747,
+          "mean_perf": 0.8046,
+          "mean_cost_unit": 0.6293
+        },
+        "best_near_t2_quality": {
+          "policy": "B6v3+Neural_thr_0.35",
+          "n": 747,
+          "mean_perf": 0.6841,
+          "mean_cost_unit": 0.571,
+          "threshold": 0.35,
+          "delta_perf_pp": 1.88,
+          "delta_cost_pct": -36.56
+        },
+        "pareto_sweep": [
+          {
+            "policy": "B6v3+Neural_thr_0.20",
+            "n": 747,
+            "mean_perf": 0.6707,
+            "mean_cost_unit": 0.8521,
+            "threshold": 0.2,
+            "delta_perf_pp": 0.54,
+            "delta_cost_pct": -5.32
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.25",
+            "n": 747,
+            "mean_perf": 0.6787,
+            "mean_cost_unit": 0.764,
+            "threshold": 0.25,
+            "delta_perf_pp": 1.34,
+            "delta_cost_pct": -15.11
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.30",
+            "n": 747,
+            "mean_perf": 0.6894,
+            "mean_cost_unit": 0.6534,
+            "threshold": 0.3,
+            "delta_perf_pp": 2.41,
+            "delta_cost_pct": -27.4
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.35",
+            "n": 747,
+            "mean_perf": 0.6841,
+            "mean_cost_unit": 0.571,
+            "threshold": 0.35,
+            "delta_perf_pp": 1.88,
+            "delta_cost_pct": -36.56
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.45",
+            "n": 747,
+            "mean_perf": 0.6546,
+            "mean_cost_unit": 0.4894,
+            "threshold": 0.45,
+            "delta_perf_pp": -1.07,
+            "delta_cost_pct": -45.62
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.55",
+            "n": 747,
+            "mean_perf": 0.6011,
+            "mean_cost_unit": 0.4632,
+            "threshold": 0.55,
+            "delta_perf_pp": -6.42,
+            "delta_cost_pct": -48.53
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.65",
+            "n": 747,
+            "mean_perf": 0.5261,
+            "mean_cost_unit": 0.4332,
+            "threshold": 0.65,
+            "delta_perf_pp": -13.92,
+            "delta_cost_pct": -51.87
+          },
+          {
+            "policy": "B6v3+Neural_thr_0.75",
+            "n": 747,
+            "mean_perf": 0.4846,
+            "mean_cost_unit": 0.4051,
+            "threshold": 0.75,
+            "delta_perf_pp": -18.07,
+            "delta_cost_pct": -54.99
+          }
+        ]
+      }
+    }
+  },
+  "ood_winner_neural": {
+    "routerarena_iclr2026": {
+      "measured": true,
+      "rows": 8396,
+      "hard_rate": 0.234,
+      "auc_hard_vs_not": 0.6318,
+      "auc_ci95": [
+        0.6185,
+        0.6459
+      ],
+      "by_domain": {
+        "0 Computer science, information, and general works": {
+          "n": 1400,
+          "auc": 0.7415
+        },
+        "1 Philosophy and psychology": {
+          "n": 700,
+          "auc": 0.654
+        },
+        "3 Social Science": {
+          "n": 700,
+          "auc": 0.6344
+        },
+        "4 Language": {
+          "n": 700,
+          "auc": 0.8103
+        },
+        "5 Science": {
+          "n": 1397,
+          "auc": 0.6981
+        },
+        "6 Technology": {
+          "n": 1399,
+          "auc": 0.5346
+        },
+        "7 Arts & recreation": {
+          "n": 700,
+          "auc": 0.5874
+        },
+        "8 Literature": {
+          "n": 700,
+          "auc": 0.4959
+        },
+        "9 History": {
+          "n": 700,
+          "auc": 0.5682
+        }
+      }
+    },
+    "autobench_wave3_oct2026": {
+      "measured": false,
+      "q_cols": [
+        "prompt_id",
+        "source_run",
+        "source_iteration",
+        "question",
+        "ddc_domain",
+        "ddc_category",
+        "difficulty",
+        "has_context",
+        "register",
+        "intended_skill",
+        "topic"
+      ],
+      "m_cols": [
+        "prompt_id",
+        "model",
+        "score",
+        "score_sd",
+        "n_judges",
+        "cost",
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "judges_json",
+        "source",
+        "has_answer"
+      ]
+    }
+  },
+  "ood_stacked_b6_v3_neural": {
+    "routerarena_iclr2026": {
+      "measured": true,
+      "rows": 8396,
+      "hard_rate": 0.234,
+      "auc_hard_vs_not": 0.6261,
+      "auc_ci95": [
+        0.6131,
+        0.6401
+      ],
+      "by_domain": {
+        "0 Computer science, information, and general works": {
+          "n": 1400,
+          "auc": 0.7506
+        },
+        "1 Philosophy and psychology": {
+          "n": 700,
+          "auc": 0.6527
+        },
+        "3 Social Science": {
+          "n": 700,
+          "auc": 0.6466
+        },
+        "4 Language": {
+          "n": 700,
+          "auc": 0.7957
+        },
+        "5 Science": {
+          "n": 1397,
+          "auc": 0.6993
+        },
+        "6 Technology": {
+          "n": 1399,
+          "auc": 0.536
+        },
+        "7 Arts & recreation": {
+          "n": 700,
+          "auc": 0.5648
+        },
+        "8 Literature": {
+          "n": 700,
+          "auc": 0.5027
+        },
+        "9 History": {
+          "n": 700,
+          "auc": 0.5757
+        }
+      }
+    },
+    "autobench_wave3_oct2026": {
+      "measured": false,
+      "q_cols": [
+        "prompt_id",
+        "source_run",
+        "source_iteration",
+        "question",
+        "ddc_domain",
+        "ddc_category",
+        "difficulty",
+        "has_context",
+        "register",
+        "intended_skill",
+        "topic"
+      ],
+      "m_cols": [
+        "prompt_id",
+        "model",
+        "score",
+        "score_sd",
+        "n_judges",
+        "cost",
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "judges_json",
+        "source",
+        "has_answer"
+      ]
+    }
+  }
+}

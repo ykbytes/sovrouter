@@ -1,0 +1,5 @@
+FROM gcr.io/distroless/cc-debian12:nonroot
+WORKDIR /app
+COPY target/release/sovrouter-proxy /app/sovrouter-proxy
+USER nonroot
+ENTRYPOINT ["/app/sovrouter-proxy"]

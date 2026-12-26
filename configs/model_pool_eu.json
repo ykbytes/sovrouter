@@ -1,0 +1,92 @@
+{
+  "schema": "sovrouter.model_pool.v1",
+  "generated": "2026-12-25",
+  "evidence": "ANALYTICAL TCO/energy constants are derived (F6/F7), NOT measured telemetry; VRAM figures are analytical Q4/FP8/BF16 estimates.",
+  "quantization_floor": {
+    "strict_schema_tool_cli": "FP8 or Q8_0 or Q5_K_M minimum (INT4 degrades code/tool/schema 2-5x per arXiv:2411.02355)",
+    "non_strict_tier0": "Q4_K_M allowed"
+  },
+  "long_context_1m_directives": {
+    "pool_partition_tokens": 8192,
+    "short_pool": "<=8K context (high concurrency per 1/W law, arXiv:2603.17280)",
+    "long_pool": ">8K context (selective sparse prefill + KV compression)",
+    "recommended_prefill_accel": ["MInference (arXiv:2407.02490)", "FlexPrefill (arXiv:2502.20766)", "XAttention (arXiv:2503.16428)"],
+    "recommended_kv_compression": ["DuoAttention (arXiv:2410.10819)", "RocketKV (arXiv:2502.14051)", "KVzip (arXiv:2505.23416)", "FastKV (arXiv:2502.01068)"],
+    "recommended_chunk_reuse": ["LMCache", "CacheBlend (arXiv:2405.16444)", "EPIC (arXiv:2410.15332)", "CacheGen (arXiv:2310.07240)"],
+    "pre_input_compression": ["Streaming Drain3 [xN] collapse (pure Rust)", "LongCodeZip (arXiv:2510.00446)", "LLMLingua-2 (arXiv:2403.12968)", "Provence (arXiv:2501.16214)"]
+  },
+  "tiers": [
+    {
+      "id": 0,
+      "role": "CPU/Nano",
+      "models": [
+        {"id": "Qwen/Qwen3-4B", "license": "Apache-2.0", "ctx": 32768, "vram_q4_gb": 2.5, "vram_fp8_gb": 4.5, "vram_bf16_gb": 8.5},
+        {"id": "HuggingFaceTB/SmolLM3-3B", "license": "Apache-2.0", "ctx": 65536, "vram_q4_gb": 2.0, "vram_fp8_gb": 3.5, "vram_bf16_gb": 6.5},
+        {"id": "ibm-granite/granite-4.0-micro", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 2.0, "vram_fp8_gb": 3.5, "vram_bf16_gb": 6.5},
+        {"id": "google/gemma-4-e2b", "license": "Gemma", "ctx": 131072, "vram_q4_gb": 1.6, "vram_fp8_gb": 2.8, "vram_bf16_gb": 5.5, "note": "license review required"},
+        {"id": "microsoft/Phi-4-mini", "license": "MIT", "ctx": 131072, "vram_q4_gb": 2.3, "vram_fp8_gb": 4.0, "vram_bf16_gb": 7.5},
+        {"id": "mistralai/Ministral-3-3B", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 2.0, "vram_fp8_gb": 3.5, "vram_bf16_gb": 6.5}
+      ],
+      "tco_1m_usd_analytical": 0.42,
+      "energy_j_per_query_analytical": 12.0
+    },
+    {
+      "id": 1,
+      "role": "Fast Workhorse",
+      "models": [
+        {"id": "Qwen/Qwen3.5-9B", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 5.5, "vram_fp8_gb": 9.5, "vram_bf16_gb": 18.0},
+        {"id": "Qwen/Qwen3-8B", "license": "Apache-2.0", "ctx": 32768, "vram_q4_gb": 5.0, "vram_fp8_gb": 8.5, "vram_bf16_gb": 16.0},
+        {"id": "google/gemma-4-12b", "license": "Gemma", "ctx": 131072, "vram_q4_gb": 7.5, "vram_fp8_gb": 13.0, "vram_bf16_gb": 24.0, "note": "license review required"},
+        {"id": "openai/gpt-oss-20b", "license": "Apache-2.0", "ctx": 131072, "active_params_b": 3.6, "total_params_b": 20.9, "vram_q4_gb": 9.0, "vram_fp8_gb": 14.0, "vram_bf16_gb": 28.0, "quant": "MXFP4"},
+        {"id": "mistralai/Ministral-3-8B", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 5.0, "vram_fp8_gb": 8.5, "vram_bf16_gb": 16.0},
+        {"id": "ibm-granite/granite-4.1-8b", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 5.0, "vram_fp8_gb": 8.5, "vram_bf16_gb": 16.0}
+      ],
+      "tco_1m_usd_analytical": 1.15,
+      "energy_j_per_query_analytical": 38.0
+    },
+    {
+      "id": 2,
+      "role": "Mid Engineering",
+      "models": [
+        {"id": "Qwen/Qwen3.8-27B", "license": "Apache-2.0", "ctx": 131072, "kv_bytes_per_tok_fp16": 65536, "vram_q4_gb": 16.0, "vram_fp8_gb": 27.0, "vram_bf16_gb": 54.0},
+        {"id": "Qwen/Qwen3-30B-A3B", "license": "Apache-2.0", "ctx": 32768, "vram_q4_gb": 18.0, "vram_fp8_gb": 30.0, "vram_bf16_gb": 60.0},
+        {"id": "google/gemma-4-31b", "license": "Gemma", "ctx": 131072, "vram_q4_gb": 19.0, "vram_fp8_gb": 32.0, "vram_bf16_gb": 62.0, "note": "license review required"},
+        {"id": "mistralai/Devstral-Small-2-24B-2512", "license": "Apache-2.0", "ctx": 262144, "vram_q4_gb": 14.0, "vram_fp8_gb": 24.0, "vram_bf16_gb": 48.0},
+        {"id": "THUDM/glm-4.7-flash", "license": "MIT", "ctx": 131072, "vram_q4_gb": 18.0, "vram_fp8_gb": 30.0, "vram_bf16_gb": 60.0}
+      ],
+      "tco_1m_usd_analytical": 3.80,
+      "energy_j_per_query_analytical": 140.0
+    },
+    {
+      "id": 3,
+      "role": "Sovereign Frontier",
+      "models": [
+        {"id": "deepseek-ai/DeepSeek-V4-Flash", "license": "MIT", "ctx": 131072, "vram_q4_gb": 90.0, "vram_fp8_gb": 150.0, "vram_bf16_gb": 300.0},
+        {"id": "Qwen/Qwen3-235B-A22B", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 135.0, "vram_fp8_gb": 210.0, "vram_bf16_gb": 420.0},
+        {"id": "mistralai/Mistral-Small-4-119B-A6B", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 70.0, "vram_fp8_gb": 110.0, "vram_bf16_gb": 220.0},
+        {"id": "openai/gpt-oss-120b", "license": "Apache-2.0", "ctx": 131072, "vram_q4_gb": 65.0, "vram_fp8_gb": 105.0, "vram_bf16_gb": 210.0},
+        {"id": "nvidia/Nemotron-3.5-Super-VL", "license": "OpenMDW-1.1", "ctx": 131072, "vram_q4_gb": 120.0, "vram_fp8_gb": 180.0, "vram_bf16_gb": 360.0, "note": "legal review required (OpenMDW-1.1)"}
+      ],
+      "tco_1m_usd_analytical": 12.50,
+      "energy_j_per_query_analytical": 1800.0
+    }
+  ],
+  "excluded": [
+    {"id": "meta-llama/Llama-4", "reason": "EU multimodal restriction (Llama Community)"},
+    {"id": "meta-llama/Llama-3.2-vision", "reason": "EU multimodal restriction (Llama Community)"},
+    {"id": "mistralai/Codestral-22B", "reason": "MNPL"},
+    {"id": "jinaai/jina-embeddings-v3", "reason": "CC BY-NC"},
+    {"id": "minimax/*", "reason": "custom non-commercial default"},
+    {"id": "moonshotai/Kimi-K3", "reason": "custom license"},
+    {"id": "tensorzero/tensorzero", "reason": "archived June 2026"}
+  ],
+  "router_encoders": [
+    {"id": "jhu-clsp/ettin-encoder-32m", "params_m": 32, "ctx": 8192, "license": "MIT", "status": "PROVEN"},
+    {"id": "jhu-clsp/ettin-encoder-68m", "params_m": 68, "ctx": 8192, "license": "MIT", "status": "PROVEN"},
+    {"id": "jhu-clsp/ettin-encoder-150m", "params_m": 150, "ctx": 8192, "license": "MIT", "status": "PROVEN"},
+    {"id": "ibm-granite/granite-embedding-small-english-r2", "params_m": 47.7, "ctx": 8192, "license": "Apache-2.0", "status": "PROVEN"},
+    {"id": "BAAI/bge-small-en-v1.5", "params_m": 33.4, "ctx": 512, "license": "MIT", "status": "PROVEN"},
+    {"id": "jhu-clsp/mmBERT-small", "params_m": 140, "ctx": 8192, "license": "MIT", "status": "PROVEN (params inferred)"},
+    {"id": "answerdotai/ModernBERT-base", "params_m": 149.7, "ctx": 8192, "license": "Apache-2.0", "status": "PROVEN"}
+  ]
+}

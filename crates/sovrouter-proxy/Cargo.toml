@@ -1,0 +1,32 @@
+[package]
+name = "sovrouter-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sovrouter-proxy"
+path = "src/main.rs"
+
+[dependencies]
+axum = { workspace = true }
+bytes = { workspace = true }
+futures-util = { workspace = true }
+hex = { workspace = true }
+hmac = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sovrouter-cache = { path = "../sovrouter-cache" }
+sovrouter-decision = { path = "../sovrouter-decision" }
+sovrouter-features = { path = "../sovrouter-features" }
+sovrouter-pool = { path = "../sovrouter-pool" }
+sovrouter-sanitize = { path = "../sovrouter-sanitize" }
+sovrouter-stage0 = { path = "../sovrouter-stage0" }
+sovrouter-telemetry = { path = "../sovrouter-telemetry" }
+sovrouter-types = { path = "../sovrouter-types" }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

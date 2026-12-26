@@ -1,0 +1,63 @@
+{
+  "schema": "gpu_chunk_encoder_bench_v2",
+  "measured": true,
+  "gpu": "NVIDIA L4 23.66 GB",
+  "runs": [
+    {
+      "model": "jhu-clsp/ettin-encoder-32m",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "batch_chunks": 32,
+      "chunk_tokens": 512,
+      "effective_salient_tokens": 16384,
+      "iters": 20,
+      "p50_ms": 43.73,
+      "p95_ms": 45.38,
+      "p99_ms": 45.59,
+      "peak_vram_mb": 292.11,
+      "measured": true
+    },
+    {
+      "model": "jhu-clsp/ettin-encoder-32m",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "batch_chunks": 64,
+      "chunk_tokens": 512,
+      "effective_salient_tokens": 32768,
+      "iters": 20,
+      "p50_ms": 103.99,
+      "p95_ms": 105.89,
+      "p99_ms": 105.99,
+      "peak_vram_mb": 501.03,
+      "measured": true
+    },
+    {
+      "model": "jhu-clsp/ettin-encoder-68m",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "batch_chunks": 32,
+      "chunk_tokens": 512,
+      "effective_salient_tokens": 16384,
+      "iters": 20,
+      "p50_ms": 123.58,
+      "p95_ms": 126.13,
+      "p99_ms": 126.18,
+      "peak_vram_mb": 430.68,
+      "measured": true
+    },
+    {
+      "model": "jhu-clsp/ettin-encoder-68m",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "batch_chunks": 64,
+      "chunk_tokens": 512,
+      "effective_salient_tokens": 32768,
+      "iters": 20,
+      "p50_ms": 275.91,
+      "p95_ms": 279.5,
+      "p99_ms": 279.96,
+      "peak_vram_mb": 707.77,
+      "measured": true
+    }
+  ]
+}

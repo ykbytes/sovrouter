@@ -1,0 +1,25 @@
+{
+  "input_bytes": 4194315,
+  "input_tokens_est": 1048578,
+  "output_bytes": 5389,
+  "output_tokens_est": 1347,
+  "compression_ratio": 778.31,
+  "drain3_ms": 1171.39,
+  "total_ms": 1171.4,
+  "sev1_detected_pre": true,
+  "sev1_preserved_post": true,
+  "secret_detected_pre": true,
+  "injection_detected_pre": true,
+  "injection_preserved_post": true,
+  "pii_hits": 0,
+  "drain_stats": {
+    "input_lines": 31783,
+    "output_lines": 46,
+    "unique_templates": 45,
+    "anomaly_lines_preserved": 1
+  },
+  "raw_drain3_only_bytes": 5389,
+  "raw_drain3_only_ratio": 778.31,
+  "synthetic_distinct_template_pairs": "40 services x 15 actions x 3 levels (~1800 templates)",
+  "note": "Realistic heterogeneous 4MB log stress test (NOT 1-template best-case)."
+}
