@@ -1,0 +1,53 @@
+apiVersion: kubesynapse.ai/v1alpha1
+kind: AgentWorkflow
+metadata:
+  name: sovrouter-v5-recursive-openweight-lab
+  namespace: kubesynapse-lab
+spec:
+  description: >
+    4-phase, 10-agent recursive AI Research & Engineering Lab expanding SovRouter v4.0
+    (ykbytes/sovrouter@main) on branch v5-openweight-recursive to cover all December 2026
+    open-weight LLM families (185+ OpenRouter candidates + HF), PyTorch QAT INT8 (r>=0.99),
+    long-context length/chunk fusion (targeting AutoBench Wave 3 >0.6504), EU multilingual
+    400-probe onboarding, live KV-cache/Prometheus Rust hooks, and updated paper/UI.
+    Stages promoted checkpoints privately in tokens/sovrouter-1m-v2/v5/ without touching
+    public tokens/sovrouter (v4.0) or ykbytes/sovrouter@main.
+  autoRetry:
+    enabled: true
+    maxAttempts: 2
+  goal:
+    mode: until-verified
+    sliceMaxTurns: 50
+    budget:
+      maxCostUSD: "10.00"
+    statement: >
+      Deliver verified SovRouter v5 research, full Dec 2026 open-weight catalog with honest
+      SPDX license_tier flags, QAT INT8 parity, long-context fusion, 400-probe EU suite,
+      Rust /metrics + /admin/kv-events, updated standalone UI, paper/docs, and PR-ready
+      docs/V5_RELEASE_CANDIDATE.md on ykbytes/sovrouter@v5-openweight-recursive.
+  steps:
+    - name: p1-openweight-catalog-and-sota
+      agentRef: ml-lead
+      prompt: >
+        Execute Phase 1 (R1..R4): full Dec 2026 open-weight catalog + license audit,
+        QAT/long-context/KV arXiv research (>=48 BibTeX), upgraded sync_openrouter_catalog.py,
+        and backwards-compatible Rust v5 schema. Push commit #1 to v5-openweight-recursive.
+    - name: p2-qat-longctx-and-kv-impl
+      agentRef: ml-lead
+      dependsOn: [p1-openweight-catalog-and-sota]
+      prompt: >
+        Execute Phase 2 (R5..R7): PyTorch QAT INT8 trainer, long-context chunk/length fusion,
+        400-probe EU multilingual onboarding suite, and Rust /metrics + /admin/kv-events.
+        Push commit #2 to v5-openweight-recursive.
+    - name: p3-gpu-recursive-experiments
+      agentRef: ml-lead
+      dependsOn: [p2-qat-longctx-and-kv-impl]
+      prompt: >
+        Execute Phase 3 (R8..R11): recursive Round A/B/C GPU runs on live Colab L4 bf16,
+        charts 09 & 10, private HF staging tokens/sovrouter-1m-v2/v5/, commits #3/#4.
+    - name: p4-recursive-review-paper-pr
+      agentRef: ml-lead
+      dependsOn: [p3-gpu-recursive-experiments]
+      prompt: >
+        Execute Phase 4 (R12..R14): zero-CDN UI v5 upgrade, paper/docs/MODEL_CARD verbatim
+        updates, docs/V5_RELEASE_CANDIDATE.md, commit #5, and adversarial ml-reviewer audit.

@@ -1,0 +1,202 @@
+apiVersion: v1
+data:
+  dataset-catalog-and-skip-list.md: '---
+
+    name: dataset-catalog-and-skip-list
+
+    description: Verified primary datasets, OpenRCA CC BY-NC eval-only lockbox, UNVERIFIED queue, and skip list.
+
+    ---
+
+
+    # Dataset Catalog, Verified Status & Explicit Skip List
+
+
+    ## 1. Verified / Primary Candidates (Verify Exact File License in `G0.1`)
+
+    | Repo / ID | License | Intended Use | Notes |
+
+    | :--- | :--- | :--- | :--- |
+
+    | `ibm-research/ITBench-Lite` | `Apache-2.0` | **Eval lockbox** | 65 snapshot scenarios (35 SRE, 15 FinOps, 15 CISO) |
+
+    | `microsoft/AIOpsLab` | `MIT` | **Eval lockbox** | ~48 live K8s fault scenarios |
+
+    | `microsoft/OpenRCA` | Code `MIT` / Telemetry **`CC BY-NC 4.0`** | **Eval lockbox ONLY** | 335 cases; 68.5 GB telemetry
+    — **NEVER train!** |
+
+    | `alibaba/CloudEval-YAML` | `Apache-2.0` | **Eval lockbox** | K8s/cloud YAML execution eval |
+
+    | `ServiceNow-AI/EnterpriseOps-Gym` | `Apache-2.0` | Train + Exec Eval | ~2.56K rows; SQL verifiers, 512 MCP tools |
+
+    | `jalpan04/devops-sft-dataset` | `Apache-2.0` | Train | 8,076 pairs (K8s, Docker, TF, Ansible, Helm, Prom, Loki) |
+
+    | `SASVAAI/terraform-multicloud` | `CC-BY-4.0` | Train | 10K–100K HCL/JSON configs |
+
+    | `westenfelder/NL2SH-ALFA` | `MIT` | Train + OOD Test | 40,939 train + 600 verified test (`bash`) |
+
+    | `Fzz1/SWE-Rebench-Tasks-Clean` | `MIT` | Difficulty Calib | 1,317 leak-scrubbed tasks w/ passrate |
+
+    | `Team-ACE/ToolACE` | `Apache-2.0` | Train (**filter!**) | ~11.3K canonical; **quarantine 8,476 truncated rows!** |
+
+    | `glaiveai/glaive-function-calling-v2` | `Apache-2.0` | Train | Multi-turn tool calls |
+
+    | `NousResearch/hermes-function-calling-v1` | `Apache-2.0` | Train | JSON tool schemas |
+
+    | `nvidia/Nemotron-PII` | `CC-BY-4.0` | Train | 100K–200K synthetic PII spans |
+
+    | `gretelai/synthetic_pii_finance_multilingual` | `Apache-2.0` | Train | Multilingual EU PII |
+
+    | `Tamarillo/agent-pii-secrets-2026` | `Apache-2.0` | Train + Eval | **Verified in `v3`**; 21 PII/secret classes |
+
+    | `JiaqiXue/R2-Bench` | `MIT` | Train | 4.35M rows quality-vs-token-budget |
+
+    | `Wikit/RoutingCompendium-perf` (& `-cost`) | Per split (**filter!**) | Train / Prior | **Verified in `v3`**; 171K rows,
+    7 splits |
+
+    | `AutoBench/router-benchmark-2026-10` | `CC-BY-4.0` | **OOD Eval lockbox** | **Verified in `v3`**; 252 long prompts ×
+    20 models |
+
+    | `nvidia/HelpSteer2` & `HelpSteer3` | `CC-BY-4.0` | Train | 21.4K + 91.7K multilingual/code prefs |
+
+    | `Gholamali/Arena_Human_Preference_90K_features_verified` | `CC-BY-4.0` | Train | 92.8K multilingual pairwise prefs |
+
+    | `Lance1573/CodeRouterBench` | Verify SPDX | **OOD Eval lockbox** | **Verified in `v3`**; `ood176` uses column **`resolved`**
+    (not `score`!) |
+
+    | `birdsql/livesqlbench-base-lite` | `CC-BY-4.0` | Train / Exec Eval | Executable NL-to-SQL |
+
+    | `keethu/kubernetes-documentation-dataset` | `MIT` | RAG / Easy Calib | Official K8s docs |
+
+
+    ## 2. `UNVERIFIED` Queue (Eval-Only or Excluded Until `G0.1` Verifies SPDX)
+
+    `ibm-research/ITBench-Trajectories`, `phamquiluan/RCAEval`, `NetManAIOps/OpsEval-Datasets` (treat NC), `decisionmodelhub/support-urgency`,
+    `Skilln/devops-qa-dataset`, `ComponentSoft/k8s-kubectl-cot-20k`, `AsyncBuilds/promql-instruct`, `nl-to-logql/natural-logql`,
+    `nebius/SWE-rebench-openhands-trajectories`, `SWE-bench/SWE-smith`, `Heisenger/sft-benchmark-trajectories`, `sh-11/cve-analysis`,
+    `threatcluster/cve-exploitation-signals`, `gorilla-llm/Berkeley-Function-Calling-Leaderboard`, `laude-institute/terminal-bench`,
+    `SinapisAI/RobustRouteBench`, `CARROT-LLM-Routing/SPROUT`, `ulab-ai/xRouteBench`, `MauroPello/llm-routing-attack-data`,
+    `openeurollm/EuroMultiSynth-Instruct-decontaminated-v0.1`.
+
+
+    ## 3. Hard Skip List (NEVER Train)
+
+    - `ServiceNow/WorkArena-Instances` (gated ToS bans training/prod)
+
+    - `Salesforce/xlam-function-calling-60k` (gated; breaks ungated CI)
+
+    - `ai4privacy/pii-masking-300k/400k` (non-commercial custom license)
+
+    - `guneeshv/REDACT-PII-Benchmark` (gated, research eval only)
+
+    - `Tobi-Bueck/customer-support-tickets` (`CC-BY-NC-4.0`)
+
+    - `Loghub-2.0`, `LogEval`, `lechengzheng/AIOps` (NC / missing license)
+
+    - `RouteWorks/RouterArena` (ToS **explicitly prohibits training/tuning**!)
+
+    - `lmarena-ai/leaderboard-dataset` (gated)
+
+    - Legacy `NL2Bash` (`GPL-3.0` code — use `westenfelder/NL2SH-ALFA` `MIT`)
+
+    - Unfiltered `ToolACE` (`8,476` truncated rows) & raw `When2Call` declines (`70–100%` refusal collapse!)
+
+    '
+  sovrouter-v5-recursive-lab.md: "---\nname: sovrouter-v5-recursive-lab\ndescription: Multi-hour autonomous recursive v4->v5\
+    \ enhancement contract for ykbytes/sovrouter@v5-openweight-recursive — expanded datasets, 10-dim model capability features,\
+    \ Dec 2026 open-weight catalog, QAT INT8, AutoBench W3 long-context routing, Live KV-cache hooks, and strict commit-diff\
+    \ gates.\n---\n\n# SovRouter v5 — Autonomous Multi-Hour Research & Engineering Lab\n\n## 1. Exact Repo, Branch & Staging\
+    \ Targets (Non-Negotiable)\n- **GitHub Repo:** `ykbytes/sovrouter` (public, Apache-2.0) — work **EXCLUSIVELY** on branch\
+    \ **`v5-openweight-recursive`** (already branched from `main@e957cf5`).\n  - **NEVER** modify or push to `ykbytes/sovrouter@main`!\n\
+    \  - **NEVER** push to deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target:** private **`tokens/sovrouter-1m-v2`**\
+    \ under prefix **`v5/`**!\n  - **NEVER** overwrite public `tokens/sovrouter` (`v4.0` stays untouched until human merge!).\n\
+    - **Reading existing repo files:** `mcp__github-hub__get_file_contents` NOW delivers full file bytes natively (fixed in\
+    \ `ks-harness:r24`!). `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
+    )` is also available as a fallback.\n- **GitHub Push Rule (CRITICAL):**\n  - Producers write COMPLETE merged files ONLY\
+    \ via `workspace_submit_patch` — **NO** producer may call `push_files`!\n  - ONLY `ml-integrator` pushes to `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ via `mcp__github-hub__push_files` (`<= 8` files/call; make multiple calls if more files exist).\n  - **FORBIDDEN:**\
+    \ Status-marker stub files (`GITHUB_PUSH_STATUS.md`, `push_status.md`, `status_marker.md`, `placeholder.md`) are **hard-blocked**\
+    \ by `workspace_check` and reviewers!\n  - Both `ml-integrator` AND `ml-reviewer` MUST call `mcp__github-hub__get_commit(sha=...)`\
+    \ and verify EVERY integrated workspace file actually appears in the pushed GitHub commit!\n\n## 2. Live Colab L4 GPU\
+    \ Protocol (Zero-Timeout Multi-Hour Training!)\n- Live GPU verified: **NVIDIA L4 (23,034 MiB VRAM), PyTorch 2.14.1+cu130,\
+    \ CUDA=True**.\n- **Exact `colab-mcp` call sequence (case-sensitive camelCase!):**\n  1. `mcp__colab-mcp__add_code_cell(cellIndex=0,\
+    \ language=\"python\", code=\"...\")` → returns **`{\"newCellId\": \"<id>\"}`**.\n  2. `mcp__colab-mcp__run_code_cell(cellId=\"\
+    <newCellId>\")` → executes cell and returns `outputs`.\n  3. Use `mcp__colab-mcp__update_cell(cellId=..., content=...)`\
+    \ or `delete_cell(cellId=...)` to keep the notebook tidy.\n- **Background long-running training pattern (prevents 300s\
+    \ MCP timeouts!):**\n  - For ANY training job taking >90s, launch it detached via `subprocess.Popen([\"python3\", \"-u\"\
+    , \"/content/script.py\"], stdout=open(\"/content/train.log\",\"w\"), stderr=subprocess.STDOUT)` and record its PID in\
+    \ `/content/train.pid`.\n  - Poll in short `< 60s` `run_code_cell` checks (`ps -p $(cat /content/train.pid) || echo DONE;\
+    \ tail -n 30 /content/train.log`) until complete, then read measured JSON reports!\n- **Artifact upload:** Upload ONNX\
+    \ checkpoints, rendered PNG charts, and reports from Colab to private **`tokens/sovrouter-1m-v2`** under `v5/` via **`mcp__colab-mcp__colab_transfer_to_huggingface(remote_path=...,\
+    \ repo_id=\"tokens/sovrouter-1m-v2\", path_in_repo=\"v5/...\", repo_type=\"model\", private=True, commit_message=...)`**.\n\
+    - **Binary file rule:** NEVER stuff raw binary PNGs into UTF-8 `workspace_submit_patch`! Write `.py` chart-rendering scripts\
+    \ (`scripts/render_v5_charts.py`) + `.json` / `.md` / `.svg` into the workspace, render PNGs on Colab, upload PNGs to\
+    \ HF `v5/charts/`, and record exact HF paths + SHA256s in `reports/v5_hf_staging_manifest.json`.\n\n## 3. Locked `v4.0`\
+    \ Baseline Floors (Zero Regression Permitted!)\nEvery `v5` experiment MUST measure against these exact `v4.0` (`main@e957cf5`)\
+    \ numbers and **only promote changes that match or beat them**:\n- Clean real-outcome `ettin-68m` v4 fused (`247,022`\
+    \ rows, `LMArena55K` excluded, `test = 28,300`): **`ROC-AUC >= 0.8810`**, **`ECE_platt <= 0.0158`**, **CRC `3/3` PASS**\
+    \ (`α=0.01/0.03/0.05`).\n- `Wikit` 6-bench (`14,175`): **`AUC >= 0.8385`**, `ECE <= 0.0132`.\n- `RouterArena` OOD (`8,396`,\
+    \ eval-only): **`AUC >= 0.6439`** (`CS/IT >= 0.7557`, `Language >= 0.7618`, `Science >= 0.7146`).\n- `AutoBench Wave 3`\
+    \ OOD (`252`, eval-only): `v4` = **`0.5748 [0.5042, 0.6417]`** — **PRIMARY v5 TARGET: BEAT raw `len(prompt) = 0.6504`!**\n\
+    - Single-model frontier replay (`Wikit/RoutingCompendium-cost`):\n  - `RouterBench`: `CARROT 0.6932 @ 0.885` (`+0.90 pp,\
+    \ -14.5%` vs `Yi-34B-Chat`).\n  - `Sprout`: `Ensemble 0.8053 @ $0.245/M` (`+0.13 pp, -6.9%` vs `gpt-4o-mini`) / `CARROT\
+    \ 0.8258 @ $0.350/M`.\n  - `FusionBench` (`40` models, `20` `_think`): `CARROT 0.7149 @ $0.240/M` (`+3.12 pp` vs hull,\
+    \ `-73.4%` vs `$0.90/M`) / `Ensemble 0.7202 @ $0.420/M`.\n- ONNX parity (`32..512` tok): FP32 **`r = 1.00000`**, **PRIMARY\
+    \ v5 TARGET: QAT INT8 `r >= 0.99`, `top-1 >= 99%`** (replacing `v4` PTQ `r = 0.907–0.930`).\n- Pure-Rust Stage-0 (`#![forbid(unsafe_code)]`,\
+    \ edition `2024`): `B6_v3 p50 <= 60 µs`, `1.11e-16` parity, `4.19 MB` scan+Drain3 `<= 90 ms` p50, **`210/210` red-team**.\n\
+    \n## 4. Expanded Data, Features & Open-Weight Coverage Scope\n- **10-Dim Model Capability Profile Features (`skills_v5`):**\
+    \ `coding`, `reasoning`, `math`, `science`, `long_context`, `itops_sre`, `tool_use`, `multilingual_eu`, `instruction_following`,\
+    \ `safety_compliance`.\n- **Multi-Source Permissive Dataset Expansion (`build_v5_multisource_dataset.py`):** Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
+    \ + DevOps SFT + NL2SH-ALFA + AutoBench W3 (eval-only!) + live-verified permissive HF coding/science/ITOps/EU-multilingual\
+    \ routing datasets — strict fail-closed SPDX license filter (exclude CC-BY-NC / AGPL / MNPL / LMArena55K!) and Drain3\
+    \ template-disjoint splits.\n- **Full Dec 2026 Open-Weight Catalog (`>= 50` real models, `185+` OpenRouter candidates\
+    \ audited):** Qwen3/3.5/3.8/4, DeepSeek V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma\
+    \ 4/3, NVIDIA Nemotron 3/3.5, OpenAI gpt-oss 20B/120B, Z.ai GLM-4.7/5/5.1/5.3, Moonshot Kimi K2.5–K3.2, MiniMax M2.5–M4,\
+    \ Tencent HY4, Baidu ERNIE 5.5 Flash, IBM Granite 4.2, Microsoft Phi-4, Ai2 OLMo 3.1, SmolLM3, TNGTech, Meta Llama EU\
+    \ license check. Conservative SPDX rules (`Apache-2.0`/`MIT` only in `permissive_eu`; Llama/Codestral = `eu_blocked`;\
+    \ uncertain = `review_required`).\n- **Research Depth:** Verify `>= 13` NEW 2025–2026 arXiv papers (appended to 39 existing\
+    \ -> `>= 52` valid BibTeX entries) covering QAT INT8/outlier-free encoders, long-context multi-window routing, adaptive\
+    \ thinking budgets (ARES/TAB/RACE/MOSAIC), ZMQ KV-cache scheduling, and EU sovereign AI licensing.\n\n## 5. Recursive\
+    \ Enhancement Loop (Mandatory in Every Phase)\n1. **Read & Diagnose:** Read live `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ files and `reports/*.json` via `github-hub get_file_contents`.\n2. **Hypothesize:** State a falsifiable metric delta\
+    \ vs `v4.0` floor.\n3. **Implement / Run:** Zero stubs (`rng.random()`, `torch.zeros`, `todo!()`, `unimplemented!()`,\
+    \ `NotImplementedError`, empty JSON `[]` stubs, or fake status markers = instant hard-fail).\n4. **Measure & Critique:**\
+    \ Record exact held-out test, OOD (`RouterArena`, `AutoBench W3`), and parity JSON. Log discarded/regressed hypotheses\
+    \ honestly in `reports/v5_recursive_changelog.json`!\n5. **Commit & Diff-Verify:** ONLY `ml-integrator` pushes ALL real\
+    \ files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive`, then verifies with `get_commit(sha=...)`.\n\
+    6. **Hard Privacy & Safety:** Zero raw prompts in `AuditRecord` or `POST /admin/feedback`. Zero secrets/PATs/private IPs/internal\
+    \ cluster names/local `/home/` paths in `ykbytes/sovrouter`!\n"
+  stage0-hygiene-g0-gates.md: "---\nname: stage0-hygiene-g0-gates\ndescription: Stage-0 G0.1-G0.7 data hygiene implementation\
+    \ spec with zero .splitlines() and MIT/Apache secret rules.\n---\n\n# Stage-0 Data Hygiene Gates (`G0.1`–`G0.7`) — Implementation\
+    \ Spec\n\nEvery gate must be implemented as real, testable Python modules under `data_pipeline/` with **zero stub logic**,\
+    \ validated by `py_compile` + live `pytest` on Colab via `colab-mcp`.\n\n- **`G0.1` Manifest Gate (`manifest_gate.py`\
+    \ + `license_policy.py`):**\n  - Write `manifests/datasets.jsonl` and `manifests/models.jsonl` with `{id, url, revision_sha,\
+    \ license, license_verified_by, license_sha256, bytes, rows, sha256, intended_use, leakage_group}`.\n  - `intended_use\
+    \ ∈ {\"train\", \"eval\", \"prior\"}`.\n  - Fail-closed SPDX allow-list: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`,\
+    \ `ISC`, `Unlicense` (+ `CC-BY-4.0` for non-code datasets). Any `UNVERIFIED`, `CC-BY-NC-*`, or `unknown` license is forced\
+    \ to `eval` or excluded entirely with logged reason!\n  - Hard-block `GPL-*`, `AGPL-*`, `SSPL`, `MNPL`, `Llama-Community`.\n\
+    \n- **`G0.2` Unicode-Safe Parse Gate (`unicode_parse.py`):**\n  - Stream JSONL line-by-line via `with path.open(\"r\"\
+    , encoding=\"utf-8\", errors=\"strict\") as f: for raw_line in f:`. **NEVER** use `.splitlines()` (splits on `\\u2028`/`\\\
+    u2029` inside prompts and crashes JSON parsing!).\n  - Apply `unicodedata.normalize(\"NFKC\", text)`, strip ANSI escape\
+    \ sequences and zero-width characters (`\\u200b..\\u200f`, `\\ufeff`), explicitly count & reject invalid UTF-8 (do not\
+    \ silently replace).\n  - If per-dataset parse-failure rate `> 0.02` (`2%`), quarantine the dataset and log exact ratio.\n\
+    \n- **`G0.3` Dedupe Gate (`minhash_dedupe.py` + `drain3_normalize.py`):**\n  - Deterministic Drain3-style log normalizer\
+    \ (mask IPs, UUIDs, timestamps, hex IDs, numbers, pod hashes while preserving K8s kinds, CLI flags, YAML keys, PromQL\
+    \ functions).\n  - Step 1: global SHA-256 exact dedupe.\n  - Step 2: MinHash/LSH near-dedupe (`k=5` shingles, Jaccard\
+    \ `>= 0.85`), run over Drain3-normalized text for log-like inputs.\n  - Log `{unique_groups, largest_group_size, duplicate_rate}`.\
+    \ If duplicate rate `> 0.60` (`60%`), mark for down-weighting (do not silently delete).\n\n- **`G0.4` & `G0.5` Leakage\
+    \ & OOD Carve-Out Gate (`ood_leakage_check.py`):**\n  - Compute pairwise Jaccard overlap matrix across corpora.\n  - Split\
+    \ logs by **template ID**, never by raw line.\n  - Freeze OOD lockbox in `manifests/ood_lockbox.json`: `microsoft/OpenRCA`,\
+    \ `ibm-research/ITBench-Lite`, `alibaba/CloudEval-YAML`, `AutoBench/router-benchmark-2026-10`, `Lance1573/CodeRouterBench`,\
+    \ `gorilla-llm/Berkeley-Function-Calling-Leaderboard`, `laude-institute/terminal-bench`.\n  - **CI Assertion:** `assert\
+    \ len(train_hashes & ood_hashes) == 0`. Fail loudly on any collision.\n\n- **`G0.6` Secret & PII Sanitizer Gate (`secret_sanitizer.py`):**\n\
+    \  - Reuse **MIT/Apache** rule patterns (`gitleaks` / `detect-secrets` style: AWS `AKIA`, GitHub `gh[pousr]_`/`github_pat_`,\
+    \ HF `hf_`, JWTs, PEM private keys, DB URIs, Bearer tokens, SSH keys) + Shannon entropy check (`>= 4.5` on long tokens)\
+    \ + PII heuristics (email, IBAN, phone, IPv4 private/public).\n  - **NEVER** vendor or copy `trufflehog` (`AGPL-3.0`).\n\
+    \  - Redact any hit and record hit-rate (never log matched raw secrets!). If corpus hit-rate `> 0.001` (`0.1%`), flag\
+    \ corpus for review.\n\n- **`G0.7` Smoke Check:** Document exact CLI command validating 200 examples end-to-end through\
+    \ hygiene gates.\n"
+kind: ConfigMap
+metadata:
+  name: skills-sovrouter-data
+  namespace: kubesynapse-lab

@@ -1,0 +1,43 @@
+apiVersion: kubesynapse.ai/v1alpha1
+kind: AgentPolicy
+metadata:
+  annotations:
+    kopf.zalando.org/last-handled-configuration: '{"spec":{"allowedMcpServers":["huggingface-hub","colab-mcp","github-hub","web-search","research-papers"],"automation":{"permissions":{"execute":false}},"mcpRequireHitl":false,"memoryPolicy":{"autoPromote":false},"sealed":false,"toolPolicy":{"allowedToolPrefixes":["mission_get_state","mission_list_tasks","mission_send_message","mission_read_messages","propose_plan","await_tasks","submit_candidate","get_budget","read_checkpoint","mcp__huggingface-hub__*","mcp__colab-mcp__*","mcp__github-hub__*","mcp__web-search__*","mcp__research-papers__*"],"denyAll":false,"maxDelegationDepth":0}}}
+
+      '
+  finalizers:
+  - kubesynapse.ai/finalizer
+  name: ml-research-lead-tools
+  namespace: kubesynapse-lab
+spec:
+  allowedMcpServers:
+  - huggingface-hub
+  - colab-mcp
+  - github-hub
+  - web-search
+  - research-papers
+  automation:
+    permissions:
+      execute: false
+  mcpRequireHitl: false
+  memoryPolicy:
+    autoPromote: false
+  sealed: false
+  toolPolicy:
+    allowedToolPrefixes:
+    - mission_get_state
+    - mission_list_tasks
+    - mission_send_message
+    - mission_read_messages
+    - propose_plan
+    - await_tasks
+    - submit_candidate
+    - get_budget
+    - read_checkpoint
+    - mcp__huggingface-hub__*
+    - mcp__colab-mcp__*
+    - mcp__github-hub__*
+    - mcp__web-search__*
+    - mcp__research-papers__*
+    denyAll: false
+    maxDelegationDepth: 0

@@ -1,0 +1,55 @@
+apiVersion: kubesynapse.ai/v1alpha1
+kind: AgentPolicy
+metadata:
+  annotations:
+    kopf.zalando.org/last-handled-configuration: '{"spec":{"allowedMcpServers":["huggingface-hub","github-hub","web-search","research-papers"],"automation":{"permissions":{"execute":false}},"mcpRequireHitl":false,"memoryPolicy":{"autoPromote":false},"sealed":false,"toolPolicy":{"allowedToolPrefixes":["mission_get_state","mission_list_tasks","mission_send_message","mission_read_messages","workspace_list","workspace_read_file","workspace_read_candidate_file","request_verification","get_budget","read_checkpoint","workspace_read_batch","workspace_grep","workspace_check","mcp__huggingface-hub__hf_whoami","mcp__huggingface-hub__hf_list_repo_files","mcp__huggingface-hub__hub_repo_details","mcp__huggingface-hub__hf_fs","mcp__huggingface-hub__hfnlweb","mcp__github-hub__get_me","mcp__github-hub__get_file_contents","mcp__github-hub__list_commits","mcp__github-hub__search_code","mcp__web-search__web_search","mcp__web-search__fetch_url","mcp__web-search__extract_text","mcp__research-papers__*","mcp__github-hub__get_commit"],"denyAll":false,"maxDelegationDepth":0}}}
+
+      '
+  finalizers:
+  - kubesynapse.ai/finalizer
+  name: ml-research-reviewer-tools
+  namespace: kubesynapse-lab
+spec:
+  allowedMcpServers:
+  - huggingface-hub
+  - github-hub
+  - web-search
+  - research-papers
+  automation:
+    permissions:
+      execute: false
+  mcpRequireHitl: false
+  memoryPolicy:
+    autoPromote: false
+  sealed: false
+  toolPolicy:
+    allowedToolPrefixes:
+    - mission_get_state
+    - mission_list_tasks
+    - mission_send_message
+    - mission_read_messages
+    - workspace_list
+    - workspace_read_file
+    - workspace_read_candidate_file
+    - request_verification
+    - get_budget
+    - read_checkpoint
+    - workspace_read_batch
+    - workspace_grep
+    - workspace_check
+    - mcp__huggingface-hub__hf_whoami
+    - mcp__huggingface-hub__hf_list_repo_files
+    - mcp__huggingface-hub__hub_repo_details
+    - mcp__huggingface-hub__hf_fs
+    - mcp__huggingface-hub__hfnlweb
+    - mcp__github-hub__get_me
+    - mcp__github-hub__get_file_contents
+    - mcp__github-hub__list_commits
+    - mcp__github-hub__search_code
+    - mcp__web-search__web_search
+    - mcp__web-search__fetch_url
+    - mcp__web-search__extract_text
+    - mcp__research-papers__*
+    - mcp__github-hub__get_commit
+    denyAll: false
+    maxDelegationDepth: 0

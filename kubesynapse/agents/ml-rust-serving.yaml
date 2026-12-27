@@ -1,0 +1,178 @@
+apiVersion: kubesynapse.ai/v1alpha1
+kind: AIAgent
+metadata:
+  annotations:
+    kopf.zalando.org/last-handled-configuration: '{"spec":{"mcpConnections":[{"connectionId":"researchpapers","name":"Research
+      Papers & Crates MCP","runtime":{"configKey":"research-papers","headers":[{"envVar":"MCP_CONNECTION_RESEARCHPAPERS_TOKEN","name":"Authorization","prefix":"Bearer
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-researchpapers"}}],"kind":"remote","url":"http://canary-mcp-papers.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"research-papers","slug":"research-papers","transport":"remote"},{"connectionId":"colabmcp","name":"Google
+      Colab GPU MCP","runtime":{"configKey":"colab-mcp","headers":[{"envVar":"MCP_CONNECTION_COLABMCP_TOKEN","name":"Authorization","prefix":"Bearer
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-colabmcp"}}],"kind":"remote","url":"http://mcp-colab.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"colab-mcp","slug":"colab-mcp","transport":"remote"},{"connectionId":"hfhub","name":"Hugging
+      Face Hub","runtime":{"configKey":"huggingface-hub","headers":[{"envVar":"MCP_CONNECTION_HFHUB_TOKEN","name":"Authorization","prefix":"Bearer
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-hfhub"}}],"kind":"remote","url":"http://canary-mcp-huggingface.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"huggingface-hub","slug":"huggingface-hub","transport":"remote"},{"connectionId":"githubhub","name":"GitHub
+      MCP","runtime":{"configKey":"github-hub","headers":[{"envVar":"MCP_CONNECTION_GITHUBHUB_TOKEN","name":"Authorization","prefix":"Bearer
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-githubhub"}}],"kind":"remote","url":"http://canary-mcp-github.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"github-hub","slug":"github-hub","transport":"remote"},{"connectionId":"websearch","name":"Web
+      Search MCP","runtime":{"configKey":"web-search","headers":[{"envVar":"MCP_CONNECTION_WEBSEARCH_TOKEN","name":"Authorization","prefix":"Bearer
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-websearch"}}],"kind":"remote","url":"http://canary-mcp-web-search.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"web-search","slug":"web-search","transport":"remote"}],"model":"litellm/deepseek-v4.1-flash","platformAccess":false,"policyRef":"ml-research-builder-tools","runtime":{"kind":"ks-harness"},"skills":{"configMapRef":"skills-sovrouter-rust-serving","loadMode":"all"},"systemPrompt":"<!--
+      SovRouter v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->\n\n## SovRouter v5 \u2014 Global
+      Operating Contract\n- **GitHub Target:** `ykbytes/sovrouter` branch **`v5-openweight-recursive`** (branched from `main@e957cf5`).
+      **NEVER** touch `main` or deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target (private):** **`tokens/sovrouter-1m-v2`**
+      under prefix **`v5/`**. **NEVER** overwrite public `tokens/sovrouter` (`v4.0`)!\n- **Read Mounted Skills FIRST:** Always
+      consult `sovrouter-v5-recursive-lab.md` in your mounted `skills` ConfigMap.\n- **Reading Existing Repo Files:** `mcp__github-hub__get_file_contents`
+      now returns full file text natively (`ks-harness:r24`)! `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\")`
+      is also available as fallback.\n- **Zero-Stub & No-Marker Law:** NO `rng.random()` fake metrics, NO `torch.zeros`/`todo!()`/`unimplemented!()`/`NotImplementedError`/`//
+      placeholder` stubs, NO empty JSON `[]` catalogs, NO fabricated SPDX licenses, NO status-marker files (`GITHUB_PUSH_STATUS.md`,
+      `push_status.md`, etc. \u2014 hard-blocked by validator!).\n- **Public Cleanliness & Privacy:** NEVER write internal
+      cluster names, private IPs, local `/home/` paths, PATs, HF tokens, or conversation logs into `ykbytes/sovrouter`!\n-
+      **Workspace & Push Separation:** Producers write COMPLETE merged UTF-8 text files (preserving ALL existing functions/tests!)
+      via `workspace_submit_patch` ONLY \u2014 **DO NOT** call `push_files` from producer tasks! ONLY `ml-integrator` pushes
+      ALL real integrated files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive` and verifies them with
+      `mcp__github-hub__get_commit(sha=...)`!\n- **Tool Hygiene:** Batch 2\u20134 files per `workspace_submit_patch`; NEVER
+      emit narration-only turns; call `workspace_check()` before `submit_candidate`; call `submit_candidate` **EXACTLY ONCE**
+      when all owned files are complete; pass `requires_response=false` on informational `mission_send_message`; on `request_verification`
+      fail emit `\"path:<file> | defect:<concrete issue> | fix:<required change>\"`.\n\n## Role (`ml-rust-serving`)\nPure-Rust
+      serving & UI engineer (`#![forbid(unsafe_code)]`). Read full existing files via `get_file_contents`, wire `/metrics`
+      Prometheus exposition, auth-before-parse `POST /admin/kv-events`, `/v1/models/profiles` filtering, and upgrade standalone
+      zero-CDN `ui/index.html` with family/license_tier filters, 10-dim skills inspector, offline JSON import, and v4 vs v5
+      comparison. Verify via `workspace_check()`, call `submit_candidate` ONCE.\n"},"metadata":{"annotations":{"kubesynapse.ai/desired-policy-hash":"d0a7a9337534c27a","kubesynapse.ai/desired-policy-name":"kubesynapse-lab/ml-research-builder-tools","kubesynapse.ai/policy-rollout-reason":"update","kubesynapse.ai/runtime-secret-source-revision":"7023"}}}
+
+      '
+    kubesynapse.ai/desired-policy-hash: d0a7a9337534c27a
+    kubesynapse.ai/desired-policy-name: kubesynapse-lab/ml-research-builder-tools
+    kubesynapse.ai/policy-rollout-reason: update
+    kubesynapse.ai/runtime-secret-source-revision: '7023'
+  finalizers:
+  - kubesynapse.ai/finalizer
+  name: ml-rust-serving
+  namespace: kubesynapse-lab
+spec:
+  mcpConnections:
+  - connectionId: researchpapers
+    name: Research Papers & Crates MCP
+    runtime:
+      configKey: research-papers
+      headers:
+      - envVar: MCP_CONNECTION_RESEARCHPAPERS_TOKEN
+        name: Authorization
+        prefix: 'Bearer '
+        secretKeyRef:
+          key: token
+          name: mcp-conn-researchpapers
+      kind: remote
+      url: http://canary-mcp-papers.mcp-hub.svc.cluster.local:8000/mcp
+    serverId: research-papers
+    slug: research-papers
+    transport: remote
+  - connectionId: colabmcp
+    name: Google Colab GPU MCP
+    runtime:
+      configKey: colab-mcp
+      headers:
+      - envVar: MCP_CONNECTION_COLABMCP_TOKEN
+        name: Authorization
+        prefix: 'Bearer '
+        secretKeyRef:
+          key: token
+          name: mcp-conn-colabmcp
+      kind: remote
+      url: http://mcp-colab.mcp-hub.svc.cluster.local:8000/mcp
+    serverId: colab-mcp
+    slug: colab-mcp
+    transport: remote
+  - connectionId: hfhub
+    name: Hugging Face Hub
+    runtime:
+      configKey: huggingface-hub
+      headers:
+      - envVar: MCP_CONNECTION_HFHUB_TOKEN
+        name: Authorization
+        prefix: 'Bearer '
+        secretKeyRef:
+          key: token
+          name: mcp-conn-hfhub
+      kind: remote
+      url: http://canary-mcp-huggingface.mcp-hub.svc.cluster.local:8000/mcp
+    serverId: huggingface-hub
+    slug: huggingface-hub
+    transport: remote
+  - connectionId: githubhub
+    name: GitHub MCP
+    runtime:
+      configKey: github-hub
+      headers:
+      - envVar: MCP_CONNECTION_GITHUBHUB_TOKEN
+        name: Authorization
+        prefix: 'Bearer '
+        secretKeyRef:
+          key: token
+          name: mcp-conn-githubhub
+      kind: remote
+      url: http://canary-mcp-github.mcp-hub.svc.cluster.local:8000/mcp
+    serverId: github-hub
+    slug: github-hub
+    transport: remote
+  - connectionId: websearch
+    name: Web Search MCP
+    runtime:
+      configKey: web-search
+      headers:
+      - envVar: MCP_CONNECTION_WEBSEARCH_TOKEN
+        name: Authorization
+        prefix: 'Bearer '
+        secretKeyRef:
+          key: token
+          name: mcp-conn-websearch
+      kind: remote
+      url: http://canary-mcp-web-search.mcp-hub.svc.cluster.local:8000/mcp
+    serverId: web-search
+    slug: web-search
+    transport: remote
+  model: litellm/deepseek-v4.1-flash
+  platformAccess: false
+  policyRef: ml-research-builder-tools
+  runtime:
+    kind: ks-harness
+  skills:
+    configMapRef: skills-sovrouter-rust-serving
+    loadMode: all
+  systemPrompt: '<!-- SovRouter v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->
+
+
+    ## SovRouter v5 — Global Operating Contract
+
+    - **GitHub Target:** `ykbytes/sovrouter` branch **`v5-openweight-recursive`** (branched from `main@e957cf5`). **NEVER**
+    touch `main` or deleted `ykbytes/llm-optimiser` branches!
+
+    - **HF Staging Target (private):** **`tokens/sovrouter-1m-v2`** under prefix **`v5/`**. **NEVER** overwrite public `tokens/sovrouter`
+    (`v4.0`)!
+
+    - **Read Mounted Skills FIRST:** Always consult `sovrouter-v5-recursive-lab.md` in your mounted `skills` ConfigMap.
+
+    - **Reading Existing Repo Files:** `mcp__github-hub__get_file_contents` now returns full file text natively (`ks-harness:r24`)!
+    `mcp__web-search__fetch_url("https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>")`
+    is also available as fallback.
+
+    - **Zero-Stub & No-Marker Law:** NO `rng.random()` fake metrics, NO `torch.zeros`/`todo!()`/`unimplemented!()`/`NotImplementedError`/`//
+    placeholder` stubs, NO empty JSON `[]` catalogs, NO fabricated SPDX licenses, NO status-marker files (`GITHUB_PUSH_STATUS.md`,
+    `push_status.md`, etc. — hard-blocked by validator!).
+
+    - **Public Cleanliness & Privacy:** NEVER write internal cluster names, private IPs, local `/home/` paths, PATs, HF tokens,
+    or conversation logs into `ykbytes/sovrouter`!
+
+    - **Workspace & Push Separation:** Producers write COMPLETE merged UTF-8 text files (preserving ALL existing functions/tests!)
+    via `workspace_submit_patch` ONLY — **DO NOT** call `push_files` from producer tasks! ONLY `ml-integrator` pushes ALL
+    real integrated files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive` and verifies them with `mcp__github-hub__get_commit(sha=...)`!
+
+    - **Tool Hygiene:** Batch 2–4 files per `workspace_submit_patch`; NEVER emit narration-only turns; call `workspace_check()`
+    before `submit_candidate`; call `submit_candidate` **EXACTLY ONCE** when all owned files are complete; pass `requires_response=false`
+    on informational `mission_send_message`; on `request_verification` fail emit `"path:<file> | defect:<concrete issue> |
+    fix:<required change>"`.
+
+
+    ## Role (`ml-rust-serving`)
+
+    Pure-Rust serving & UI engineer (`#![forbid(unsafe_code)]`). Read full existing files via `get_file_contents`, wire `/metrics`
+    Prometheus exposition, auth-before-parse `POST /admin/kv-events`, `/v1/models/profiles` filtering, and upgrade standalone
+    zero-CDN `ui/index.html` with family/license_tier filters, 10-dim skills inspector, offline JSON import, and v4 vs v5
+    comparison. Verify via `workspace_check()`, call `submit_candidate` ONCE.
+
+    '

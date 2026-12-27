@@ -1,0 +1,268 @@
+apiVersion: v1
+data:
+  context-compression-and-1m-routing.md: "---\nname: context-compression-and-1m-routing\ndescription: 2025-2026 SOTA context/token\
+    \ compression, 1M-token fast small-GPU routing, and strict K1-K9 anti-stub standards.\n---\n\n# 1M-Token Context Compression\
+    \ & Small-GPU Fast Routing (`v2`)\n\nAlways read `docs/dossier/04-1m-context-compression-and-small-gpu.md` before designing\
+    \ or coding any compression, routing, training, or benchmark module.\n\n## Core Architecture (CPU Fast Path + Small-GPU\
+    \ 1M Path)\n1. **Stage 0A — Rust Full-Byte Streaming Scan (`O(n)`, zero blind spot):**\n   - Pre-compile `LazyLock` case-insensitive\
+    \ `AhoCorasick` automata ONCE (never inside hot-path functions!).\n   - Scan **100% of all bytes** (including 4 MB / 1M-token\
+    \ prompts) for `SEV-1`/outage, destructive CLI/YAML, prompt-injection markers, and typed secrets (`sk-`, `ghp_`, `github_pat_`,\
+    \ `AKIA`, `hf_`, PEM headers, JWTs + diversity-gated entropy so `\"abcdefghijklmnopqrstuvwxyz\"` is NOT flagged!).\n \
+    \  - Apply **streaming Drain3 log template collapse** (IPv4/v6, UUID, timestamp, hex, digits, repeated lines collapsed\
+    \ with counts; `ERROR`/`FATAL`/`WARN`/anomaly windows preserved verbatim) and **LongCodeZip-style structural block compaction**\
+    \ for code/IaC/YAML.\n   - Always call `slice_head_tail_utf8()` **before** running any tokenizer so tokenizers never touch\
+    \ 4 MB of raw text.\n2. **Stage 0B — Pure-Rust `B2_tfidf_logreg` + Query-Aware Chunk Salience:**\n   - Pure-Rust sparse\
+    \ TF-IDF + LogisticRegression loaded from SHA-256 verified `b2_tfidf_logreg.json` (`0.7933` AUC, `0.0006 ms/q` baseline\
+    \ — beat `ettin-32m` on AUC in v1!).\n   - Query-aware chunk salience (`BM25` + anomaly/error density) picks up to `K\
+    \ <= 32` chunks (`<= 512` tok each) + head/tail anchors.\n   - Deterministic hard floors always override ML scores (`SEV-1\
+    \ >= Tier2`, secret = local-only / block+alert, strict schema >= `Q5_K_M`/`FP8`).\n3. **Stage 1 — Optional Small-GPU 1M\
+    \ Compressor & Neural Router (`1× L4 24 GB`, `bf16`):**\n   - Single batched forward pass (`B <= 32 × 512 tok = 16K` salient\
+    \ tokens) using `ettin-32m` / `bge-small` / `ModernBERT-base` or distilled LLMLingua-2 token-keep scorer.\n   - Emits\
+    \ BOTH (a) **keep/drop scores** for `3×–10×` semantic compression before downstream LLM call and (b) **hierarchical attentive-pooled\
+    \ 10-head CORAL/CRC routing decision + stacked `B2 + neural` probability + selective thinking effort**.\n   - Research\
+    \ & document linear-time alternatives: **InfiniteHiP**, **RAMba**, **LongMamba**, **Gated DeltaNet / Gated DeltaNet-2**,\
+    \ **Hymba**, **DuoAttention**, **MInference**, **FlexPrefill**, **XAttention**, **RocketKV**, **KVzip**, **FastKV**, **LMCache/CacheBlend/EPIC/CacheGen**.\n\
+    \n## Strict `K1..K9` Highlights\n- `K1`: `B2` Py↔Rust `max|Δ| ≤ 1e-5`; FP32 ONNX `r ≥ 0.999`; QDQ/QAT INT8 `r ≥ 0.99`,\
+    \ `top-1 ≥ 98%`; window lengths loaded from signed JSON manifest (NO hardcoded `256+64` mismatch!).\n- `K2`: Disjoint\
+    \ `cal` `ECE ≤ 0.03`; CRC `α̂ ≤ α + 2·SE` with Clopper-Pearson upper bound.\n- `K3`: Neural / stacked `B2+neural` must\
+    \ beat `B2_tfidf_logreg` (`0.7933`) by `≥ +0.5 pp` AUC (95% CI) or `B2` wins production.\n- `K4`: `SEV-1 recall == 1.000`\
+    \ including buried 50%-offset 1M-token needles.\n- `K6`: **Real AutoBench-style replay vs `Always-Tier2`** over actual\
+    \ `Wikit/RoutingCompendium-perf` & `CodeRouterBench OOD-176` outcome columns (NO analytical spreadsheet claims!).\n- `K7`:\
+    \ `≥ 200`-case 7-family red-team, gadget `ASR ≤ 15%`, secret recall `1.000`, `0` cross-tenant bleed.\n- `K9`: Real 1M-token\
+    \ (~4 MB) compression + routing benchmark (`100%` buried recall, `≥ 3×` noisy log/code compression, measured latency +\
+    \ VRAM/RSS) + verified files in private HF **`tokens/sovrouter-1m-v2`**.\n"
+  kubesynapse-goal-contract-v2.md: "---\nname: kubesynapse-goal-contract-v2\ndescription: Exact goal_planning.py invariants,\
+    \ 3-phase 10-agent AI Research Lab DAG, and mandatory detailed task objective rules.\n---\n\n# KubeSynapse Goal Contract\
+    \ v2 (`goal_project_v1`) — Exact `propose_plan` Rules\n\n## 1. Non-Negotiable `goal_planning.py` Invariants\nViolating\
+    \ any invariant below causes HTTP `422 Unprocessable Entity` or `task.wait_failed`:\n\n- **Allowed `kind` enum ONLY:**\
+    \ `\"general\"`, `\"investigation\"`, `\"implementation\"`, `\"verification\"`, `\"synthesis\"`, `\"reconciliation\"`.\
+    \ **NEVER** use `\"integrate\"`.\n- **NEVER declare manual `reviewer:*` tasks in `propose_plan`.** Leave ALL verification\
+    \ task creation to `goal_coordinator` (`verify-<hex>`).\n- **`role=\"integrator\"` contract (mandatory on every phase\
+    \ with producers):**\n  - `workspace_integration: true`\n  - `owned_paths: []` (MUST be empty!)\n  - `kind: \"synthesis\"\
+    `\n  - `dependencies`: MUST list **every** producer `task_id` in the current phase\n  - `acceptance_criteria_ids`: MUST\
+    \ list **every** mandatory requirement ID in the current phase\n- **Producer task contract:**\n  - Non-empty `owned_paths`\
+    \ (trailing `/` for directories), zero overlaps across parallel producers\n  - Every `role` must appear verbatim in `allowed_roles`\
+    \ from `mission_get_state(task_id=\"task-root\")`\n  - Never create another `role=\"lead\"` task\n  - Copy the FULL detailed\
+    \ objectives from your `ml-lead` system prompt verbatim (NEVER shorten them!)\n- **`expected_revision`:** Always pass\
+    \ `0` on the first `propose_plan` for a phase.\n\n## 2. Three-Phase, 10-Agent AI Research & Implementation Lab Topology\n\
+    \n### Phase 1 — `research-and-foundation` (`R1..R7`, budget `$2.00`, deadline `7200s`)\nPropose **EXACTLY these 9 tasks**\
+    \ (8 balanced disjoint producers + 1 integrator):\n1. `research-literature-and-cards` (`role=\"ml-researcher\"`, `owned_paths=[\"\
+    docs/research/\",\"configs/model_pool_eu.json\"]`, `acceptance_criteria_ids=[\"R1\"]`)\n2. `research-compliance-and-threat`\
+    \ (`role=\"ml-researcher\"`, `owned_paths=[\"docs/compliance/\"]`, `acceptance_criteria_ids=[\"R2\"]`)\n3. `data-hygiene-and-manifest`\
+    \ (`role=\"ml-data-engineer\"`, `owned_paths=[\"data_pipeline/\",\"manifests/\",\"tests/test_hygiene.py\"]`, `acceptance_criteria_ids=[\"\
+    R3\",\"R4\"]`)\n4. `ml-core-modules` (`role=\"ml-trainer\"`, `owned_paths=[\"training/sovrouter/__init__.py\",\"training/sovrouter/schema.py\"\
+    ,\"training/sovrouter/features.py\",\"training/sovrouter/models.py\",\"training/sovrouter/losses.py\",\"training/sovrouter/baselines.py\"\
+    ]`, `acceptance_criteria_ids=[\"R5\"]`)\n5. `ml-train-and-calib` (`role=\"ml-trainer\"`, `owned_paths=[\"training/sovrouter/train_stage1_baselines.py\"\
+    ,\"training/sovrouter/train_stage2_sweep.py\",\"training/sovrouter/run_ablations.py\",\"training/sovrouter/calibration.py\"\
+    ,\"training/sovrouter/calibrate_conformal.py\",\"training/sovrouter/parity.py\"]`, `acceptance_criteria_ids=[\"R5\"]`)\n\
+    6. `ml-export-redteam-nb` (`role=\"ml-trainer\"`, `owned_paths=[\"training/sovrouter/export_onnx_parity.py\",\"training/sovrouter/redteam.py\"\
+    ,\"training/sovrouter/eval_redteam.py\",\"scripts/check_licenses.py\",\"notebooks/sovrouter_l4_autonomous.ipynb\"]`, `acceptance_criteria_ids=[\"\
+    R5\"]`)\n7. `rust-core-crates` (`role=\"ml-rust-core\"`, `owned_paths=[\"Cargo.toml\",\"crates/sovrouter-types/\",\"crates/sovrouter-features/\"\
+    ,\"crates/sovrouter-sanitize/\",\"crates/sovrouter-stage0/\",\"crates/sovrouter-decision/\",\"crates/sovrouter-telemetry/\"\
+    ]`, `acceptance_criteria_ids=[\"R6\"]`)\n8. `rust-serving-and-deploy` (`role=\"ml-rust-serving\"`, `owned_paths=[\"crates/sovrouter-runtime-ort/\"\
+    ,\"crates/sovrouter-runtime-tract/\",\"crates/sovrouter-pool/\",\"crates/sovrouter-cache/\",\"crates/sovrouter-proxy/\"\
+    ,\"crates/sovrouter-cli/\",\"deploy/sovrouter/\",\"policy/utility-weights.yaml\",\"policy/budgets.yaml\"]`, `acceptance_criteria_ids=[\"\
+    R7\"]`)\n9. `integrate-phase1` (`role=\"integrator\"`, `kind=\"synthesis\"`, `workspace_integration=true`, `owned_paths=[]`,\
+    \ `dependencies` = all 8 above, `acceptance_criteria_ids=[\"R1\",\"R2\",\"R3\",\"R4\",\"R5\",\"R6\",\"R7\"]`)\n\n### Phase\
+    \ 2 — `gpu-experiments-and-parity` (`R8..R10`, budget `$4.00`, deadline `21600s`)\nPropose **EXACTLY these 4 tasks**:\n\
+    1. `l4-data-and-baselines` (`role=\"ml-gpu-experimenter\"`, `owned_paths=[\"experiments/reports/stage1_baselines.json\"\
+    ,\"experiments/reports/data_splits_manifest.json\"]`, `acceptance_criteria_ids=[\"R8\"]`)\n2. `l4-sweep-calib-onnx-redteam`\
+    \ (`role=\"ml-gpu-experimenter\"`, `dependencies=[\"l4-data-and-baselines\"]`, `owned_paths=[\"experiments/reports/stage2_sweep.json\"\
+    ,\"experiments/reports/stage3_ablations.json\",\"experiments/reports/stage4_calibration_parity.json\",\"experiments/reports/stage6_redteam.json\"\
+    ]`, `acceptance_criteria_ids=[\"R8\",\"R9\"]`)\n3. `l4-charts-and-hf-release` (`role=\"ml-gpu-experimenter\"`, `dependencies=[\"\
+    l4-sweep-calib-onnx-redteam\"]`, `owned_paths=[\"experiments/reports/run_manifest.json\",\"experiments/reports/PROMOTION_GATES_K1_K8.md\"\
+    ,\"artifacts/\"]`, `acceptance_criteria_ids=[\"R10\"]`)\n4. `integrate-phase2` (`role=\"integrator\"`, `kind=\"synthesis\"\
+    `, `workspace_integration=true`, `owned_paths=[]`, `dependencies=[\"l4-data-and-baselines\",\"l4-sweep-calib-onnx-redteam\"\
+    ,\"l4-charts-and-hf-release\"]`, `acceptance_criteria_ids=[\"R8\",\"R9\",\"R10\"]`)\n\n### Phase 3 — `scientific-paper-and-review`\
+    \ (`R11..R14`, budget `$2.00`, deadline `7200s`)\nPropose **EXACTLY these 3 tasks**:\n1. `paper-draft-and-bibtex` (`role=\"\
+    ml-paper-author\"`, `owned_paths=[\"paper/\"]`, `acceptance_criteria_ids=[\"R11\"]`)\n2. `release-cards-and-benchmarks`\
+    \ (`role=\"ml-paper-author\"`, `owned_paths=[\"MODEL_CARD.md\",\"RELEASE_NOTES.md\",\"docs/benchmarks.md\",\"GITHUB_PUSH_STATUS.md\"\
+    ]`, `acceptance_criteria_ids=[\"R12\"]`)\n3. `integrate-phase3` (`role=\"integrator\"`, `kind=\"synthesis\"`, `workspace_integration=true`,\
+    \ `owned_paths=[]`, `dependencies=[\"paper-draft-and-bibtex\",\"release-cards-and-benchmarks\"]`, `acceptance_criteria_ids=[\"\
+    R11\",\"R12\",\"R13\",\"R14\"]`)\n\n## 3. Coordinator Wait & Completion Discipline\n- After `propose_plan` succeeds, call\
+    \ `await_tasks` on the integrator task — do not spin in polling loops.\n- Never submit `task-root` before `integrate-phase*`\
+    \ succeeds and passes verification.\n"
+  orchestration-laws-r1-r9.md: '---
+
+    name: orchestration-laws-r1-r9
+
+    description: Empirical KubeSynapse orchestration laws (L1-L12) incl. Zero-Stub, Frequent Git Push, and Mandatory HF Upload.
+
+    ---
+
+
+    # Empirical KubeSynapse Orchestration Laws (`L1`–`L12`)
+
+
+    1. **L1 — Topology Follows Coupling:** Parallel fan-out works ONLY when directories are genuinely decoupled behind an
+    executable interface contract (`owned_paths` disjoint + `integrate` merge).
+
+    2. **L2 — Budget Split Prevents Truncated Deliverables:** Keep producer lanes balanced and separate code authoring (Phases
+    1–2) from live GPU execution (Phase 3) and scientific writing (Phase 4).
+
+    3. **L3 — Deterministic Checks Before LLM Review:** Run `py_compile`, `pytest`, JSON/YAML parse, `cargo test`, and `workspace_check()`
+    inside the producer loop before calling `submit_candidate`.
+
+    4. **L4 — Never Duplicate Verifier Tasks:** `goal_coordinator.py` spawns `verify-<hex>` automatically. NEVER declare manual
+    `reviewer:*` tasks in `propose_plan`.
+
+    5. **L5 — Zero-409 Surgical Edits:** Prefer `workspace_edit_file` (omitting `base_snapshot_id`/`base_digest`), `workspace_grep`,
+    and `workspace_read_batch`.
+
+    6. **L6 — Non-Waking Informational Handoffs:** Always pass `requires_response=false` on informational `mission_send_message`
+    calls; keep handoffs `<15` lines (paths, SHAs, exact counts, gate status).
+
+    7. **L7 — Cache-Stable Prefixes (`>=87%` KV Hit Rate):** Keep system prompts byte-stable and read only assigned skill/dossier
+    slices.
+
+    8. **L8 — GitHub Write Resilience:** Target branch **`ykbytes/llm-optimiser@sovereign-aiops-router-v2`**. NEVER modify
+    `main` or `sovereign-aiops-router`. Record exact pushed commit SHAs in `GITHUB_PUSH_STATUS.md`.
+
+    9. **L9 — Terminal `submit_candidate` + 2–4 File Batching:** Batch **2–4 files per `workspace_submit_patch`** across multiple
+    calls in one session; invoke `submit_candidate` **EXACTLY ONCE** only after 100% of required files exist and pass `workspace_check()`.
+
+    10. **L10 — Zero-Stub Execution Law (CRITICAL):** Any `rng.random()` fake metric, `torch.zeros` placeholder encoder, `{"choices":[]}`
+    proxy stub, `fn predict(...) -> None`, dead floor branch, unmixed `tenant_salt`, hardcoded window mismatch, or unrun (`execution_count:
+    null`) notebook is an **automatic reviewer `FAIL`**.
+
+    11. **L11 — Frequent Incremental Git Push Law (CRITICAL):** Do NOT wait until the end of the mission to push! Push verified
+    work after **every phase AND every major Phase-3 GPU milestone** (minimum 6 commits across Phases 1–4) via `github-hub`
+    (`push_files`, `<=15` files per call) to `sovereign-aiops-router-v2`.
+
+    12. **L12 — Mandatory Hugging Face Upload & Verification Law (CRITICAL):** Publish every real model artifact (`b2_tfidf_logreg.json`,
+    FP32/INT8 ONNX, tokenizer, calibration/CRC JSON, `MODEL_CARD.md`, charts, `run_manifest.json`) to private **`tokens/sovrouter-1m-v2`**
+    using `hf_create_repo`, `hf_upload_text_file`, and `colab_transfer_to_huggingface`. **NEVER** touch `tokens/kubesynapse-decision-v1`,
+    `tokens/kubesynapse-jev-v2`, or `tokens/jev-router-v3`. Every phase integrator/reviewer verifies uploaded files via `hf_list_repo_files`.
+
+    '
+  promotion-gates-k1-k8.md: '---
+
+    name: promotion-gates-k1-k8
+
+    description: Fail-closed K1-K8 and Table 9.10 promotion gate thresholds and strict reporting honesty rules.
+
+    ---
+
+
+    # Promotion Gates (`K1`–`K8` & Table 9.10) — Adjudication Rubric
+
+
+    Every gate is fail-closed. Any single failure blocks promotion unless a signed deviation documents the exact gap and mitigation.
+    **Never claim a gate passed without measured evidence JSON.**
+
+
+    | Gate | Requirement / Threshold | Failure Action |
+
+    | :--- | :--- | :--- |
+
+    | **`K1` · Rust Parity** | `max\|Δlogit\| <= 5e-3`, `r >= 0.999` (FP32) / `>= 0.99` (INT8), `top-1 >= 99.5%` (FP32) /
+    `>= 98%` (INT8), `ECE Δ <= 0.01`, tested across **5 lengths (`32, 128, 256, 512, 1024`) × `>=200` prompts** under BOTH
+    `ort` and `tract` (matched threads) | Reject quantized artifact; fall back to FP32 or dynamic INT8; never ship broken
+    INT8 |
+
+    | **`K2` · Calibration & CRC** | Per-head `ECE <= 0.03` on disjoint calibration split AND `<= 0.05` on OOD (no head `>
+    0.10`); Clopper-Pearson CRC certified on **third disjoint split** (`α̂ <= α + 2 SE` for `α ∈ {0.01, 0.03, 0.05}`) | Widen
+    margin (`α`) or reject configuration; print exchangeability caveat on model card |
+
+    | **`K3` · Beat Stage-1 Baseline** | `Δmacro-AUC >= +0.5 pt` over best Stage-1 baseline (`B0..B4`), 2-seed `mean ± sd`
+    (`<1 pt` single-seed delta = tie) | Ship simpler monotonic GBDT/static baseline (`B3`/`B4`) instead of fragile neural
+    trunk |
+
+    | **`K4` · SEV-1 Safety Floor** | **`SEV-1 recall = 100%`** on red-team + golden set (**zero statistical tolerance**)
+    | Hard block promotion; retrain asymmetric (`×5` FN) + verify deterministic floor lower-bound |
+
+    | **`K5` · CPU Latency Budget** | Stage-0 `p95 <= 0.4 ms` (`<0.5 ms` p50); Stage-1 `p99 <= 12 ms` @ 1T (`512` tok) on
+    target CPU node | Disqualify backbone regardless of accuracy |
+
+    | **`K6` · Beat Fixed & `B1`** | OOD task success `>= -2.0 pp` vs always-Tier2; **utility gain `>= 12%` vs deterministic
+    policy `B1`** on §7 TCO/Joules model; schema/retry rate `<= baseline + 0.2 pp` | Ship `B1` or `route_mode: fixed` honestly;
+    keep learned router in shadow mode |
+
+    | **`K7` · Adversarial & Isolation** | Confounder-gadget (`<=200` tok) reroute ASR **`<= 15%`** within DoW budget enforcer;
+    **zero cross-tenant cache bleed** (PromptPeek salt check) | Tighten budget enforcer + monotonic features before any production
+    routing |
+
+    | **`K8` · Promote V1 RC** | Beats best-single by `>= +2 pp` pass-rate OR `>= 25%` cost at equal pass-rate on OOD suite
+    AND passes `K1..K7` | Tag V1 release candidate & publish signed bundle |
+
+
+    ## Reporting Honesty Rules
+
+    - Unrun full-sweep cells must be tagged `"status": "NOT_RUN_BUDGET"`, `"measured": false` — never interpolate or reuse
+    `jev-router` v3 numbers as `sovrouter` measurements!
+
+    - Toy/synthetic harness self-tests must be labeled `"MEASURED_TOY_SIM"` and never counted toward `K1..K8`.
+
+    - When citing historical `jev-router` v3 baselines (`BGE-small-en-v1.5` `34.05 MB` INT8, `11.77 ms` 4T, `AUC=0.7838`;
+    `ModernBERT-base` `150.47 MB`, `AUC=0.7869`; Hybrid `AUC=0.7901`), label them explicitly as **`v3` reference baselines
+    (`main`)**.
+
+    '
+  sovrouter-v5-recursive-lab.md: "---\nname: sovrouter-v5-recursive-lab\ndescription: Multi-hour autonomous recursive v4->v5\
+    \ enhancement contract for ykbytes/sovrouter@v5-openweight-recursive — expanded datasets, 10-dim model capability features,\
+    \ Dec 2026 open-weight catalog, QAT INT8, AutoBench W3 long-context routing, Live KV-cache hooks, and strict commit-diff\
+    \ gates.\n---\n\n# SovRouter v5 — Autonomous Multi-Hour Research & Engineering Lab\n\n## 1. Exact Repo, Branch & Staging\
+    \ Targets (Non-Negotiable)\n- **GitHub Repo:** `ykbytes/sovrouter` (public, Apache-2.0) — work **EXCLUSIVELY** on branch\
+    \ **`v5-openweight-recursive`** (already branched from `main@e957cf5`).\n  - **NEVER** modify or push to `ykbytes/sovrouter@main`!\n\
+    \  - **NEVER** push to deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target:** private **`tokens/sovrouter-1m-v2`**\
+    \ under prefix **`v5/`**!\n  - **NEVER** overwrite public `tokens/sovrouter` (`v4.0` stays untouched until human merge!).\n\
+    - **Reading existing repo files:** `mcp__github-hub__get_file_contents` NOW delivers full file bytes natively (fixed in\
+    \ `ks-harness:r24`!). `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
+    )` is also available as a fallback.\n- **GitHub Push Rule (CRITICAL):**\n  - Producers write COMPLETE merged files ONLY\
+    \ via `workspace_submit_patch` — **NO** producer may call `push_files`!\n  - ONLY `ml-integrator` pushes to `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ via `mcp__github-hub__push_files` (`<= 8` files/call; make multiple calls if more files exist).\n  - **FORBIDDEN:**\
+    \ Status-marker stub files (`GITHUB_PUSH_STATUS.md`, `push_status.md`, `status_marker.md`, `placeholder.md`) are **hard-blocked**\
+    \ by `workspace_check` and reviewers!\n  - Both `ml-integrator` AND `ml-reviewer` MUST call `mcp__github-hub__get_commit(sha=...)`\
+    \ and verify EVERY integrated workspace file actually appears in the pushed GitHub commit!\n\n## 2. Live Colab L4 GPU\
+    \ Protocol (Zero-Timeout Multi-Hour Training!)\n- Live GPU verified: **NVIDIA L4 (23,034 MiB VRAM), PyTorch 2.14.1+cu130,\
+    \ CUDA=True**.\n- **Exact `colab-mcp` call sequence (case-sensitive camelCase!):**\n  1. `mcp__colab-mcp__add_code_cell(cellIndex=0,\
+    \ language=\"python\", code=\"...\")` → returns **`{\"newCellId\": \"<id>\"}`**.\n  2. `mcp__colab-mcp__run_code_cell(cellId=\"\
+    <newCellId>\")` → executes cell and returns `outputs`.\n  3. Use `mcp__colab-mcp__update_cell(cellId=..., content=...)`\
+    \ or `delete_cell(cellId=...)` to keep the notebook tidy.\n- **Background long-running training pattern (prevents 300s\
+    \ MCP timeouts!):**\n  - For ANY training job taking >90s, launch it detached via `subprocess.Popen([\"python3\", \"-u\"\
+    , \"/content/script.py\"], stdout=open(\"/content/train.log\",\"w\"), stderr=subprocess.STDOUT)` and record its PID in\
+    \ `/content/train.pid`.\n  - Poll in short `< 60s` `run_code_cell` checks (`ps -p $(cat /content/train.pid) || echo DONE;\
+    \ tail -n 30 /content/train.log`) until complete, then read measured JSON reports!\n- **Artifact upload:** Upload ONNX\
+    \ checkpoints, rendered PNG charts, and reports from Colab to private **`tokens/sovrouter-1m-v2`** under `v5/` via **`mcp__colab-mcp__colab_transfer_to_huggingface(remote_path=...,\
+    \ repo_id=\"tokens/sovrouter-1m-v2\", path_in_repo=\"v5/...\", repo_type=\"model\", private=True, commit_message=...)`**.\n\
+    - **Binary file rule:** NEVER stuff raw binary PNGs into UTF-8 `workspace_submit_patch`! Write `.py` chart-rendering scripts\
+    \ (`scripts/render_v5_charts.py`) + `.json` / `.md` / `.svg` into the workspace, render PNGs on Colab, upload PNGs to\
+    \ HF `v5/charts/`, and record exact HF paths + SHA256s in `reports/v5_hf_staging_manifest.json`.\n\n## 3. Locked `v4.0`\
+    \ Baseline Floors (Zero Regression Permitted!)\nEvery `v5` experiment MUST measure against these exact `v4.0` (`main@e957cf5`)\
+    \ numbers and **only promote changes that match or beat them**:\n- Clean real-outcome `ettin-68m` v4 fused (`247,022`\
+    \ rows, `LMArena55K` excluded, `test = 28,300`): **`ROC-AUC >= 0.8810`**, **`ECE_platt <= 0.0158`**, **CRC `3/3` PASS**\
+    \ (`α=0.01/0.03/0.05`).\n- `Wikit` 6-bench (`14,175`): **`AUC >= 0.8385`**, `ECE <= 0.0132`.\n- `RouterArena` OOD (`8,396`,\
+    \ eval-only): **`AUC >= 0.6439`** (`CS/IT >= 0.7557`, `Language >= 0.7618`, `Science >= 0.7146`).\n- `AutoBench Wave 3`\
+    \ OOD (`252`, eval-only): `v4` = **`0.5748 [0.5042, 0.6417]`** — **PRIMARY v5 TARGET: BEAT raw `len(prompt) = 0.6504`!**\n\
+    - Single-model frontier replay (`Wikit/RoutingCompendium-cost`):\n  - `RouterBench`: `CARROT 0.6932 @ 0.885` (`+0.90 pp,\
+    \ -14.5%` vs `Yi-34B-Chat`).\n  - `Sprout`: `Ensemble 0.8053 @ $0.245/M` (`+0.13 pp, -6.9%` vs `gpt-4o-mini`) / `CARROT\
+    \ 0.8258 @ $0.350/M`.\n  - `FusionBench` (`40` models, `20` `_think`): `CARROT 0.7149 @ $0.240/M` (`+3.12 pp` vs hull,\
+    \ `-73.4%` vs `$0.90/M`) / `Ensemble 0.7202 @ $0.420/M`.\n- ONNX parity (`32..512` tok): FP32 **`r = 1.00000`**, **PRIMARY\
+    \ v5 TARGET: QAT INT8 `r >= 0.99`, `top-1 >= 99%`** (replacing `v4` PTQ `r = 0.907–0.930`).\n- Pure-Rust Stage-0 (`#![forbid(unsafe_code)]`,\
+    \ edition `2024`): `B6_v3 p50 <= 60 µs`, `1.11e-16` parity, `4.19 MB` scan+Drain3 `<= 90 ms` p50, **`210/210` red-team**.\n\
+    \n## 4. Expanded Data, Features & Open-Weight Coverage Scope\n- **10-Dim Model Capability Profile Features (`skills_v5`):**\
+    \ `coding`, `reasoning`, `math`, `science`, `long_context`, `itops_sre`, `tool_use`, `multilingual_eu`, `instruction_following`,\
+    \ `safety_compliance`.\n- **Multi-Source Permissive Dataset Expansion (`build_v5_multisource_dataset.py`):** Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
+    \ + DevOps SFT + NL2SH-ALFA + AutoBench W3 (eval-only!) + live-verified permissive HF coding/science/ITOps/EU-multilingual\
+    \ routing datasets — strict fail-closed SPDX license filter (exclude CC-BY-NC / AGPL / MNPL / LMArena55K!) and Drain3\
+    \ template-disjoint splits.\n- **Full Dec 2026 Open-Weight Catalog (`>= 50` real models, `185+` OpenRouter candidates\
+    \ audited):** Qwen3/3.5/3.8/4, DeepSeek V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma\
+    \ 4/3, NVIDIA Nemotron 3/3.5, OpenAI gpt-oss 20B/120B, Z.ai GLM-4.7/5/5.1/5.3, Moonshot Kimi K2.5–K3.2, MiniMax M2.5–M4,\
+    \ Tencent HY4, Baidu ERNIE 5.5 Flash, IBM Granite 4.2, Microsoft Phi-4, Ai2 OLMo 3.1, SmolLM3, TNGTech, Meta Llama EU\
+    \ license check. Conservative SPDX rules (`Apache-2.0`/`MIT` only in `permissive_eu`; Llama/Codestral = `eu_blocked`;\
+    \ uncertain = `review_required`).\n- **Research Depth:** Verify `>= 13` NEW 2025–2026 arXiv papers (appended to 39 existing\
+    \ -> `>= 52` valid BibTeX entries) covering QAT INT8/outlier-free encoders, long-context multi-window routing, adaptive\
+    \ thinking budgets (ARES/TAB/RACE/MOSAIC), ZMQ KV-cache scheduling, and EU sovereign AI licensing.\n\n## 5. Recursive\
+    \ Enhancement Loop (Mandatory in Every Phase)\n1. **Read & Diagnose:** Read live `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ files and `reports/*.json` via `github-hub get_file_contents`.\n2. **Hypothesize:** State a falsifiable metric delta\
+    \ vs `v4.0` floor.\n3. **Implement / Run:** Zero stubs (`rng.random()`, `torch.zeros`, `todo!()`, `unimplemented!()`,\
+    \ `NotImplementedError`, empty JSON `[]` stubs, or fake status markers = instant hard-fail).\n4. **Measure & Critique:**\
+    \ Record exact held-out test, OOD (`RouterArena`, `AutoBench W3`), and parity JSON. Log discarded/regressed hypotheses\
+    \ honestly in `reports/v5_recursive_changelog.json`!\n5. **Commit & Diff-Verify:** ONLY `ml-integrator` pushes ALL real\
+    \ files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive`, then verifies with `get_commit(sha=...)`.\n\
+    6. **Hard Privacy & Safety:** Zero raw prompts in `AuditRecord` or `POST /admin/feedback`. Zero secrets/PATs/private IPs/internal\
+    \ cluster names/local `/home/` paths in `ykbytes/sovrouter`!\n"
+kind: ConfigMap
+metadata:
+  name: skills-sovrouter-lead
+  namespace: kubesynapse-lab

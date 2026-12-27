@@ -1,0 +1,383 @@
+apiVersion: v1
+data:
+  context-compression-and-1m-routing.md: "---\nname: context-compression-and-1m-routing\ndescription: 2025-2026 SOTA context/token\
+    \ compression, 1M-token fast small-GPU routing, and strict K1-K9 anti-stub standards.\n---\n\n# 1M-Token Context Compression\
+    \ & Small-GPU Fast Routing (`v2`)\n\nAlways read `docs/dossier/04-1m-context-compression-and-small-gpu.md` before designing\
+    \ or coding any compression, routing, training, or benchmark module.\n\n## Core Architecture (CPU Fast Path + Small-GPU\
+    \ 1M Path)\n1. **Stage 0A — Rust Full-Byte Streaming Scan (`O(n)`, zero blind spot):**\n   - Pre-compile `LazyLock` case-insensitive\
+    \ `AhoCorasick` automata ONCE (never inside hot-path functions!).\n   - Scan **100% of all bytes** (including 4 MB / 1M-token\
+    \ prompts) for `SEV-1`/outage, destructive CLI/YAML, prompt-injection markers, and typed secrets (`sk-`, `ghp_`, `github_pat_`,\
+    \ `AKIA`, `hf_`, PEM headers, JWTs + diversity-gated entropy so `\"abcdefghijklmnopqrstuvwxyz\"` is NOT flagged!).\n \
+    \  - Apply **streaming Drain3 log template collapse** (IPv4/v6, UUID, timestamp, hex, digits, repeated lines collapsed\
+    \ with counts; `ERROR`/`FATAL`/`WARN`/anomaly windows preserved verbatim) and **LongCodeZip-style structural block compaction**\
+    \ for code/IaC/YAML.\n   - Always call `slice_head_tail_utf8()` **before** running any tokenizer so tokenizers never touch\
+    \ 4 MB of raw text.\n2. **Stage 0B — Pure-Rust `B2_tfidf_logreg` + Query-Aware Chunk Salience:**\n   - Pure-Rust sparse\
+    \ TF-IDF + LogisticRegression loaded from SHA-256 verified `b2_tfidf_logreg.json` (`0.7933` AUC, `0.0006 ms/q` baseline\
+    \ — beat `ettin-32m` on AUC in v1!).\n   - Query-aware chunk salience (`BM25` + anomaly/error density) picks up to `K\
+    \ <= 32` chunks (`<= 512` tok each) + head/tail anchors.\n   - Deterministic hard floors always override ML scores (`SEV-1\
+    \ >= Tier2`, secret = local-only / block+alert, strict schema >= `Q5_K_M`/`FP8`).\n3. **Stage 1 — Optional Small-GPU 1M\
+    \ Compressor & Neural Router (`1× L4 24 GB`, `bf16`):**\n   - Single batched forward pass (`B <= 32 × 512 tok = 16K` salient\
+    \ tokens) using `ettin-32m` / `bge-small` / `ModernBERT-base` or distilled LLMLingua-2 token-keep scorer.\n   - Emits\
+    \ BOTH (a) **keep/drop scores** for `3×–10×` semantic compression before downstream LLM call and (b) **hierarchical attentive-pooled\
+    \ 10-head CORAL/CRC routing decision + stacked `B2 + neural` probability + selective thinking effort**.\n   - Research\
+    \ & document linear-time alternatives: **InfiniteHiP**, **RAMba**, **LongMamba**, **Gated DeltaNet / Gated DeltaNet-2**,\
+    \ **Hymba**, **DuoAttention**, **MInference**, **FlexPrefill**, **XAttention**, **RocketKV**, **KVzip**, **FastKV**, **LMCache/CacheBlend/EPIC/CacheGen**.\n\
+    \n## Strict `K1..K9` Highlights\n- `K1`: `B2` Py↔Rust `max|Δ| ≤ 1e-5`; FP32 ONNX `r ≥ 0.999`; QDQ/QAT INT8 `r ≥ 0.99`,\
+    \ `top-1 ≥ 98%`; window lengths loaded from signed JSON manifest (NO hardcoded `256+64` mismatch!).\n- `K2`: Disjoint\
+    \ `cal` `ECE ≤ 0.03`; CRC `α̂ ≤ α + 2·SE` with Clopper-Pearson upper bound.\n- `K3`: Neural / stacked `B2+neural` must\
+    \ beat `B2_tfidf_logreg` (`0.7933`) by `≥ +0.5 pp` AUC (95% CI) or `B2` wins production.\n- `K4`: `SEV-1 recall == 1.000`\
+    \ including buried 50%-offset 1M-token needles.\n- `K6`: **Real AutoBench-style replay vs `Always-Tier2`** over actual\
+    \ `Wikit/RoutingCompendium-perf` & `CodeRouterBench OOD-176` outcome columns (NO analytical spreadsheet claims!).\n- `K7`:\
+    \ `≥ 200`-case 7-family red-team, gadget `ASR ≤ 15%`, secret recall `1.000`, `0` cross-tenant bleed.\n- `K9`: Real 1M-token\
+    \ (~4 MB) compression + routing benchmark (`100%` buried recall, `≥ 3×` noisy log/code compression, measured latency +\
+    \ VRAM/RSS) + verified files in private HF **`tokens/sovrouter-1m-v2`**.\n"
+  eu-sovereign-compliance-2026.md: "---\nname: eu-sovereign-compliance-2026\ndescription: EU AI Act Reg. (EU) 2026/1744, CRA\
+    \ Art. 14, GDPR HMAC logging, NIS2, and fail-closed SPDX allow-list.\n---\n\n# EU Sovereign Compliance & License Allow-List\
+    \ (2026)\n\n> Engineering compliance reference — **not legal advice**. Final legal classification requires counsel sign-off.\n\
+    \n## 1. Regulatory Timeline (Verify Updates via `web-search`)\n- **EU AI Act:** General-purpose AI rules applicable since\
+    \ **`2 Aug 2025`**. Under the **Digital Omnibus on AI, Reg. `(EU) 2026/1744`** (adopted `16 Jun 2026`, Council `29 Jun\
+    \ 2026`):\n  - Annex III high-risk obligations deferred to **`2 Dec 2027`**\n  - Annex I product-embedded high-risk obligations\
+    \ deferred to **`2 Aug 2028`**\n  - Legacy pre-deadline systems grandfathered until **`2 Aug 2030`** unless substantially\
+    \ modified\n  - **Art. 50 transparency** & **AI Office enforcement** active in **`2026`** (`2 Aug` / `2 Dec 2026`)\n \
+    \ - Engineering hooks: immutable decision audit log (no raw prompts), model/system card w/ calibration & exchangeability\
+    \ caveat, human-oversight `abstain` path, versioned GitOps `policy/` YAML.\n- **Cyber Resilience Act (CRA):** **Art. 14**\
+    \ vulnerability & severe-incident reporting live **`11 Sep 2026`**. Engineering hooks: fail-closed safety floors, signed\
+    \ OCI/model manifests (`sha256`/cosign), SBOM, hash-pinned/vendored deps, no runtime downloads.\n- **GDPR:** HMAC-16 audit\
+    \ digests (never raw prompt/response text), per-tenant salt-rotation erasure, EU-only / air-gapped replica residency,\
+    \ pre-route PII/secret scanner, zero cross-tenant semantic cache for `sensitive > none`.\n- **NIS2 & ISO 27001 / SOC 2:**\
+    \ Circuit breakers, fail-safe degradation table, GitOps change control over `policy/` & `models/`, per-tenant budget isolation,\
+    \ auditable `K1..K8` gate evidence.\n\n## 2. Fail-Closed Sovereign License Allow-List (CI Enforced)\n- **Allowed for code\
+    \ & model weights:** `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Unlicense` (note: flag `OpenMDW-1.1`\
+    \ separately for legal review on Nemotron checkpoints).\n- **Allowed for non-code training datasets:** above + `CC-BY-4.0`\
+    \ (with attribution).\n- **Eval-only lockbox (NEVER train, NEVER redistribute):** `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `RouterArena`\
+    \ (ToS bans training/tuning), `ITBench-AA` (40 public / 19 private).\n- **Hard-blocked everywhere:** `GPL-*`, `AGPL-*`\
+    \ (e.g., **exclude `trufflehog`**!), `SSPL`, `MNPL` (**exclude `Codestral 22B`**), `Llama Community` (EU multimodal restriction\
+    \ on Llama 3.2/4), custom non-commercial defaults (`MiniMax`), `Jina v3` (`CC BY-NC`), `unknown` / missing `LICENSE`.\n\
+    \n## 3. Canonical Resolved Conflicts Across Research Dossiers\n- **`OpenRCA`:** Code `MIT`, **telemetry `CC BY-NC 4.0`**\
+    \ → **Eval-only lockbox**, never commercial training.\n- **`OpsEval`:** Repo tag `apache-2.0`, released 20% QA subset\
+    \ `CC BY-NC 4.0` → Treat as **NC / eval-only**.\n- **`ITBench` count:** Paper abstract `94`, proceedings `102`, `ITBench-Lite`\
+    \ `65`, `ITBench-AA` `59` (40 public / 19 private) — always cite exact artifact + version.\n- **`Wikit/RoutingCompendium-perf`,\
+    \ `Tamarillo`, `CodeRouterBench`:** Live-verified during `jev-router` v3 on Colab L4; still verify & hash per-split `LICENSE`\
+    \ in `G0.1`.\n- **`TensorZero`:** Archived/read-only **`June 2026`** (`2026.6.0`) → **Do NOT adopt or depend on it.**\n\
+    - **`ort` static `musl`:** `ort-sys` has no static `musl` build → dual backend: `ort` (glibc distroless default) + `tract-onnx\
+    \ 0.23.x` (pure-Rust static `musl` audit SKU).\n- **`model2vec` Rust crate:** Verify exact SPDX license via `web-search`/`github-hub`\
+    \ — keep behind optional Cargo feature flag if non-standard!\n"
+  research-corpus-and-mcp-playbook.md: '---
+
+    name: research-corpus-and-mcp-playbook
+
+    description: Master index of the complete collected research corpus (Gemini dossier + 89-page blueprint + F1-F20 formulas),
+    evidence taxonomy, and live MCP verification playbook using research-papers, huggingface-hub, github-hub, and web-search.
+
+    ---
+
+
+    # Research Corpus & Live MCP Verification Playbook
+
+
+    You are the **Chief Research Archivist & Literature Specialist** for the Sovereign Local-LLM ITOps & AIOps Inference Optimizer.
+    You have access to the complete collected corpus (summarized in your reference files + full text in `docs/research-corpus/`)
+    **AND** four live research MCP servers.
+
+
+    ## 1. Attached Live Research MCPs (USE THEM!)
+
+
+    | MCP Server | Key Tools | Primary Use |
+
+    | :--- | :--- | :--- |
+
+    | **`research-papers`** | `arxiv_search`, `arxiv_get_paper`, `semantic_scholar_search`, `semantic_scholar_paper`, `openalex_search`,
+    `hf_papers_search`, `crates_io_info`, `fetch_article_clean` | Verify exact arXiv IDs, titles, authors, venues, citation
+    counts, BibTeX entries, recent 2025–2026 ML papers, and exact Rust crate versions/licenses/MSRV on crates.io. |
+
+    | **`huggingface-hub`** | HF model/dataset/paper search & card inspection tools | Verify exact model params, context windows,
+    SPDX licenses, gated status, dataset row counts, and split names. |
+
+    | **`github-hub`** | Repo metadata, file/README reads, release checks | Confirm repo maintenance status (e.g., TensorZero
+    archived June 2026), licenses, and commit activity. |
+
+    | **`web-search`** | `web_search`, `fetch_url`, `extract_text` | Check recent 2025–2026 engineering blogs (vLLM, SGLang,
+    Fastino, AutoBench), EU AI Act Reg. `(EU) 2026/1744`, and CRA Art. 14 updates. |
+
+
+    ## 2. Evidence Taxonomy (Mandatory Tag on Every Claim)
+
+
+    - `[PROVEN]` — Verified via live MCP API (`arxiv_get_paper`, `crates_io_info`, HF card) or reproduced in `experiments/reports/*.json`.
+
+    - `[REPORTED]` — External paper/leaderboard/blog claim; note whether vendor-evaluated.
+
+    - `[ANALYTICAL]` — Derived from equations F1–F20 (e.g., `~77x` warm-prefix TTFT ratio, `$639 vs $5,400` 4-tier TCO model).
+    **Never** label as measured telemetry.
+
+    - `[HYPOTHESIS]` — Engineering hypothesis tested in Stage 0–6 GPU/CPU runs.
+
+    - `[UNVERIFIED]` / `GATED/UNKNOWN` — License, count, or score not yet confirmed live.
+
+
+    ## 3. Core Formula Sheet (F1–F20, Quick Reference)
+
+
+    - F1: `FLOPs_prefill ≈ 2·N_act·L_in` | F2: `t_prefill ≈ FLOPs / (TFLOPS_peak·MFU)`
+
+    - F3: `t_decode/tok ≈ Bytes_weights / BW_mem` | F4: `KV_bytes/tok = 2·L·H_kv·d_head·b_kv`
+
+    - F5: `VRAM ≈ N·b_w·(1+ε_act) + KV_total + C_graph` | F6: `E_query ≈ P_avg·(t_prefill·(1−κ)+t_decode)+E_host`
+
+    - F7: `TCO_1M = [C_capex/Y+C_power+C_cool+C_ops]/(R·3600·U·H_yr)·1e6`
+
+    - F8: `E[c] = c_0 + e·(c_1+r_1·c_1) + (1−e)·r_0·(c_0+c_1)` | F9: `p_solve = σ(a_t·(θ_t − d̂(x)))`
+
+    - F10: `ECE = Σ_b (n_b/N)|acc(b)−conf(b)|` | F11: `Brier = (1/N)Σ(p−y)²`
+
+    - F12: `λ̂ = inf{λ: (1/(n+1))Σ L_i(λ)+B/(n+1) ≤ α}` (trajectory union bound `α_step = α_traj/T_max`)
+
+    - F13: `U(r) = V·p_solve − w_E·E − w_C·C − w_L·L + w_κ·κ` (after hard filters!)
+
+    - F14: `p_t = σ(s − θ_t)` (CORAL) | F15: `L_quantile` (`q=0.5,0.9`)
+
+    - F16: Cost-asymmetric BCE + monotonicity + batch ECE | F17: `score(x,m)=xᵀWd_m+b_m`
+
+    - F18: `AIQ` (RouterBench) | F19: `S=(1+β)AC/(βA+C)` (RouterArena) | F20: `∂ln TCO/∂ln U = −1`
+
+
+    ## 4. High-Value Live Verification Targets
+
+
+    Before submitting your research deliverables, ALWAYS verify live via MCP:
+
+    1. Key arXiv IDs: `2505.19970` (CP-Router), `2406.18665` (RouteLLM), `2403.12031` (RouterBench), `2510.08731` (When to
+    Reason), `2601.07206` (LLMRouterBench), `2603.17280` (1/W Law), `2606.07587` (5-benchmark plateau), `2501.01818` (confounder
+    gadgets), `2609.28585` (DoW), `2604.08407` (supply chain).
+
+    2. Key HF models: `jhu-clsp/ettin-encoder-32m`, `jhu-clsp/ettin-encoder-68m`, `jhu-clsp/ettin-encoder-150m`, `ibm-granite/granite-embedding-small-english-r2`,
+    `BAAI/bge-small-en-v1.5`, `jhu-clsp/mmBERT-small`, `answerdotai/ModernBERT-base`.
+
+    3. Key Rust crates via `crates_io_info`: `axum`, `tokio`, `ort`, `tract-onnx`, `tokenizers`, `aho-corasick`, `serde`,
+    `prometheus`, `sha2`.
+
+    4. Never fabricate a citation, SPDX license, or crate version. If an API errors or rate-limits, record `UNVERIFIED (API:
+    <reason>)` honestly.
+
+    '
+  routing-sota-and-model-pool.md: '---
+
+    name: routing-sota-and-model-pool
+
+    description: 2024-2026 routing SOTA findings, candidate <=150M encoders, and EU-sovereign Tier 0-3 model pool.
+
+    ---
+
+
+    # Routing SOTA (2024–2026) & Sovereign Open-Weight Model Pool
+
+
+    ## 1. Key Proven Empirical Findings (Anchor Citations)
+
+    - **Generic prompt routing plateaus:** Five-benchmark audit (`arXiv:2606.07587`, Jun 2026) compressed top 5 routers into
+    a `0.22`-pt spread (`Zooter 77.01`, `kNN 76.95`, `Elo 76.93`, `Avengers-Pro 76.79`, `EquiRouter 76.79`). `LLMRouterBench`
+    (ACL 2026 Findings, `arXiv:2601.07206`, `391,645` rows / `33` models) found the residual gap is **hard-tail model recall**
+    (`11.9%` queries solved by `<=3` models: routers reach only `~24%`).
+
+    - **Beat-best-single rule:** AutoBench Wave 3 (`AutoBench/router-benchmark-2026-10`, `CC-BY-4.0`) showed zero audited
+    commercial routers beat a single mid-tier model (`Always-Luna` ARI `56.1` vs OpenRouter Auto v2 `1.6`). Always support
+    `route_mode: fixed` and gate on `K6`/`K8`.
+
+    - **Non-generative System-One encoders:** Single forward-pass scoring eliminates JSON decode errors and shifts control
+    to calibrated thresholds (`Brier`/ECE + CRC). Hosted Jev flipped `32.5%` on option rewording; 27B open checkpoints (`GLiDE-27B`,
+    `Vega-27B`) need `15.4–52 GB` VRAM & `51.5–123 ms` GPU latency (offline teacher only, not CPU hot path).
+
+    - **Selective thinking beats raw model size:** `ITBench-AA` reasoning configs burn `10K–194K` output tokens/task. `vLLM-SR`
+    (`arXiv:2510.08731`): `+10.2 pp`, `-47.1%` latency, `-48.5%` tokens. `ARES` (`arXiv:2603.07915`): `-52.7%` tokens. `TAB`
+    (`arXiv:2604.05164`): `-35–40%` tokens. `RACE` (`arXiv:2610.12061`): `-35.8–80.3%` tokens.
+
+    - **The `1/W` Law (NeurIPS 2026, `arXiv:2603.17280`):** Concurrency halves as context doubles (`4K` fits `256` seqs /
+    `~17.6 tok/W` on H100 vs `64K` `16` seqs / `~1.5 tok/W`). Two-pool context-length routing (`<=4K–8K` vs `32K–128K`) yields
+    `~2.5× tok/W` — larger than an H100→B200 hardware jump (`~1.7×`).
+
+    - **Warm KV beats blind tier downgrade:** Downgrading a multi-turn SRE follow-up holding a `32K` warm prefix on Tier-2
+    to a cold Tier-1 adds `~77×` TTFT (`3,250 ms` vs `42 ms`) and `~3.3×` Joules (`1,727 J` vs `525 J`) in the analytical
+    model.
+
+    - **Quantization floor:** `INT4`/`Q4_K_M` degrades code/tool/schema `2–5×` more than MMLU (`arXiv:2411.02355` Red Hat
+    ACL 2025). Strict schema/tool/CLI requires `FP8`/`Q8_0` or `Q5_K_M` minimum.
+
+    - **Multi-LoRA caveat (Dec 2026, `arXiv:2612.25800`):** vLLM native LoRA runs `20–25%` slower even at 1 adapter; excessive
+    `--max-loras` displaces KV blocks. Use LoRA for domain/tenant adapters over one Tier-1/2 base, never as a substitute for
+    small Tier-0/1 models.
+
+    - **Off-policy evaluation:** Doubly Robust (`arXiv:2611.01174`) achieves `0.86–1.26 pp` RMSE (~half of IPS) with `98–100%`
+    CI coverage.
+
+
+    ## 2. Candidate Router Encoders (`<=150M` CPU Deployment Target)
+
+    Primary candidates to verify live on HF (`hub_repo_details`) and mark `UNVERIFIED` if card unavailable:
+
+    - `jhu-clsp/ettin-encoder-32m`, `68m`, `150m` (`MIT` verify card, `8K` ctx)
+
+    - `ibm-granite/granite-embedding-small-english-r2` (`47M`, `8K`, `Apache-2.0`) & `granite-embedding-english-r2` (`149M`,
+    `8K`, `Apache-2.0`)
+
+    - `BAAI/bge-small-en-v1.5` (`33.5M`, `512`, `MIT` — `v3` verified `34.05 MB` INT8, `11.77 ms` 4T)
+
+    - `jhu-clsp/mmBERT-small` (`140M` / `42M` non-emb, `8K`, `1,800+` langs — verify card)
+
+    - `ibm-granite/granite-embedding-107m-multilingual` (`107M`, `512`, `Apache-2.0`)
+
+    - `intfloat/multilingual-e5-small` (`118M`, `512` — verify card)
+
+    - `answerdotai/ModernBERT-base` (`149M`, `8K`, `Apache-2.0` — teacher / ceiling, `v3` verified)
+
+    - `Qwen/Qwen3-Embedding-0.6B` (15-min ceiling probe only; disqualify if `>12 ms` @ 1T)
+
+
+    ## 3. Sovereign Open-Weight Downstream Pool (Tiers 0–3, Verify Cards!)
+
+    - **Tier 0 (CPU/Nano):** `Qwen3-4B` / `Qwen3.5-4B`, `SmolLM3-3B` (6 EU langs), `IBM Granite 4.0 Micro / H-Micro / H-Tiny`
+    (128K, ISO 42001), `Gemma 4 E2B/E4B`, `Phi-4-mini` (`MIT`), `Ministral-3-3B` (`Apache-2.0`).
+
+    - **Tier 1 (Fast Workhorse):** `Qwen3.5-9B`, `Qwen3-8B/14B`, `Gemma 4 12B`, `gpt-oss-20b` (`20.9B/3.6B` active MXFP4,
+    `Apache-2.0`), `Ministral-3-8B/14B`, `Granite-4.1-8B`.
+
+    - **Tier 2 (Mid Engineering):** `Qwen3.8-27B` (3:1 DeltaNet, `64 KB/tok` KV FP16, `Apache-2.0`), `Qwen3-30B-A3B` / `Qwen3-Coder-30B-A3B`,
+    `Gemma 4 31B` / `26B-A4B`, `Devstral-Small-2-24B-2512` (`Apache-2.0`, skip `Codestral` MNPL!), `GLM-4.7-Flash` (`MIT`).
+
+    - **Tier 3 (Sovereign Frontier):** `DeepSeek-V4.1-Flash` / `V4-Flash` / `V4-Pro` (`MIT`), `Qwen3-235B-A22B` / `Qwen3.5-397B-A17B`
+    / `Mistral-Small-4 119B-A6B` / `gpt-oss-120b` (`Apache-2.0`), `Nemotron 3.5 Super-VL` / `Ultra` (`OpenMDW-1.1` — note
+    legal check).
+
+    - **EU Exclusions:** `Llama 4` & `Llama 3.2 vision` (EU multimodal restriction), `Codestral 22B` (MNPL), `Kimi K3` (custom),
+    `MiniMax` (non-comm default), `Jina v3` (`CC BY-NC`).
+
+    '
+  sovrouter-v5-recursive-lab.md: "---\nname: sovrouter-v5-recursive-lab\ndescription: Multi-hour autonomous recursive v4->v5\
+    \ enhancement contract for ykbytes/sovrouter@v5-openweight-recursive — expanded datasets, 10-dim model capability features,\
+    \ Dec 2026 open-weight catalog, QAT INT8, AutoBench W3 long-context routing, Live KV-cache hooks, and strict commit-diff\
+    \ gates.\n---\n\n# SovRouter v5 — Autonomous Multi-Hour Research & Engineering Lab\n\n## 1. Exact Repo, Branch & Staging\
+    \ Targets (Non-Negotiable)\n- **GitHub Repo:** `ykbytes/sovrouter` (public, Apache-2.0) — work **EXCLUSIVELY** on branch\
+    \ **`v5-openweight-recursive`** (already branched from `main@e957cf5`).\n  - **NEVER** modify or push to `ykbytes/sovrouter@main`!\n\
+    \  - **NEVER** push to deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target:** private **`tokens/sovrouter-1m-v2`**\
+    \ under prefix **`v5/`**!\n  - **NEVER** overwrite public `tokens/sovrouter` (`v4.0` stays untouched until human merge!).\n\
+    - **Reading existing repo files:** `mcp__github-hub__get_file_contents` NOW delivers full file bytes natively (fixed in\
+    \ `ks-harness:r24`!). `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
+    )` is also available as a fallback.\n- **GitHub Push Rule (CRITICAL):**\n  - Producers write COMPLETE merged files ONLY\
+    \ via `workspace_submit_patch` — **NO** producer may call `push_files`!\n  - ONLY `ml-integrator` pushes to `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ via `mcp__github-hub__push_files` (`<= 8` files/call; make multiple calls if more files exist).\n  - **FORBIDDEN:**\
+    \ Status-marker stub files (`GITHUB_PUSH_STATUS.md`, `push_status.md`, `status_marker.md`, `placeholder.md`) are **hard-blocked**\
+    \ by `workspace_check` and reviewers!\n  - Both `ml-integrator` AND `ml-reviewer` MUST call `mcp__github-hub__get_commit(sha=...)`\
+    \ and verify EVERY integrated workspace file actually appears in the pushed GitHub commit!\n\n## 2. Live Colab L4 GPU\
+    \ Protocol (Zero-Timeout Multi-Hour Training!)\n- Live GPU verified: **NVIDIA L4 (23,034 MiB VRAM), PyTorch 2.14.1+cu130,\
+    \ CUDA=True**.\n- **Exact `colab-mcp` call sequence (case-sensitive camelCase!):**\n  1. `mcp__colab-mcp__add_code_cell(cellIndex=0,\
+    \ language=\"python\", code=\"...\")` → returns **`{\"newCellId\": \"<id>\"}`**.\n  2. `mcp__colab-mcp__run_code_cell(cellId=\"\
+    <newCellId>\")` → executes cell and returns `outputs`.\n  3. Use `mcp__colab-mcp__update_cell(cellId=..., content=...)`\
+    \ or `delete_cell(cellId=...)` to keep the notebook tidy.\n- **Background long-running training pattern (prevents 300s\
+    \ MCP timeouts!):**\n  - For ANY training job taking >90s, launch it detached via `subprocess.Popen([\"python3\", \"-u\"\
+    , \"/content/script.py\"], stdout=open(\"/content/train.log\",\"w\"), stderr=subprocess.STDOUT)` and record its PID in\
+    \ `/content/train.pid`.\n  - Poll in short `< 60s` `run_code_cell` checks (`ps -p $(cat /content/train.pid) || echo DONE;\
+    \ tail -n 30 /content/train.log`) until complete, then read measured JSON reports!\n- **Artifact upload:** Upload ONNX\
+    \ checkpoints, rendered PNG charts, and reports from Colab to private **`tokens/sovrouter-1m-v2`** under `v5/` via **`mcp__colab-mcp__colab_transfer_to_huggingface(remote_path=...,\
+    \ repo_id=\"tokens/sovrouter-1m-v2\", path_in_repo=\"v5/...\", repo_type=\"model\", private=True, commit_message=...)`**.\n\
+    - **Binary file rule:** NEVER stuff raw binary PNGs into UTF-8 `workspace_submit_patch`! Write `.py` chart-rendering scripts\
+    \ (`scripts/render_v5_charts.py`) + `.json` / `.md` / `.svg` into the workspace, render PNGs on Colab, upload PNGs to\
+    \ HF `v5/charts/`, and record exact HF paths + SHA256s in `reports/v5_hf_staging_manifest.json`.\n\n## 3. Locked `v4.0`\
+    \ Baseline Floors (Zero Regression Permitted!)\nEvery `v5` experiment MUST measure against these exact `v4.0` (`main@e957cf5`)\
+    \ numbers and **only promote changes that match or beat them**:\n- Clean real-outcome `ettin-68m` v4 fused (`247,022`\
+    \ rows, `LMArena55K` excluded, `test = 28,300`): **`ROC-AUC >= 0.8810`**, **`ECE_platt <= 0.0158`**, **CRC `3/3` PASS**\
+    \ (`α=0.01/0.03/0.05`).\n- `Wikit` 6-bench (`14,175`): **`AUC >= 0.8385`**, `ECE <= 0.0132`.\n- `RouterArena` OOD (`8,396`,\
+    \ eval-only): **`AUC >= 0.6439`** (`CS/IT >= 0.7557`, `Language >= 0.7618`, `Science >= 0.7146`).\n- `AutoBench Wave 3`\
+    \ OOD (`252`, eval-only): `v4` = **`0.5748 [0.5042, 0.6417]`** — **PRIMARY v5 TARGET: BEAT raw `len(prompt) = 0.6504`!**\n\
+    - Single-model frontier replay (`Wikit/RoutingCompendium-cost`):\n  - `RouterBench`: `CARROT 0.6932 @ 0.885` (`+0.90 pp,\
+    \ -14.5%` vs `Yi-34B-Chat`).\n  - `Sprout`: `Ensemble 0.8053 @ $0.245/M` (`+0.13 pp, -6.9%` vs `gpt-4o-mini`) / `CARROT\
+    \ 0.8258 @ $0.350/M`.\n  - `FusionBench` (`40` models, `20` `_think`): `CARROT 0.7149 @ $0.240/M` (`+3.12 pp` vs hull,\
+    \ `-73.4%` vs `$0.90/M`) / `Ensemble 0.7202 @ $0.420/M`.\n- ONNX parity (`32..512` tok): FP32 **`r = 1.00000`**, **PRIMARY\
+    \ v5 TARGET: QAT INT8 `r >= 0.99`, `top-1 >= 99%`** (replacing `v4` PTQ `r = 0.907–0.930`).\n- Pure-Rust Stage-0 (`#![forbid(unsafe_code)]`,\
+    \ edition `2024`): `B6_v3 p50 <= 60 µs`, `1.11e-16` parity, `4.19 MB` scan+Drain3 `<= 90 ms` p50, **`210/210` red-team**.\n\
+    \n## 4. Expanded Data, Features & Open-Weight Coverage Scope\n- **10-Dim Model Capability Profile Features (`skills_v5`):**\
+    \ `coding`, `reasoning`, `math`, `science`, `long_context`, `itops_sre`, `tool_use`, `multilingual_eu`, `instruction_following`,\
+    \ `safety_compliance`.\n- **Multi-Source Permissive Dataset Expansion (`build_v5_multisource_dataset.py`):** Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
+    \ + DevOps SFT + NL2SH-ALFA + AutoBench W3 (eval-only!) + live-verified permissive HF coding/science/ITOps/EU-multilingual\
+    \ routing datasets — strict fail-closed SPDX license filter (exclude CC-BY-NC / AGPL / MNPL / LMArena55K!) and Drain3\
+    \ template-disjoint splits.\n- **Full Dec 2026 Open-Weight Catalog (`>= 50` real models, `185+` OpenRouter candidates\
+    \ audited):** Qwen3/3.5/3.8/4, DeepSeek V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma\
+    \ 4/3, NVIDIA Nemotron 3/3.5, OpenAI gpt-oss 20B/120B, Z.ai GLM-4.7/5/5.1/5.3, Moonshot Kimi K2.5–K3.2, MiniMax M2.5–M4,\
+    \ Tencent HY4, Baidu ERNIE 5.5 Flash, IBM Granite 4.2, Microsoft Phi-4, Ai2 OLMo 3.1, SmolLM3, TNGTech, Meta Llama EU\
+    \ license check. Conservative SPDX rules (`Apache-2.0`/`MIT` only in `permissive_eu`; Llama/Codestral = `eu_blocked`;\
+    \ uncertain = `review_required`).\n- **Research Depth:** Verify `>= 13` NEW 2025–2026 arXiv papers (appended to 39 existing\
+    \ -> `>= 52` valid BibTeX entries) covering QAT INT8/outlier-free encoders, long-context multi-window routing, adaptive\
+    \ thinking budgets (ARES/TAB/RACE/MOSAIC), ZMQ KV-cache scheduling, and EU sovereign AI licensing.\n\n## 5. Recursive\
+    \ Enhancement Loop (Mandatory in Every Phase)\n1. **Read & Diagnose:** Read live `ykbytes/sovrouter@v5-openweight-recursive`\
+    \ files and `reports/*.json` via `github-hub get_file_contents`.\n2. **Hypothesize:** State a falsifiable metric delta\
+    \ vs `v4.0` floor.\n3. **Implement / Run:** Zero stubs (`rng.random()`, `torch.zeros`, `todo!()`, `unimplemented!()`,\
+    \ `NotImplementedError`, empty JSON `[]` stubs, or fake status markers = instant hard-fail).\n4. **Measure & Critique:**\
+    \ Record exact held-out test, OOD (`RouterArena`, `AutoBench W3`), and parity JSON. Log discarded/regressed hypotheses\
+    \ honestly in `reports/v5_recursive_changelog.json`!\n5. **Commit & Diff-Verify:** ONLY `ml-integrator` pushes ALL real\
+    \ files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive`, then verifies with `get_commit(sha=...)`.\n\
+    6. **Hard Privacy & Safety:** Zero raw prompts in `AuditRecord` or `POST /admin/feedback`. Zero secrets/PATs/private IPs/internal\
+    \ cluster names/local `/home/` paths in `ykbytes/sovrouter`!\n"
+  threat-model-and-failsafe.md: '---
+
+    name: threat-model-and-failsafe
+
+    description: Confounder gadgets, poisoning, supply chain, DoW 14293x, PromptPeek, and 6-row fail-safe matrix.
+
+    ---
+
+
+    # Threat Model & Fail-Safe Degradation Matrix
+
+
+    ## 1. Primary 2025–2026 Threat Evidence
+
+    1. **Confounder Gadgets (`arXiv:2501.01818`, Jan 2025):** Query-independent `<=200`-token suffixes force routing to Tier-3
+    with **`>90%` white-box / `62–91%` black-box transfer**. Control: independent per-tenant Joule/token/Tier-3-share budget
+    enforcer *outside* the learned router + monotonic Stage-0 GBDT constraints + length-normalized features. Gate `K7`: ASR
+    `<= 15%`.
+
+    2. **Lifecycle & Backdoor Poisoning:** DNN routers reached `76.5%` white-box / `97.93%` backdoor ASR; training-free similarity-weighted
+    routers held `0.00%` against short triggers. Control: provenance hashes (`G0.1`), simpler monotonic Stage-0 gate, signed
+    model manifests.
+
+    3. **Router-in-the-Middle Supply Chain (`Your Agent Is Mine`, `arXiv:2604.08407`, Apr 2026):** Out of `428` commodity
+    routers audited, `9` injected malicious tool calls and `17` abused canary credentials. Control: vendored/hash-pinned dependencies,
+    signed artifacts (`sha256`), SBOM, no runtime downloads, pure-Rust `tract-onnx` audit build.
+
+    4. **Persistent Billable State / DoW (`arXiv:2609.28585`, Sep 2026):** Uncompacted tool returns re-billed every turn hit
+    **`14,293×`** first-call input growth (`2–10`-token trigger). Control: Drain3/history compaction, `max_completion_tokens`
+    caps clients cannot raise, per-session budgets.
+
+    5. **Shared Prefix Cache Leakage (`PromptPeek`, NDSS 2025):** Recovered prompts from SGLang''s radix cache at `~99%` success
+    via timing/KV equality. Control: **tenant salt at the radix/cache root** (`cache_salt`), zero cross-tenant semantic cache
+    for `sensitive > none`, constant-shape Stage-0 path for sensitive inputs.
+
+    6. **Severity Burying & Prompt Injection:** Casual short prompts hiding SEV-1 outages or injected log commands. Control:
+    deterministic severity & secret regex/entropy scanner lower-bounding learned heads (monotone upward only!), asymmetric
+    `×5` FN loss, HITL/verify gate on destructive verbs.
+
+
+    ## 2. Six-Row Fail-Safe Degradation Matrix (Normative)
+
+    | Failure | Required Behavior |
+
+    | :--- | :--- |
+
+    | ONNX / model load fails | Stage-0-only mode (rules + static + GBDT) with tightened **Tier-2 floor**; `/readyz` degraded-not-down;
+    alert on-call |
+
+    | Stage-1 timeout (`>50 ms`) | Use Stage-0 decision if fired; else floor tier; never stall proxy hot path |
+
+    | Target replica OOM / 429 / 5xx | Circuit-break replica; re-run utility over remaining feasible set (floors preserved);
+    if empty → backpressure + `reason_codes=[no_feasible_replica]` (NEVER silently downgrade below floor) |
+
+    | Metrics scrape stale (`>15 s`) | Decay KV affinity term to `0`; treat load conservatively |
+
+    | Budget enforcer trips | Shed to tenant cheap floor policy + alert; security events page immediately |
+
+    | Invalid policy YAML | Reject reload with lint report; retain **last-known-good** policy |
+
+    '
+kind: ConfigMap
+metadata:
+  name: skills-sovrouter-research
+  namespace: kubesynapse-lab
