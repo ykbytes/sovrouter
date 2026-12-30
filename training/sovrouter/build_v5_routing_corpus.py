@@ -28,7 +28,7 @@ import numpy as np
 from datasets import load_dataset
 from huggingface_hub import hf_hub_download
 
-OUT_DIR = Path("/home/yakdhane/sovrouter/data_v5")
+OUT_DIR = Path(__file__).resolve().parents[2] / "data_v5"
 SEED = 1337
 
 FLAGSHIP_13 = {

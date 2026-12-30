@@ -268,6 +268,7 @@ fn run_parity(
         let n = g2.parity_fixture.len();
         let passed = n > 0
             && max_s12_err <= tol
+            && max_mlp_err <= tol
             && max_lex_err <= tol
             && max_prob_err <= tol
             && action_matches == n;

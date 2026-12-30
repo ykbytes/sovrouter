@@ -1,0 +1,1615 @@
+{
+  "pool": "flagship_13",
+  "n_train": 6101,
+  "n_val": 1503,
+  "n_test": 1551,
+  "n_models": 13,
+  "excluded_ambiguous_price": {
+    "train": 1295,
+    "val": 315,
+    "test": 331
+  },
+  "reference_model": {
+    "model": "gemini-2.5-pro",
+    "val_quality": 0.6397205588822356,
+    "test_quality": 0.6634429400386848,
+    "test_cost": 0.04699319766036959
+  },
+  "blend_weights_ridge_lgb_mlp": [
+    0.2,
+    0.48,
+    0.32
+  ],
+  "ridge_alpha": 1000.0,
+  "cost_model_used": "tariff_decoupled_tokens",
+  "val_cost_mae_tariff": 0.0047942783128722905,
+  "val_cost_mae_direct": 0.004854926109903832,
+  "learners": {
+    "prompt_length_baseline": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.0041433381214807,
+            "test_quality": 0.6331399097356544,
+            "test_cost": 0.003811641189942834,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9543245869776481,
+            "savings_vs_ref": 0.9188895121057643,
+            "shuffled_mix_quality": 0.593496386142174,
+            "delta_vs_shuffled_pp": 3.964,
+            "ci95_vs_shuffled_pp": [
+              3.013,
+              4.952
+            ],
+            "choices": {
+              "deepseek-r1-0528": 50,
+              "deepseek-v3.1-terminus": 50,
+              "qwen3-235b-a22b-2507": 1138,
+              "qwen3-235b-a22b-thinking-2507": 313
+            },
+            "delta_vs_fixed_mix_pp": 2.011,
+            "ci95_vs_fixed_mix_pp": [
+              0.963,
+              3.11
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.0024420707258345276,
+            "test_quality": 0.647324306898775,
+            "test_cost": 0.020981471610880792,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9757045675413022,
+            "savings_vs_ref": 0.5535210912328502,
+            "shuffled_mix_quality": 0.6258234428735272,
+            "delta_vs_shuffled_pp": 2.15,
+            "ci95_vs_shuffled_pp": [
+              0.795,
+              3.514
+            ],
+            "choices": {
+              "deepseek-r1-0528": 102,
+              "gemini-2.5-pro": 755,
+              "qwen3-235b-a22b-2507": 505,
+              "qwen3-235b-a22b-thinking-2507": 189
+            },
+            "delta_vs_fixed_mix_pp": 1.749,
+            "ci95_vs_fixed_mix_pp": [
+              0.351,
+              3.172
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.0021970493388777565,
+            "test_quality": 0.6521598968407479,
+            "test_cost": 0.023710526877286687,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9829931972789115,
+            "savings_vs_ref": 0.495447680563302,
+            "shuffled_mix_quality": 0.6316238644729529,
+            "delta_vs_shuffled_pp": 2.054,
+            "ci95_vs_shuffled_pp": [
+              0.745,
+              3.389
+            ],
+            "choices": {
+              "deepseek-r1-0528": 102,
+              "gemini-2.5-pro": 898,
+              "qwen3-235b-a22b-2507": 409,
+              "qwen3-235b-a22b-thinking-2507": 142
+            },
+            "delta_vs_fixed_mix_pp": 0.552,
+            "ci95_vs_fixed_mix_pp": [
+              -0.772,
+              1.915
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.0004498455153756788,
+            "test_quality": 0.6586073500967118,
+            "test_cost": 0.038724165884076435,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9927113702623906,
+            "savings_vs_ref": 0.1759623134406667,
+            "shuffled_mix_quality": 0.6542107356955705,
+            "delta_vs_shuffled_pp": 0.44,
+            "ci95_vs_shuffled_pp": [
+              -0.335,
+              1.209
+            ],
+            "choices": {
+              "deepseek-r1-0528": 62,
+              "gemini-2.5-pro": 1404,
+              "qwen3-235b-a22b-2507": 85
+            },
+            "delta_vs_fixed_mix_pp": -0.484,
+            "ci95_vs_fixed_mix_pp": [
+              -1.29,
+              0.322
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.0024420707258345276,
+          "test_quality": 0.647324306898775,
+          "test_cost": 0.020981471610880792,
+          "retained_vs_ref": 0.9757045675413022,
+          "savings_vs_ref": 0.5535210912328502,
+          "delta_vs_ref_pp": -1.612,
+          "ci95_vs_ref_pp": [
+            -3.353,
+            0.161
+          ],
+          "choices": {
+            "deepseek-r1-0528": 102,
+            "gemini-2.5-pro": 755,
+            "qwen3-235b-a22b-2507": 505,
+            "qwen3-235b-a22b-thinking-2507": 189
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.569,
+            "test_quality": 0.6256581999751422,
+            "test_cost": 0.020552632652027104,
+            "delta_vs_mix_pp": 2.167,
+            "ci95_vs_mix_pp": [
+              0.722,
+              3.621
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.0007632301771261125,
+          "test_quality": 0.6576402321083172,
+          "test_cost": 0.03822973303621404,
+          "retained_vs_ref": 0.9912536443148687,
+          "savings_vs_ref": 0.1864836840321249,
+          "delta_vs_ref_pp": -0.58,
+          "ci95_vs_ref_pp": [
+            -1.483,
+            0.29
+          ],
+          "choices": {
+            "deepseek-r1-0528": 65,
+            "gemini-2.5-pro": 1376,
+            "qwen3-235b-a22b-2507": 110
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.2249,
+            "test_quality": 0.6485087571952305,
+            "test_cost": 0.03654272925289146,
+            "delta_vs_mix_pp": 0.913,
+            "ci95_vs_mix_pp": [
+              0.012,
+              1.818
+            ]
+          }
+        }
+      }
+    },
+    "v6_ridge_full": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.0041433381214807,
+            "test_quality": 0.6598968407479046,
+            "test_cost": 0.009491212582607472,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9946550048590864,
+            "savings_vs_ref": 0.7980300755185336,
+            "shuffled_mix_quality": 0.5818755895096485,
+            "delta_vs_shuffled_pp": 7.802,
+            "ci95_vs_shuffled_pp": [
+              6.221,
+              9.398
+            ],
+            "choices": {
+              "claude-sonnet-4": 29,
+              "deepseek-r1-0528": 87,
+              "deepseek-v3-0324": 36,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 36,
+              "gemini-2.5-pro": 191,
+              "glm-4.6": 30,
+              "gpt-5": 266,
+              "gpt-5-chat": 74,
+              "intern-s1": 28,
+              "kimi-k2-0905": 44,
+              "qwen3-235b-a22b-2507": 390,
+              "qwen3-235b-a22b-thinking-2507": 241
+            },
+            "delta_vs_fixed_mix_pp": 4.686,
+            "ci95_vs_fixed_mix_pp": [
+              2.941,
+              6.453
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6737588652482269,
+            "test_cost": 0.016243610631639233,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0155490767735664,
+            "savings_vs_ref": 0.6543412357457464,
+            "shuffled_mix_quality": 0.5971418369047901,
+            "delta_vs_shuffled_pp": 7.662,
+            "ci95_vs_shuffled_pp": [
+              6.126,
+              9.21
+            ],
+            "choices": {
+              "claude-sonnet-4": 37,
+              "deepseek-r1-0528": 82,
+              "deepseek-v3-0324": 17,
+              "deepseek-v3.1-terminus": 62,
+              "gemini-2.5-flash": 23,
+              "gemini-2.5-pro": 338,
+              "glm-4.6": 28,
+              "gpt-5": 338,
+              "gpt-5-chat": 53,
+              "intern-s1": 21,
+              "kimi-k2-0905": 25,
+              "qwen3-235b-a22b-2507": 323,
+              "qwen3-235b-a22b-thinking-2507": 204
+            },
+            "delta_vs_fixed_mix_pp": 4.392,
+            "ci95_vs_fixed_mix_pp": [
+              2.747,
+              6.032
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6737588652482269,
+            "test_cost": 0.016243610631639233,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0155490767735664,
+            "savings_vs_ref": 0.6543412357457464,
+            "shuffled_mix_quality": 0.5971418369047901,
+            "delta_vs_shuffled_pp": 7.662,
+            "ci95_vs_shuffled_pp": [
+              6.126,
+              9.21
+            ],
+            "choices": {
+              "claude-sonnet-4": 37,
+              "deepseek-r1-0528": 82,
+              "deepseek-v3-0324": 17,
+              "deepseek-v3.1-terminus": 62,
+              "gemini-2.5-flash": 23,
+              "gemini-2.5-pro": 338,
+              "glm-4.6": 28,
+              "gpt-5": 338,
+              "gpt-5-chat": 53,
+              "intern-s1": 21,
+              "kimi-k2-0905": 25,
+              "qwen3-235b-a22b-2507": 323,
+              "qwen3-235b-a22b-thinking-2507": 204
+            },
+            "delta_vs_fixed_mix_pp": 2.712,
+            "ci95_vs_fixed_mix_pp": [
+              0.975,
+              4.427
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6737588652482269,
+            "test_cost": 0.016243610631639233,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0155490767735664,
+            "savings_vs_ref": 0.6543412357457464,
+            "shuffled_mix_quality": 0.5971418369047901,
+            "delta_vs_shuffled_pp": 7.662,
+            "ci95_vs_shuffled_pp": [
+              6.126,
+              9.21
+            ],
+            "choices": {
+              "claude-sonnet-4": 37,
+              "deepseek-r1-0528": 82,
+              "deepseek-v3-0324": 17,
+              "deepseek-v3.1-terminus": 62,
+              "gemini-2.5-flash": 23,
+              "gemini-2.5-pro": 338,
+              "glm-4.6": 28,
+              "gpt-5": 338,
+              "gpt-5-chat": 53,
+              "intern-s1": 21,
+              "kimi-k2-0905": 25,
+              "qwen3-235b-a22b-2507": 323,
+              "qwen3-235b-a22b-thinking-2507": 204
+            },
+            "delta_vs_fixed_mix_pp": 1.032,
+            "ci95_vs_fixed_mix_pp": [
+              -0.999,
+              3.03
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.005689913429098218,
+          "test_quality": 0.6460348162475822,
+          "test_cost": 0.007752515107232893,
+          "retained_vs_ref": 0.9737609329446063,
+          "savings_vs_ref": 0.8350289937011296,
+          "delta_vs_ref_pp": -1.741,
+          "ci95_vs_ref_pp": [
+            -3.965,
+            0.516
+          ],
+          "choices": {
+            "claude-sonnet-4": 25,
+            "deepseek-r1-0528": 77,
+            "deepseek-v3-0324": 38,
+            "deepseek-v3.1-terminus": 115,
+            "gemini-2.5-flash": 35,
+            "gemini-2.5-pro": 166,
+            "glm-4.6": 28,
+            "gpt-5": 214,
+            "gpt-5-chat": 80,
+            "intern-s1": 35,
+            "kimi-k2-0905": 58,
+            "qwen3-235b-a22b-2507": 432,
+            "qwen3-235b-a22b-thinking-2507": 248
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.8255,
+            "test_quality": 0.6086202898722852,
+            "test_cost": 0.008630042502583386,
+            "delta_vs_mix_pp": 3.741,
+            "ci95_vs_mix_pp": [
+              2.001,
+              5.491
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.00460541534259337,
+          "test_quality": 0.6537717601547389,
+          "test_cost": 0.008907094811461522,
+          "retained_vs_ref": 0.9854227405247814,
+          "savings_vs_ref": 0.8104599121805862,
+          "delta_vs_ref_pp": -0.967,
+          "ci95_vs_ref_pp": [
+            -3.127,
+            1.193
+          ],
+          "choices": {
+            "claude-sonnet-4": 26,
+            "deepseek-r1-0528": 86,
+            "deepseek-v3-0324": 36,
+            "deepseek-v3.1-terminus": 101,
+            "gemini-2.5-flash": 36,
+            "gemini-2.5-pro": 183,
+            "glm-4.6": 29,
+            "gpt-5": 252,
+            "gpt-5-chat": 76,
+            "intern-s1": 29,
+            "kimi-k2-0905": 49,
+            "qwen3-235b-a22b-2507": 408,
+            "qwen3-235b-a22b-thinking-2507": 240
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7947,
+            "test_quality": 0.6106665331098821,
+            "test_cost": 0.010061938745764472,
+            "delta_vs_mix_pp": 4.311,
+            "ci95_vs_mix_pp": [
+              2.576,
+              6.076
+            ]
+          }
+        }
+      }
+    },
+    "v6_lgbm_full": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.0041433381214807,
+            "test_quality": 0.6411992263056093,
+            "test_cost": 0.009919306726317282,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9664723032069971,
+            "savings_vs_ref": 0.7889203710288808,
+            "shuffled_mix_quality": 0.5694840915014585,
+            "delta_vs_shuffled_pp": 7.172,
+            "ci95_vs_shuffled_pp": [
+              5.53,
+              8.859
+            ],
+            "choices": {
+              "claude-sonnet-4": 49,
+              "deepseek-r1-0528": 107,
+              "deepseek-v3-0324": 59,
+              "deepseek-v3.1-terminus": 93,
+              "gemini-2.5-flash": 49,
+              "gemini-2.5-pro": 179,
+              "glm-4.6": 41,
+              "gpt-5": 252,
+              "gpt-5-chat": 90,
+              "intern-s1": 46,
+              "kimi-k2-0905": 77,
+              "qwen3-235b-a22b-2507": 306,
+              "qwen3-235b-a22b-thinking-2507": 203
+            },
+            "delta_vs_fixed_mix_pp": 2.817,
+            "ci95_vs_fixed_mix_pp": [
+              0.918,
+              4.754
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.0,
+            "test_quality": 0.647324306898775,
+            "test_cost": 0.02066283169625638,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9757045675413022,
+            "savings_vs_ref": 0.5603016452382894,
+            "shuffled_mix_quality": 0.5898257857391979,
+            "delta_vs_shuffled_pp": 5.75,
+            "ci95_vs_shuffled_pp": [
+              4.163,
+              7.374
+            ],
+            "choices": {
+              "claude-sonnet-4": 50,
+              "deepseek-r1-0528": 103,
+              "deepseek-v3-0324": 33,
+              "deepseek-v3.1-terminus": 55,
+              "gemini-2.5-flash": 41,
+              "gemini-2.5-pro": 360,
+              "glm-4.6": 35,
+              "gpt-5": 347,
+              "gpt-5-chat": 66,
+              "intern-s1": 28,
+              "kimi-k2-0905": 50,
+              "qwen3-235b-a22b-2507": 227,
+              "qwen3-235b-a22b-thinking-2507": 156
+            },
+            "delta_vs_fixed_mix_pp": 1.749,
+            "ci95_vs_fixed_mix_pp": [
+              0.026,
+              3.48
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.0,
+            "test_quality": 0.647324306898775,
+            "test_cost": 0.02066283169625638,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9757045675413022,
+            "savings_vs_ref": 0.5603016452382894,
+            "shuffled_mix_quality": 0.5898257857391979,
+            "delta_vs_shuffled_pp": 5.75,
+            "ci95_vs_shuffled_pp": [
+              4.163,
+              7.374
+            ],
+            "choices": {
+              "claude-sonnet-4": 50,
+              "deepseek-r1-0528": 103,
+              "deepseek-v3-0324": 33,
+              "deepseek-v3.1-terminus": 55,
+              "gemini-2.5-flash": 41,
+              "gemini-2.5-pro": 360,
+              "glm-4.6": 35,
+              "gpt-5": 347,
+              "gpt-5-chat": 66,
+              "intern-s1": 28,
+              "kimi-k2-0905": 50,
+              "qwen3-235b-a22b-2507": 227,
+              "qwen3-235b-a22b-thinking-2507": 156
+            },
+            "delta_vs_fixed_mix_pp": 0.069,
+            "ci95_vs_fixed_mix_pp": [
+              -1.681,
+              1.846
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.0,
+            "test_quality": 0.647324306898775,
+            "test_cost": 0.02066283169625638,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9757045675413022,
+            "savings_vs_ref": 0.5603016452382894,
+            "shuffled_mix_quality": 0.5898257857391979,
+            "delta_vs_shuffled_pp": 5.75,
+            "ci95_vs_shuffled_pp": [
+              4.163,
+              7.374
+            ],
+            "choices": {
+              "claude-sonnet-4": 50,
+              "deepseek-r1-0528": 103,
+              "deepseek-v3-0324": 33,
+              "deepseek-v3.1-terminus": 55,
+              "gemini-2.5-flash": 41,
+              "gemini-2.5-pro": 360,
+              "glm-4.6": 35,
+              "gpt-5": 347,
+              "gpt-5-chat": 66,
+              "intern-s1": 28,
+              "kimi-k2-0905": 50,
+              "qwen3-235b-a22b-2507": 227,
+              "qwen3-235b-a22b-thinking-2507": 156
+            },
+            "delta_vs_fixed_mix_pp": -1.612,
+            "ci95_vs_fixed_mix_pp": [
+              -3.611,
+              0.387
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.0063244692651422685,
+          "test_quality": 0.630883301096067,
+          "test_cost": 0.007806432566756193,
+          "retained_vs_ref": 0.9509232264334304,
+          "savings_vs_ref": 0.8338816476551556,
+          "delta_vs_ref_pp": -3.256,
+          "ci95_vs_ref_pp": [
+            -5.448,
+            -1.032
+          ],
+          "choices": {
+            "claude-sonnet-4": 39,
+            "deepseek-r1-0528": 103,
+            "deepseek-v3-0324": 74,
+            "deepseek-v3.1-terminus": 109,
+            "gemini-2.5-flash": 52,
+            "gemini-2.5-pro": 152,
+            "glm-4.6": 37,
+            "gpt-5": 183,
+            "gpt-5-chat": 100,
+            "intern-s1": 51,
+            "kimi-k2-0905": 87,
+            "qwen3-235b-a22b-2507": 349,
+            "qwen3-235b-a22b-thinking-2507": 215
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.8404,
+            "test_quality": 0.6076304873064002,
+            "test_cost": 0.007937409999496261,
+            "delta_vs_mix_pp": 2.325,
+            "ci95_vs_mix_pp": [
+              0.4,
+              4.284
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.0037276227032431155,
+          "test_quality": 0.6408768536428111,
+          "test_cost": 0.010245524316062795,
+          "retained_vs_ref": 0.9659863945578231,
+          "savings_vs_ref": 0.7819785665553236,
+          "delta_vs_ref_pp": -2.257,
+          "ci95_vs_ref_pp": [
+            -4.384,
+            -0.065
+          ],
+          "choices": {
+            "claude-sonnet-4": 48,
+            "deepseek-r1-0528": 111,
+            "deepseek-v3-0324": 58,
+            "deepseek-v3.1-terminus": 91,
+            "gemini-2.5-flash": 49,
+            "gemini-2.5-pro": 186,
+            "glm-4.6": 43,
+            "gpt-5": 260,
+            "gpt-5-chat": 86,
+            "intern-s1": 45,
+            "kimi-k2-0905": 74,
+            "qwen3-235b-a22b-2507": 298,
+            "qwen3-235b-a22b-thinking-2507": 202
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7719,
+            "test_quality": 0.6121812294980385,
+            "test_cost": 0.011121875329993964,
+            "delta_vs_mix_pp": 2.87,
+            "ci95_vs_mix_pp": [
+              0.948,
+              4.823
+            ]
+          }
+        }
+      }
+    },
+    "v6_mlp_pairwise": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.00460541534259337,
+            "test_quality": 0.6598968407479046,
+            "test_cost": 0.009744372243601833,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9946550048590864,
+            "savings_vs_ref": 0.7926429200662912,
+            "shuffled_mix_quality": 0.57101718032209,
+            "delta_vs_shuffled_pp": 8.888,
+            "ci95_vs_shuffled_pp": [
+              7.287,
+              10.467
+            ],
+            "choices": {
+              "claude-sonnet-4": 25,
+              "deepseek-r1-0528": 54,
+              "deepseek-v3-0324": 2,
+              "deepseek-v3.1-terminus": 483,
+              "gemini-2.5-pro": 103,
+              "glm-4.6": 2,
+              "gpt-5": 320,
+              "gpt-5-chat": 29,
+              "kimi-k2-0905": 7,
+              "qwen3-235b-a22b-2507": 316,
+              "qwen3-235b-a22b-thinking-2507": 210
+            },
+            "delta_vs_fixed_mix_pp": 4.686,
+            "ci95_vs_fixed_mix_pp": [
+              2.924,
+              6.49
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.0009429580854866915,
+            "test_quality": 0.6698903932946486,
+            "test_cost": 0.015953220408002573,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.009718172983479,
+            "savings_vs_ref": 0.6605206454921394,
+            "shuffled_mix_quality": 0.5861156941654081,
+            "delta_vs_shuffled_pp": 8.377,
+            "ci95_vs_shuffled_pp": [
+              6.808,
+              9.966
+            ],
+            "choices": {
+              "claude-sonnet-4": 40,
+              "deepseek-r1-0528": 43,
+              "deepseek-v3.1-terminus": 342,
+              "gemini-2.5-pro": 183,
+              "glm-4.6": 1,
+              "gpt-5": 439,
+              "gpt-5-chat": 20,
+              "kimi-k2-0905": 6,
+              "qwen3-235b-a22b-2507": 284,
+              "qwen3-235b-a22b-thinking-2507": 193
+            },
+            "delta_vs_fixed_mix_pp": 4.005,
+            "ci95_vs_fixed_mix_pp": [
+              2.29,
+              5.735
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.0009429580854866915,
+            "test_quality": 0.6698903932946486,
+            "test_cost": 0.015953220408002573,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.009718172983479,
+            "savings_vs_ref": 0.6605206454921394,
+            "shuffled_mix_quality": 0.5861156941654081,
+            "delta_vs_shuffled_pp": 8.377,
+            "ci95_vs_shuffled_pp": [
+              6.808,
+              9.966
+            ],
+            "choices": {
+              "claude-sonnet-4": 40,
+              "deepseek-r1-0528": 43,
+              "deepseek-v3.1-terminus": 342,
+              "gemini-2.5-pro": 183,
+              "glm-4.6": 1,
+              "gpt-5": 439,
+              "gpt-5-chat": 20,
+              "kimi-k2-0905": 6,
+              "qwen3-235b-a22b-2507": 284,
+              "qwen3-235b-a22b-thinking-2507": 193
+            },
+            "delta_vs_fixed_mix_pp": 2.325,
+            "ci95_vs_fixed_mix_pp": [
+              0.452,
+              4.147
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.0009429580854866915,
+            "test_quality": 0.6698903932946486,
+            "test_cost": 0.015953220408002573,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.009718172983479,
+            "savings_vs_ref": 0.6605206454921394,
+            "shuffled_mix_quality": 0.5861156941654081,
+            "delta_vs_shuffled_pp": 8.377,
+            "ci95_vs_shuffled_pp": [
+              6.808,
+              9.966
+            ],
+            "choices": {
+              "claude-sonnet-4": 40,
+              "deepseek-r1-0528": 43,
+              "deepseek-v3.1-terminus": 342,
+              "gemini-2.5-pro": 183,
+              "glm-4.6": 1,
+              "gpt-5": 439,
+              "gpt-5-chat": 20,
+              "kimi-k2-0905": 6,
+              "qwen3-235b-a22b-2507": 284,
+              "qwen3-235b-a22b-thinking-2507": 193
+            },
+            "delta_vs_fixed_mix_pp": 0.645,
+            "ci95_vs_fixed_mix_pp": [
+              -1.547,
+              2.805
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.009653788880603066,
+          "test_quality": 0.6370083816892328,
+          "test_cost": 0.004435894636847213,
+          "retained_vs_ref": 0.9601554907677357,
+          "savings_vs_ref": 0.9056056012849685,
+          "delta_vs_ref_pp": -2.643,
+          "ci95_vs_ref_pp": [
+            -4.932,
+            -0.355
+          ],
+          "choices": {
+            "claude-sonnet-4": 7,
+            "deepseek-r1-0528": 42,
+            "deepseek-v3-0324": 3,
+            "deepseek-v3.1-terminus": 650,
+            "gemini-2.5-flash": 1,
+            "gemini-2.5-pro": 78,
+            "glm-4.6": 2,
+            "gpt-5": 146,
+            "gpt-5-chat": 38,
+            "kimi-k2-0905": 9,
+            "qwen3-235b-a22b-2507": 341,
+            "qwen3-235b-a22b-thinking-2507": 234
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.9171,
+            "test_quality": 0.6025424287080454,
+            "test_cost": 0.004376947656502384,
+            "delta_vs_mix_pp": 3.447,
+            "ci95_vs_mix_pp": [
+              1.64,
+              5.28
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.007029792629387775,
+          "test_quality": 0.6511927788523533,
+          "test_cost": 0.007020834974280181,
+          "retained_vs_ref": 0.9815354713313895,
+          "savings_vs_ref": 0.8505989095481151,
+          "delta_vs_ref_pp": -1.225,
+          "ci95_vs_ref_pp": [
+            -3.482,
+            1.032
+          ],
+          "choices": {
+            "claude-sonnet-4": 10,
+            "deepseek-r1-0528": 52,
+            "deepseek-v3-0324": 2,
+            "deepseek-v3.1-terminus": 570,
+            "gemini-2.5-pro": 88,
+            "glm-4.6": 2,
+            "gpt-5": 236,
+            "gpt-5-chat": 32,
+            "kimi-k2-0905": 8,
+            "qwen3-235b-a22b-2507": 326,
+            "qwen3-235b-a22b-thinking-2507": 225
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.871,
+            "test_quality": 0.6055995619235234,
+            "test_cost": 0.006516232706156676,
+            "delta_vs_mix_pp": 4.559,
+            "ci95_vs_mix_pp": [
+              2.753,
+              6.394
+            ]
+          }
+        }
+      }
+    },
+    "v6_ensemble_tariff": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.005119024770832525,
+            "test_quality": 0.6569954867827208,
+            "test_cost": 0.009871044263613614,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9902818270165208,
+            "savings_vs_ref": 0.7899473805772088,
+            "shuffled_mix_quality": 0.5783594203693796,
+            "delta_vs_shuffled_pp": 7.864,
+            "ci95_vs_shuffled_pp": [
+              6.297,
+              9.462
+            ],
+            "choices": {
+              "claude-sonnet-4": 28,
+              "deepseek-r1-0528": 94,
+              "deepseek-v3-0324": 29,
+              "deepseek-v3.1-terminus": 233,
+              "gemini-2.5-flash": 9,
+              "gemini-2.5-pro": 148,
+              "glm-4.6": 15,
+              "gpt-5": 296,
+              "gpt-5-chat": 51,
+              "intern-s1": 14,
+              "kimi-k2-0905": 39,
+              "qwen3-235b-a22b-2507": 359,
+              "qwen3-235b-a22b-thinking-2507": 236
+            },
+            "delta_vs_fixed_mix_pp": 4.396,
+            "ci95_vs_fixed_mix_pp": [
+              2.626,
+              6.169
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 3.49,
+            "ci95_vs_fixed_mix_pp": [
+              1.808,
+              5.181
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 1.809,
+            "ci95_vs_fixed_mix_pp": [
+              0.067,
+              3.565
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 0.129,
+            "ci95_vs_fixed_mix_pp": [
+              -1.902,
+              2.16
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.014735724982475504,
+          "test_quality": 0.632495164410058,
+          "test_cost": 0.0028923740275714717,
+          "retained_vs_ref": 0.9533527696793003,
+          "savings_vs_ref": 0.9384512190790822,
+          "delta_vs_ref_pp": -3.095,
+          "ci95_vs_ref_pp": [
+            -5.384,
+            -0.741
+          ],
+          "choices": {
+            "claude-sonnet-4": 7,
+            "deepseek-r1-0528": 38,
+            "deepseek-v3-0324": 71,
+            "deepseek-v3.1-terminus": 427,
+            "gemini-2.5-flash": 8,
+            "gemini-2.5-pro": 78,
+            "glm-4.6": 5,
+            "gpt-5": 68,
+            "gpt-5-chat": 62,
+            "intern-s1": 26,
+            "kimi-k2-0905": 65,
+            "qwen3-235b-a22b-2507": 495,
+            "qwen3-235b-a22b-thinking-2507": 201
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.9521,
+            "test_quality": 0.6002158124947874,
+            "test_cost": 0.0027488552802505464,
+            "delta_vs_mix_pp": 3.228,
+            "ci95_vs_mix_pp": [
+              1.494,
+              5.029
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.011927094280814872,
+          "test_quality": 0.6402321083172147,
+          "test_cost": 0.003924968232126297,
+          "retained_vs_ref": 0.9650145772594751,
+          "savings_vs_ref": 0.9164779494152978,
+          "delta_vs_ref_pp": -2.321,
+          "ci95_vs_ref_pp": [
+            -4.546,
+            -0.032
+          ],
+          "choices": {
+            "claude-sonnet-4": 11,
+            "deepseek-r1-0528": 55,
+            "deepseek-v3-0324": 62,
+            "deepseek-v3.1-terminus": 374,
+            "gemini-2.5-flash": 10,
+            "gemini-2.5-pro": 90,
+            "glm-4.6": 7,
+            "gpt-5": 95,
+            "gpt-5-chat": 58,
+            "intern-s1": 27,
+            "kimi-k2-0905": 63,
+            "qwen3-235b-a22b-2507": 466,
+            "qwen3-235b-a22b-thinking-2507": 233
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.9274,
+            "test_quality": 0.6018539652867976,
+            "test_cost": 0.0038951827478446513,
+            "delta_vs_mix_pp": 3.838,
+            "ci95_vs_mix_pp": [
+              2.063,
+              5.643
+            ]
+          }
+        }
+      }
+    },
+    "v6_ensemble_best_cost": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.011216872338775956,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.7591,
+            "test_quality": 0.6130318444449322,
+            "test_cost": 0.0117171087433399
+          },
+          "routing": {
+            "lambda": 0.005119024770832525,
+            "test_quality": 0.6569954867827208,
+            "test_cost": 0.009871044263613614,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9902818270165208,
+            "savings_vs_ref": 0.7899473805772088,
+            "shuffled_mix_quality": 0.5783594203693796,
+            "delta_vs_shuffled_pp": 7.864,
+            "ci95_vs_shuffled_pp": [
+              6.297,
+              9.462
+            ],
+            "choices": {
+              "claude-sonnet-4": 28,
+              "deepseek-r1-0528": 94,
+              "deepseek-v3-0324": 29,
+              "deepseek-v3.1-terminus": 233,
+              "gemini-2.5-flash": 9,
+              "gemini-2.5-pro": 148,
+              "glm-4.6": 15,
+              "gpt-5": 296,
+              "gpt-5-chat": 51,
+              "intern-s1": 14,
+              "kimi-k2-0905": 39,
+              "qwen3-235b-a22b-2507": 359,
+              "qwen3-235b-a22b-thinking-2507": 236
+            },
+            "delta_vs_fixed_mix_pp": 4.396,
+            "ci95_vs_fixed_mix_pp": [
+              2.626,
+              6.169
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.022433744677551912,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.5061,
+            "test_quality": 0.6298355429761829,
+            "test_cost": 0.023475805049016463
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 3.49,
+            "ci95_vs_fixed_mix_pp": [
+              1.808,
+              5.181
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.03365061701632787,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.253,
+            "test_quality": 0.6466392415074339,
+            "test_cost": 0.035234501354693026
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 1.809,
+            "ci95_vs_fixed_mix_pp": [
+              0.067,
+              3.565
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.044867489355103825,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemini-2.5-pro",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6634429400386848,
+            "test_cost": 0.04699319766036959
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.6647324306898775,
+            "test_cost": 0.018831859821046654,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0019436345966959,
+            "savings_vs_ref": 0.5992641327123823,
+            "shuffled_mix_quality": 0.6018161365912302,
+            "delta_vs_shuffled_pp": 6.292,
+            "ci95_vs_shuffled_pp": [
+              4.713,
+              7.855
+            ],
+            "choices": {
+              "claude-sonnet-4": 33,
+              "deepseek-r1-0528": 81,
+              "deepseek-v3-0324": 14,
+              "deepseek-v3.1-terminus": 99,
+              "gemini-2.5-flash": 7,
+              "gemini-2.5-pro": 308,
+              "glm-4.6": 12,
+              "gpt-5": 468,
+              "gpt-5-chat": 30,
+              "intern-s1": 9,
+              "kimi-k2-0905": 26,
+              "qwen3-235b-a22b-2507": 293,
+              "qwen3-235b-a22b-thinking-2507": 171
+            },
+            "delta_vs_fixed_mix_pp": 0.129,
+            "ci95_vs_fixed_mix_pp": [
+              -1.902,
+              2.16
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.014735724982475504,
+          "test_quality": 0.632495164410058,
+          "test_cost": 0.0028923740275714717,
+          "retained_vs_ref": 0.9533527696793003,
+          "savings_vs_ref": 0.9384512190790822,
+          "delta_vs_ref_pp": -3.095,
+          "ci95_vs_ref_pp": [
+            -5.384,
+            -0.741
+          ],
+          "choices": {
+            "claude-sonnet-4": 7,
+            "deepseek-r1-0528": 38,
+            "deepseek-v3-0324": 71,
+            "deepseek-v3.1-terminus": 427,
+            "gemini-2.5-flash": 8,
+            "gemini-2.5-pro": 78,
+            "glm-4.6": 5,
+            "gpt-5": 68,
+            "gpt-5-chat": 62,
+            "intern-s1": 26,
+            "kimi-k2-0905": 65,
+            "qwen3-235b-a22b-2507": 495,
+            "qwen3-235b-a22b-thinking-2507": 201
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.9521,
+            "test_quality": 0.6002158124947874,
+            "test_cost": 0.0027488552802505464,
+            "delta_vs_mix_pp": 3.228,
+            "ci95_vs_mix_pp": [
+              1.494,
+              5.029
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.011927094280814872,
+          "test_quality": 0.6402321083172147,
+          "test_cost": 0.003924968232126297,
+          "retained_vs_ref": 0.9650145772594751,
+          "savings_vs_ref": 0.9164779494152978,
+          "delta_vs_ref_pp": -2.321,
+          "ci95_vs_ref_pp": [
+            -4.546,
+            -0.032
+          ],
+          "choices": {
+            "claude-sonnet-4": 11,
+            "deepseek-r1-0528": 55,
+            "deepseek-v3-0324": 62,
+            "deepseek-v3.1-terminus": 374,
+            "gemini-2.5-flash": 10,
+            "gemini-2.5-pro": 90,
+            "glm-4.6": 7,
+            "gpt-5": 95,
+            "gpt-5-chat": 58,
+            "intern-s1": 27,
+            "kimi-k2-0905": 63,
+            "qwen3-235b-a22b-2507": 466,
+            "qwen3-235b-a22b-thinking-2507": 233
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "qwen3-235b-a22b-2507",
+              "gemini-2.5-pro"
+            ],
+            "first_weight": 0.9274,
+            "test_quality": 0.6018539652867976,
+            "test_cost": 0.0038951827478446513,
+            "delta_vs_mix_pp": 3.838,
+            "ci95_vs_mix_pp": [
+              2.063,
+              5.643
+            ]
+          }
+        }
+      }
+    }
+  }
+}

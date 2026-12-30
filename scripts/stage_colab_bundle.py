@@ -12,8 +12,8 @@ from huggingface_hub import HfApi
 STAGING_REPO = "tokens/sovrouter-mcpshield-colab-staging"
 BUNDLE_TAR = Path("/tmp/colab_staging_bundle.tar.gz")
 
-SOV_ROOT = Path("/home/yakdhane/sovrouter")
-MCP_ROOT = Path("/home/yakdhane/mcpshield-bench")
+SOV_ROOT = Path(__file__).resolve().parents[1]
+MCP_ROOT = Path(__file__).resolve().parents[2] / "mcpshield-bench"
 
 
 def main() -> None:

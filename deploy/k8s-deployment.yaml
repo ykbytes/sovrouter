@@ -49,7 +49,7 @@ spec:
               value: "/models/domain_6class_granite_107m_multi_fp32.json"
             - name: SOVROUTER_GUARD_ARTIFACT
               value: "/models/mcpshield_guard_v2.json"
-            # Optional separate fine-tuned guard ONNX encoder (defaults to SOVROUTER_ONNX_MODEL when omitted)
+            # Explicit guard encoder required when both router and guard are enabled
             - name: SOVROUTER_GUARD_ONNX_MODEL
               value: "/models/granite_107m_multi_fp32.onnx"
             - name: SOVROUTER_GUARD_TOKENIZER

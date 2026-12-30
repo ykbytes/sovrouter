@@ -313,19 +313,14 @@ impl AppState {
             }
         }
 
-        // Verify encoder identity compatibility when sharing a single encoder across router + guard!
-        if ml.guard_encoder.is_none()
-            && let (Some(g2), Some(cr)) = (&ml.guard_v2, &ml.carrot_router)
-            && ml.router_encoder.is_some()
-            && (g2.encoder_repo != cr.encoder_repo || g2.expected_emb_dim() != cr.emb_dim)
-        {
-            return Err(format!(
-                "encoder mismatch: router uses {} (dim={}) while guard_v2 requires {} (dim={}); set SOVROUTER_GUARD_ONNX_MODEL separately",
-                cr.encoder_repo,
-                cr.emb_dim,
-                g2.encoder_repo,
-                g2.expected_emb_dim()
-            ));
+        if let Some(guard) = &ml.guard_v2 {
+            match &ml.guard_encoder {
+                Some(encoder) => guard.verify_encoder(encoder).map_err(|e| e.to_string())?,
+                None if guard.requires_encoder || ml.router_encoder.is_some() => {
+                    return Err("guard requires an explicit encoder when a router encoder is loaded; set SOVROUTER_GUARD_ONNX_MODEL".into());
+                }
+                None => {}
+            }
         }
 
         let bandit = OnlineBandit::new(config.bandit_epsilon, config.bandit_ucb_scale);
@@ -565,9 +560,7 @@ pub fn run_shield_pipeline(state: &AppState, req: &ShieldRequest) -> ShieldRepor
     if let Some(ref g2) = state.ml.guard_v2 {
         let enc = state
             .ml
-            .guard_encoder
-            .as_deref()
-            .or(state.ml.router_encoder.as_deref());
+            .guard_encoder.as_deref();
         match g2.inspect(&req.text, enc) {
             Ok(pred) => {
                 guard_mode = pred.mode;
@@ -901,9 +894,7 @@ fn inspect_chat_request_shield(
                 if let Some(ref g2) = state.ml.guard_v2 {
                     let enc = state
                         .ml
-                        .guard_encoder
-                        .as_deref()
-                        .or(state.ml.router_encoder.as_deref());
+                        .guard_encoder.as_deref();
                     match g2.inspect(&tool_text, enc) {
                         Ok(pred) => {
                             report.risk_score = report.risk_score.max(pred.probability);
@@ -987,7 +978,7 @@ async fn readyz(State(state): State<Arc<AppState>>) -> impl IntoResponse {
         "heuristic_fallback"
     };
     let guard_mode = if state.ml.guard_v2.is_some()
-        && (state.ml.guard_encoder.is_some() || state.ml.router_encoder.is_some())
+        && state.ml.guard_encoder.is_some()
     {
         "onnx_neural"
     } else if state.ml.guard_v2.is_some() {

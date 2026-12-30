@@ -1,0 +1,1157 @@
+{
+  "onnx": "granite_107m_multi_fp32.onnx",
+  "onnx_sha256": "387e6f91dce3c651cb3dc06661d74fb1d3947f20ed9c3ecf49d2b3b77086b954",
+  "tokenizer_sha256": "cda40601de0dc6fd3ae013a740f4c186b61aab3daebff4277b6b41bd7d16aeaa",
+  "pools": {
+    "flagship_13": {
+      "pool": "flagship_13",
+      "artifact": "models_v6/router_v6_flagship_13.json",
+      "mlp_blend": 0.6000000000000001,
+      "default_budget": "50pct",
+      "grid": {
+        "budgets": {
+          "25pct": {
+            "validation_budget": 0.011216872338775956,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "qwen3-235b-a22b-2507",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 0.7591,
+              "test_quality": 0.6130318444449322,
+              "test_cost": 0.0117171087433399
+            },
+            "routing": {
+              "lambda": 0.005689913429098218,
+              "test_quality": 0.6640876853642811,
+              "test_cost": 0.009183937076871521,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0009718172983477,
+              "savings_vs_ref": 0.8045687985898321,
+              "shuffled_mix_quality": 0.5874114202646241,
+              "delta_vs_shuffled_pp": 7.668,
+              "ci95_vs_shuffled_pp": [
+                6.273,
+                9.114
+              ],
+              "choices": {
+                "claude-sonnet-4": 30,
+                "deepseek-r1-0528": 57,
+                "deepseek-v3-0324": 27,
+                "deepseek-v3.1-terminus": 24,
+                "gemini-2.5-flash": 13,
+                "gemini-2.5-pro": 100,
+                "glm-4.6": 3,
+                "gpt-5": 265,
+                "gpt-5-chat": 23,
+                "intern-s1": 87,
+                "kimi-k2-0905": 20,
+                "qwen3-235b-a22b-2507": 510,
+                "qwen3-235b-a22b-thinking-2507": 392
+              },
+              "delta_vs_fixed_mix_pp": 5.106,
+              "ci95_vs_fixed_mix_pp": [
+                3.511,
+                6.756
+              ]
+            }
+          },
+          "50pct": {
+            "validation_budget": 0.022433744677551912,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "qwen3-235b-a22b-2507",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 0.5061,
+              "test_quality": 0.6298355429761829,
+              "test_cost": 0.023475805049016463
+            },
+            "routing": {
+              "lambda": 0.00032757301070722645,
+              "test_quality": 0.6776273372018052,
+              "test_cost": 0.0183776693411651,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0213799805636539,
+              "savings_vs_ref": 0.6089291587692192,
+              "shuffled_mix_quality": 0.6098733746785107,
+              "delta_vs_shuffled_pp": 6.775,
+              "ci95_vs_shuffled_pp": [
+                5.312,
+                8.245
+              ],
+              "choices": {
+                "claude-sonnet-4": 58,
+                "deepseek-r1-0528": 29,
+                "deepseek-v3-0324": 2,
+                "deepseek-v3.1-terminus": 3,
+                "gemini-2.5-flash": 8,
+                "gemini-2.5-pro": 256,
+                "glm-4.6": 3,
+                "gpt-5": 520,
+                "gpt-5-chat": 8,
+                "intern-s1": 26,
+                "kimi-k2-0905": 3,
+                "qwen3-235b-a22b-2507": 362,
+                "qwen3-235b-a22b-thinking-2507": 273
+              },
+              "delta_vs_fixed_mix_pp": 4.779,
+              "ci95_vs_fixed_mix_pp": [
+                3.187,
+                6.358
+              ]
+            }
+          },
+          "75pct": {
+            "validation_budget": 0.03365061701632787,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "qwen3-235b-a22b-2507",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 0.253,
+              "test_quality": 0.6466392415074339,
+              "test_cost": 0.035234501354693026
+            },
+            "routing": {
+              "lambda": 0.00032757301070722645,
+              "test_quality": 0.6776273372018052,
+              "test_cost": 0.0183776693411651,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0213799805636539,
+              "savings_vs_ref": 0.6089291587692192,
+              "shuffled_mix_quality": 0.6098733746785107,
+              "delta_vs_shuffled_pp": 6.775,
+              "ci95_vs_shuffled_pp": [
+                5.312,
+                8.245
+              ],
+              "choices": {
+                "claude-sonnet-4": 58,
+                "deepseek-r1-0528": 29,
+                "deepseek-v3-0324": 2,
+                "deepseek-v3.1-terminus": 3,
+                "gemini-2.5-flash": 8,
+                "gemini-2.5-pro": 256,
+                "glm-4.6": 3,
+                "gpt-5": 520,
+                "gpt-5-chat": 8,
+                "intern-s1": 26,
+                "kimi-k2-0905": 3,
+                "qwen3-235b-a22b-2507": 362,
+                "qwen3-235b-a22b-thinking-2507": 273
+              },
+              "delta_vs_fixed_mix_pp": 3.099,
+              "ci95_vs_fixed_mix_pp": [
+                1.369,
+                4.819
+              ]
+            }
+          },
+          "100pct": {
+            "validation_budget": 0.044867489355103825,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "gemini-2.5-pro",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 1.0,
+              "test_quality": 0.6634429400386848,
+              "test_cost": 0.04699319766036959
+            },
+            "routing": {
+              "lambda": 0.00032757301070722645,
+              "test_quality": 0.6776273372018052,
+              "test_cost": 0.0183776693411651,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0213799805636539,
+              "savings_vs_ref": 0.6089291587692192,
+              "shuffled_mix_quality": 0.6098733746785107,
+              "delta_vs_shuffled_pp": 6.775,
+              "ci95_vs_shuffled_pp": [
+                5.312,
+                8.245
+              ],
+              "choices": {
+                "claude-sonnet-4": 58,
+                "deepseek-r1-0528": 29,
+                "deepseek-v3-0324": 2,
+                "deepseek-v3.1-terminus": 3,
+                "gemini-2.5-flash": 8,
+                "gemini-2.5-pro": 256,
+                "glm-4.6": 3,
+                "gpt-5": 520,
+                "gpt-5-chat": 8,
+                "intern-s1": 26,
+                "kimi-k2-0905": 3,
+                "qwen3-235b-a22b-2507": 362,
+                "qwen3-235b-a22b-thinking-2507": 273
+              },
+              "delta_vs_fixed_mix_pp": 1.418,
+              "ci95_vs_fixed_mix_pp": [
+                -0.613,
+                3.482
+              ]
+            }
+          }
+        },
+        "quality_targets": {
+          "ret_98pct": {
+            "lambda": 0.014735724982475504,
+            "test_quality": 0.6221792392005158,
+            "test_cost": 0.0033043692784262223,
+            "retained_vs_ref": 0.9378036929057336,
+            "savings_vs_ref": 0.9296840938063495,
+            "delta_vs_ref_pp": -4.126,
+            "ci95_vs_ref_pp": [
+              -6.544,
+              -1.709
+            ],
+            "choices": {
+              "claude-sonnet-4": 5,
+              "deepseek-r1-0528": 16,
+              "deepseek-v3-0324": 87,
+              "deepseek-v3.1-terminus": 66,
+              "gemini-2.5-flash": 15,
+              "gemini-2.5-pro": 50,
+              "glm-4.6": 1,
+              "gpt-5": 74,
+              "gpt-5-chat": 54,
+              "intern-s1": 115,
+              "kimi-k2-0905": 28,
+              "qwen3-235b-a22b-2507": 734,
+              "qwen3-235b-a22b-thinking-2507": 306
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "qwen3-235b-a22b-2507",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 0.9448,
+              "test_quality": 0.6006975357147866,
+              "test_cost": 0.0030859499405021954,
+              "delta_vs_mix_pp": 2.148,
+              "ci95_vs_mix_pp": [
+                0.667,
+                3.714
+              ]
+            }
+          },
+          "ret_99pct": {
+            "lambda": 0.009653788880603066,
+            "test_quality": 0.6373307543520309,
+            "test_cost": 0.005290173135062164,
+            "retained_vs_ref": 0.9606413994169095,
+            "savings_vs_ref": 0.8874268320003369,
+            "delta_vs_ref_pp": -2.611,
+            "ci95_vs_ref_pp": [
+              -4.932,
+              -0.322
+            ],
+            "choices": {
+              "claude-sonnet-4": 11,
+              "deepseek-r1-0528": 32,
+              "deepseek-v3-0324": 49,
+              "deepseek-v3.1-terminus": 47,
+              "gemini-2.5-flash": 16,
+              "gemini-2.5-pro": 78,
+              "glm-4.6": 3,
+              "gpt-5": 131,
+              "gpt-5-chat": 38,
+              "intern-s1": 107,
+              "kimi-k2-0905": 28,
+              "qwen3-235b-a22b-2507": 615,
+              "qwen3-235b-a22b-thinking-2507": 396
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "qwen3-235b-a22b-2507",
+                "gemini-2.5-pro"
+              ],
+              "first_weight": 0.907,
+              "test_quality": 0.6032120049698506,
+              "test_cost": 0.004845495928861338,
+              "delta_vs_mix_pp": 3.412,
+              "ci95_vs_mix_pp": [
+                1.866,
+                5.011
+              ]
+            }
+          }
+        }
+      },
+      "rust_parity": {
+        "all_passed": true,
+        "carrot_router": {
+          "max_emb_err": 2.9802322387695312e-08,
+          "max_pred_cost_err": 1.7310899795563994e-07,
+          "max_pred_q_err": 1.7346630665215912e-07,
+          "max_struct8_err": 0.0,
+          "n_rows": 64,
+          "passed": true,
+          "pool": "flagship_13",
+          "rust_ort_p50_ms": 7.06,
+          "rust_ort_p95_ms": 206.21,
+          "top1_matches": 64
+        }
+      }
+    },
+    "local_8b": {
+      "pool": "local_8b",
+      "artifact": "models_v6/router_v6_local_8b.json",
+      "mlp_blend": 0.6000000000000001,
+      "default_budget": "75pct",
+      "grid": {
+        "budgets": {
+          "25pct": {
+            "validation_budget": 0.00026508429110504763,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "gemma-2-9b-it",
+                "NVIDIA-Nemotron-Nano-9B-v2"
+              ],
+              "first_weight": 0.8018,
+              "test_quality": 0.546965277925603,
+              "test_cost": 0.00029152557635282527
+            },
+            "routing": {
+              "lambda": 0.09883327921532589,
+              "test_quality": 0.6155077767612077,
+              "test_cost": 0.00021769716411567834,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.883163767640302,
+              "savings_vs_ref": 0.8085089397930765,
+              "shuffled_mix_quality": 0.54645485828892,
+              "delta_vs_shuffled_pp": 6.905,
+              "ci95_vs_shuffled_pp": [
+                5.493,
+                8.283
+              ],
+              "choices": {
+                "Fin-R1": 56,
+                "GLM-Z1-9B-0414": 64,
+                "Intern-S1-mini": 1,
+                "Llama-3.1-8B-Instruct": 21,
+                "Llama-3.1-8B-UltraMedical": 90,
+                "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+                "NVIDIA-Nemotron-Nano-9B-v2": 318,
+                "Qwen2.5-Coder-7B-Instruct": 600,
+                "Qwen3-8B": 147,
+                "cogito-v1-preview-llama-8B": 38,
+                "gemma-2-9b-it": 640,
+                "glm-4-9b-chat": 175,
+                "granite-3.3-8b-instruct": 1,
+                "internlm3-8b-instruct": 30
+              },
+              "delta_vs_fixed_mix_pp": 6.854,
+              "ci95_vs_fixed_mix_pp": [
+                5.208,
+                8.445
+              ]
+            }
+          },
+          "50pct": {
+            "validation_budget": 0.0005301685822100953,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "gemma-2-9b-it",
+                "NVIDIA-Nemotron-Nano-9B-v2"
+              ],
+              "first_weight": 0.472,
+              "test_quality": 0.5912504035232378,
+              "test_cost": 0.000598359030602049
+            },
+            "routing": {
+              "lambda": 0.034333567237956705,
+              "test_quality": 0.6868709972552608,
+              "test_cost": 0.00048655709121503155,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9855595667870037,
+              "savings_vs_ref": 0.5720140240391258,
+              "shuffled_mix_quality": 0.605333240139991,
+              "delta_vs_shuffled_pp": 8.154,
+              "ci95_vs_shuffled_pp": [
+                6.818,
+                9.476
+              ],
+              "choices": {
+                "DeepHermes-3-Llama-3-8B-Preview": 1,
+                "DeepSeek-R1-0528-Qwen3-8B": 183,
+                "DeepSeek-R1-Distill-Qwen-7B": 2,
+                "Fin-R1": 48,
+                "GLM-Z1-9B-0414": 249,
+                "Intern-S1-mini": 6,
+                "Llama-3.1-8B-Instruct": 17,
+                "Llama-3.1-8B-UltraMedical": 14,
+                "Llama-3.1-Nemotron-Nano-8B-v1": 8,
+                "MiMo-7B-RL-0530": 2,
+                "NVIDIA-Nemotron-Nano-9B-v2": 460,
+                "Qwen2.5-Coder-7B-Instruct": 371,
+                "Qwen3-8B": 427,
+                "cogito-v1-preview-llama-8B": 97,
+                "gemma-2-9b-it": 47,
+                "glm-4-9b-chat": 223,
+                "granite-3.3-8b-instruct": 4,
+                "internlm3-8b-instruct": 27
+              },
+              "delta_vs_fixed_mix_pp": 9.562,
+              "ci95_vs_fixed_mix_pp": [
+                7.968,
+                11.14
+              ]
+            }
+          },
+          "75pct": {
+            "validation_budget": 0.0007952528733151428,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "gemma-2-9b-it",
+                "NVIDIA-Nemotron-Nano-9B-v2"
+              ],
+              "first_weight": 0.1421,
+              "test_quality": 0.6355355291208725,
+              "test_cost": 0.0009051924848512726
+            },
+            "routing": {
+              "lambda": 0.01820574111738449,
+              "test_quality": 0.7063129002744739,
+              "test_cost": 0.0007377332130633875,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0134558582212012,
+              "savings_vs_ref": 0.35107415986226786,
+              "shuffled_mix_quality": 0.6253991758248656,
+              "delta_vs_shuffled_pp": 8.091,
+              "ci95_vs_shuffled_pp": [
+                6.834,
+                9.36
+              ],
+              "choices": {
+                "DeepSeek-R1-0528-Qwen3-8B": 376,
+                "DeepSeek-R1-Distill-Qwen-7B": 3,
+                "Fin-R1": 33,
+                "GLM-Z1-9B-0414": 275,
+                "Intern-S1-mini": 20,
+                "Llama-3.1-8B-Instruct": 4,
+                "Llama-3.1-8B-UltraMedical": 2,
+                "Llama-3.1-Nemotron-Nano-8B-v1": 2,
+                "MiMo-7B-RL-0530": 3,
+                "NVIDIA-Nemotron-Nano-9B-v2": 358,
+                "Qwen2.5-Coder-7B-Instruct": 254,
+                "Qwen3-8B": 552,
+                "cogito-v1-preview-llama-8B": 99,
+                "gemma-2-9b-it": 14,
+                "glm-4-9b-chat": 172,
+                "granite-3.3-8b-instruct": 2,
+                "internlm3-8b-instruct": 17
+              },
+              "delta_vs_fixed_mix_pp": 7.078,
+              "ci95_vs_fixed_mix_pp": [
+                5.431,
+                8.726
+              ]
+            }
+          },
+          "100pct": {
+            "validation_budget": 0.0010603371644201905,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "Qwen3-8B",
+                "Qwen3-8B"
+              ],
+              "first_weight": 1.0,
+              "test_quality": 0.6969350411710887,
+              "test_cost": 0.0011368528843092554
+            },
+            "routing": {
+              "lambda": 0.00012648594316531998,
+              "test_quality": 0.7184354986276303,
+              "test_cost": 0.0010461263967228838,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.030850016409583,
+              "savings_vs_ref": 0.07980494999711107,
+              "shuffled_mix_quality": 0.6555513376732413,
+              "delta_vs_shuffled_pp": 6.288,
+              "ci95_vs_shuffled_pp": [
+                5.193,
+                7.385
+              ],
+              "choices": {
+                "DeepSeek-R1-0528-Qwen3-8B": 733,
+                "DeepSeek-R1-Distill-Qwen-7B": 5,
+                "Fin-R1": 11,
+                "GLM-Z1-9B-0414": 197,
+                "Intern-S1-mini": 34,
+                "Llama-3.1-8B-Instruct": 1,
+                "Llama-3.1-Nemotron-Nano-8B-v1": 3,
+                "MiMo-7B-RL-0530": 3,
+                "MiniCPM4.1-8B": 18,
+                "NVIDIA-Nemotron-Nano-9B-v2": 104,
+                "Qwen2.5-Coder-7B-Instruct": 156,
+                "Qwen3-8B": 869,
+                "cogito-v1-preview-llama-8B": 15,
+                "gemma-2-9b-it": 1,
+                "glm-4-9b-chat": 27,
+                "granite-3.3-8b-instruct": 2,
+                "internlm3-8b-instruct": 7
+              },
+              "delta_vs_fixed_mix_pp": 2.15,
+              "ci95_vs_fixed_mix_pp": [
+                0.823,
+                3.477
+              ]
+            }
+          }
+        },
+        "quality_targets": {
+          "ret_98pct": {
+            "lambda": 0.034333567237956705,
+            "test_quality": 0.6868709972552608,
+            "test_cost": 0.00048655709121503155,
+            "retained_vs_ref": 0.9855595667870037,
+            "savings_vs_ref": 0.5720140240391258,
+            "delta_vs_ref_pp": -1.006,
+            "ci95_vs_ref_pp": [
+              -2.722,
+              0.686
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 1,
+              "DeepSeek-R1-0528-Qwen3-8B": 183,
+              "DeepSeek-R1-Distill-Qwen-7B": 2,
+              "Fin-R1": 48,
+              "GLM-Z1-9B-0414": 249,
+              "Intern-S1-mini": 6,
+              "Llama-3.1-8B-Instruct": 17,
+              "Llama-3.1-8B-UltraMedical": 14,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 8,
+              "MiMo-7B-RL-0530": 2,
+              "NVIDIA-Nemotron-Nano-9B-v2": 460,
+              "Qwen2.5-Coder-7B-Instruct": 371,
+              "Qwen3-8B": 427,
+              "cogito-v1-preview-llama-8B": 97,
+              "gemma-2-9b-it": 47,
+              "glm-4-9b-chat": 223,
+              "granite-3.3-8b-instruct": 4,
+              "internlm3-8b-instruct": 27
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "gemma-2-9b-it",
+                "NVIDIA-Nemotron-Nano-9B-v2"
+              ],
+              "first_weight": 0.5346,
+              "test_quality": 0.5828423116079383,
+              "test_cost": 0.0005401028136172171,
+              "delta_vs_mix_pp": 10.403,
+              "ci95_vs_mix_pp": [
+                8.779,
+                12.007
+              ]
+            }
+          },
+          "ret_99pct": {
+            "lambda": 0.030888761903359808,
+            "test_quality": 0.6900731930466606,
+            "test_cost": 0.0005246983541825354,
+            "retained_vs_ref": 0.9901542500820479,
+            "savings_vs_ref": 0.5384641571267695,
+            "delta_vs_ref_pp": -0.686,
+            "ci95_vs_ref_pp": [
+              -2.379,
+              0.961
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 1,
+              "DeepSeek-R1-0528-Qwen3-8B": 217,
+              "DeepSeek-R1-Distill-Qwen-7B": 2,
+              "Fin-R1": 46,
+              "GLM-Z1-9B-0414": 251,
+              "Intern-S1-mini": 8,
+              "Llama-3.1-8B-Instruct": 14,
+              "Llama-3.1-8B-UltraMedical": 13,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 6,
+              "MiMo-7B-RL-0530": 2,
+              "NVIDIA-Nemotron-Nano-9B-v2": 454,
+              "Qwen2.5-Coder-7B-Instruct": 354,
+              "Qwen3-8B": 446,
+              "cogito-v1-preview-llama-8B": 95,
+              "gemma-2-9b-it": 35,
+              "glm-4-9b-chat": 218,
+              "granite-3.3-8b-instruct": 4,
+              "internlm3-8b-instruct": 20
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "gemma-2-9b-it",
+                "NVIDIA-Nemotron-Nano-9B-v2"
+              ],
+              "first_weight": 0.4886,
+              "test_quality": 0.5890241562599676,
+              "test_cost": 0.0005829342772885229,
+              "delta_vs_mix_pp": 10.105,
+              "ci95_vs_mix_pp": [
+                8.509,
+                11.713
+              ]
+            }
+          }
+        }
+      },
+      "rust_parity": {
+        "all_passed": true,
+        "carrot_router": {
+          "max_emb_err": 2.9802322387695312e-08,
+          "max_pred_cost_err": 2.2139084130193276e-08,
+          "max_pred_q_err": 2.678863529892439e-07,
+          "max_struct8_err": 0.0,
+          "n_rows": 64,
+          "passed": true,
+          "pool": "local_8b",
+          "rust_ort_p50_ms": 16.06,
+          "rust_ort_p95_ms": 203.42,
+          "top1_matches": 64
+        }
+      }
+    },
+    "r2_openweight_budget": {
+      "pool": "r2_openweight_budget",
+      "artifact": "models_v6/router_v6_r2_openweight_budget.json",
+      "mlp_blend": 0.7000000000000001,
+      "default_budget": "75pct",
+      "grid": {
+        "budgets": {
+          "25pct": {
+            "validation_budget": 0.00012173912737259426,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 0.9402,
+              "test_quality": 0.739523277532962,
+              "test_cost": 0.00012129746882993328
+            },
+            "routing": {
+              "lambda": 0.038162547368241234,
+              "test_quality": 0.7450670158501589,
+              "test_cost": 0.00011485674784629886,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9315307808269543,
+              "savings_vs_ref": 0.763000013388405,
+              "shuffled_mix_quality": 0.6882795132492001,
+              "delta_vs_shuffled_pp": 5.679,
+              "ci95_vs_shuffled_pp": [
+                5.029,
+                6.315
+              ],
+              "choices": {
+                "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 51,
+                "Qwen/Qwen3-0.6B@b200": 48,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 593,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 98,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 2928,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 363,
+                "meta-llama/Llama-3.2-3B-Instruct@b200": 1,
+                "meta-llama/Llama-3.2-3B-Instruct@b2000": 469
+              },
+              "delta_vs_fixed_mix_pp": 0.554,
+              "ci95_vs_fixed_mix_pp": [
+                -0.142,
+                1.243
+              ]
+            }
+          },
+          "50pct": {
+            "validation_budget": 0.00024347825474518853,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 0.6268,
+              "test_quality": 0.7596257872393682,
+              "test_cost": 0.00024240753102683338
+            },
+            "routing": {
+              "lambda": 0.014735724982475504,
+              "test_quality": 0.7827136880046743,
+              "test_cost": 0.00022698324319838552,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9785990755730539,
+              "savings_vs_ref": 0.5316337384803702,
+              "shuffled_mix_quality": 0.718192186545901,
+              "delta_vs_shuffled_pp": 6.452,
+              "ci95_vs_shuffled_pp": [
+                5.81,
+                7.07
+              ],
+              "choices": {
+                "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 27,
+                "Qwen/Qwen3-0.6B@b200": 21,
+                "Qwen/Qwen3-0.6B@b2000": 1,
+                "Qwen/Qwen3-235B-A22B-Instruct-2507@b200": 31,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 315,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 659,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 2077,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 1147,
+                "meta-llama/Llama-3.2-3B-Instruct@b2000": 273
+              },
+              "delta_vs_fixed_mix_pp": 2.309,
+              "ci95_vs_fixed_mix_pp": [
+                1.653,
+                2.951
+              ]
+            }
+          },
+          "75pct": {
+            "validation_budget": 0.00036521738211778277,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 0.3134,
+              "test_quality": 0.7797282969457746,
+              "test_cost": 0.0003635175932237335
+            },
+            "routing": {
+              "lambda": 0.0041433381214807,
+              "test_quality": 0.7985124149245368,
+              "test_cost": 0.00036092201279033304,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9983516617306072,
+              "savings_vs_ref": 0.25525914843413133,
+              "shuffled_mix_quality": 0.744203629671772,
+              "delta_vs_shuffled_pp": 5.431,
+              "ci95_vs_shuffled_pp": [
+                4.836,
+                6.034
+              ],
+              "choices": {
+                "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 9,
+                "Qwen/Qwen3-0.6B@b200": 13,
+                "Qwen/Qwen3-235B-A22B-Instruct-2507@b200": 197,
+                "Qwen/Qwen3-235B-A22B-Instruct-2507@b2000": 37,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 107,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 1023,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 949,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 2085,
+                "meta-llama/Llama-3.2-3B-Instruct@b2000": 131
+              },
+              "delta_vs_fixed_mix_pp": 1.878,
+              "ci95_vs_fixed_mix_pp": [
+                1.276,
+                2.473
+              ]
+            }
+          },
+          "100pct": {
+            "validation_budget": 0.00048695650949037706,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 1.0,
+              "test_quality": 0.799830806652181,
+              "test_cost": 0.0004846276554206336
+            },
+            "routing": {
+              "lambda": 0.0019766117935890865,
+              "test_quality": 0.8046429356872393,
+              "test_cost": 0.0004486175015864273,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0060164337195265,
+              "savings_vs_ref": 0.07430478519215178,
+              "shuffled_mix_quality": 0.7505104930681151,
+              "delta_vs_shuffled_pp": 5.413,
+              "ci95_vs_shuffled_pp": [
+                4.807,
+                6.029
+              ],
+              "choices": {
+                "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 7,
+                "Qwen/Qwen3-0.6B@b200": 10,
+                "Qwen/Qwen3-235B-A22B-Instruct-2507@b200": 279,
+                "Qwen/Qwen3-235B-A22B-Instruct-2507@b2000": 304,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 74,
+                "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 932,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 701,
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 2136,
+                "meta-llama/Llama-3.2-3B-Instruct@b2000": 108
+              },
+              "delta_vs_fixed_mix_pp": 0.481,
+              "ci95_vs_fixed_mix_pp": [
+                -0.215,
+                1.173
+              ]
+            }
+          }
+        },
+        "quality_targets": {
+          "ret_98pct": {
+            "lambda": 0.01073040773437967,
+            "test_quality": 0.7911294217005952,
+            "test_cost": 0.0002851498592654582,
+            "retained_vs_ref": 0.9891209679857084,
+            "savings_vs_ref": 0.4116104269411498,
+            "delta_vs_ref_pp": -0.87,
+            "ci95_vs_ref_pp": [
+              -1.67,
+              -0.068
+            ],
+            "choices": {
+              "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 16,
+              "Qwen/Qwen3-0.6B@b200": 18,
+              "Qwen/Qwen3-0.6B@b2000": 1,
+              "Qwen/Qwen3-235B-A22B-Instruct-2507@b200": 69,
+              "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 244,
+              "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 946,
+              "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 1542,
+              "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 1497,
+              "meta-llama/Llama-3.2-3B-Instruct@b2000": 218
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 0.5157,
+              "test_quality": 0.7667537409724295,
+              "test_cost": 0.00028535077207262976,
+              "delta_vs_mix_pp": 2.438,
+              "ci95_vs_mix_pp": [
+                1.792,
+                3.074
+              ]
+            }
+          },
+          "ret_99pct": {
+            "lambda": 0.007029792629387775,
+            "test_quality": 0.7962711491435602,
+            "test_cost": 0.000327195745947217,
+            "retained_vs_ref": 0.9955494868677036,
+            "savings_vs_ref": 0.3248512702742341,
+            "delta_vs_ref_pp": -0.356,
+            "ci95_vs_ref_pp": [
+              -1.09,
+              0.382
+            ],
+            "choices": {
+              "Qwen/Qwen2.5-Math-7B-Instruct@b2000": 14,
+              "Qwen/Qwen3-0.6B@b200": 15,
+              "Qwen/Qwen3-235B-A22B-Instruct-2507@b200": 122,
+              "Qwen/Qwen3-235B-A22B-Instruct-2507@b2000": 1,
+              "Qwen/Qwen3-30B-A3B-Instruct-2507@b200": 170,
+              "Qwen/Qwen3-30B-A3B-Instruct-2507@b2000": 1045,
+              "Qwen/Qwen3-Next-80B-A3B-Instruct@b200": 1181,
+              "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000": 1833,
+              "meta-llama/Llama-3.2-3B-Instruct@b2000": 170
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b200",
+                "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000"
+              ],
+              "first_weight": 0.4097,
+              "test_quality": 0.7735531134622573,
+              "test_cost": 0.00032631443467842376,
+              "delta_vs_mix_pp": 2.272,
+              "ci95_vs_mix_pp": [
+                1.653,
+                2.898
+              ]
+            }
+          }
+        }
+      },
+      "rust_parity": {
+        "all_passed": true,
+        "carrot_router": {
+          "max_emb_err": 2.9802322387695312e-08,
+          "max_pred_cost_err": 3.523350158938371e-09,
+          "max_pred_q_err": 3.7806334551859777e-07,
+          "max_struct8_err": 0.0,
+          "n_rows": 64,
+          "passed": true,
+          "pool": "r2_openweight_budget",
+          "rust_ort_p50_ms": 12.43,
+          "rust_ort_p95_ms": 209.78,
+          "top1_matches": 64
+        }
+      }
+    },
+    "wmo_routerbench_9": {
+      "pool": "wmo_routerbench_9",
+      "artifact": "models_v6/router_v6_wmo_routerbench_9.json",
+      "mlp_blend": 0.25,
+      "default_budget": "75pct",
+      "grid": {
+        "budgets": {
+          "25pct": {
+            "validation_budget": 0.00032408192104628404,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "haiku-4-5",
+                "sonnet-5"
+              ],
+              "first_weight": 0.8113,
+              "test_quality": 0.9016973116384066,
+              "test_cost": 0.0003447022183394425
+            },
+            "routing": {
+              "lambda": 0.15086097693305645,
+              "test_quality": 0.9034090909090909,
+              "test_cost": 0.00020589426119179487,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9464285714285714,
+              "savings_vs_ref": 0.8472446415842583,
+              "shuffled_mix_quality": 0.8872352789256197,
+              "delta_vs_shuffled_pp": 1.617,
+              "ci95_vs_shuffled_pp": [
+                -1.488,
+                4.868
+              ],
+              "choices": {
+                "deepseek-v4-pro": 9,
+                "gpt-5.4-mini": 53,
+                "haiku-4-5": 104,
+                "sonnet-5": 10
+              },
+              "delta_vs_fixed_mix_pp": 0.171,
+              "ci95_vs_fixed_mix_pp": [
+                -3.731,
+                4.073
+              ]
+            }
+          },
+          "50pct": {
+            "validation_budget": 0.0006481638420925681,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "haiku-4-5",
+                "sonnet-5"
+              ],
+              "first_weight": 0.2621,
+              "test_quality": 0.9297766651340583,
+              "test_cost": 0.0006747594197481851
+            },
+            "routing": {
+              "lambda": 0.025001360698381065,
+              "test_quality": 0.9431818181818182,
+              "test_cost": 0.00045352363709257173,
+              "test_within_budget": true,
+              "retained_vs_ref": 0.9880952380952381,
+              "savings_vs_ref": 0.6635255138580454,
+              "shuffled_mix_quality": 0.9144498966942148,
+              "delta_vs_shuffled_pp": 2.873,
+              "ci95_vs_shuffled_pp": [
+                0.597,
+                5.149
+              ],
+              "choices": {
+                "deepseek-v4-pro": 5,
+                "glm-5.2": 1,
+                "gpt-5.4-mini": 26,
+                "haiku-4-5": 51,
+                "kimi-k2.6": 1,
+                "opus-4-8": 7,
+                "sonnet-5": 85
+              },
+              "delta_vs_fixed_mix_pp": 1.341,
+              "ci95_vs_fixed_mix_pp": [
+                -0.96,
+                3.519
+              ]
+            }
+          },
+          "75pct": {
+            "validation_budget": 0.0009722457631388521,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "sonnet-5",
+                "opus-4-8"
+              ],
+              "first_weight": 0.6568,
+              "test_quality": 0.9470821320139069,
+              "test_cost": 0.0010092770350402164
+            },
+            "routing": {
+              "lambda": 0.01820574111738449,
+              "test_quality": 0.9545454545454546,
+              "test_cost": 0.0005679132383110383,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0,
+              "savings_vs_ref": 0.5786585319809567,
+              "shuffled_mix_quality": 0.9222301136363636,
+              "delta_vs_shuffled_pp": 3.232,
+              "ci95_vs_shuffled_pp": [
+                1.246,
+                5.288
+              ],
+              "choices": {
+                "deepseek-v4-pro": 4,
+                "gpt-5.4-mini": 22,
+                "gpt-5.5": 3,
+                "haiku-4-5": 36,
+                "kimi-k2.6": 1,
+                "opus-4-8": 12,
+                "sonnet-5": 98
+              },
+              "delta_vs_fixed_mix_pp": 0.746,
+              "ci95_vs_fixed_mix_pp": [
+                -0.975,
+                2.824
+              ]
+            }
+          },
+          "100pct": {
+            "validation_budget": 0.0012963276841851362,
+            "used_ucb": true,
+            "fixed_mix": {
+              "arms": [
+                "opus-4-8",
+                "opus-4-8"
+              ],
+              "first_weight": 1.0,
+              "test_quality": 0.9545454545454546,
+              "test_cost": 0.0013478693207699425
+            },
+            "routing": {
+              "lambda": 0.01820574111738449,
+              "test_quality": 0.9545454545454546,
+              "test_cost": 0.0005679132383110383,
+              "test_within_budget": true,
+              "retained_vs_ref": 1.0,
+              "savings_vs_ref": 0.5786585319809567,
+              "shuffled_mix_quality": 0.9222301136363636,
+              "delta_vs_shuffled_pp": 3.232,
+              "ci95_vs_shuffled_pp": [
+                1.246,
+                5.288
+              ],
+              "choices": {
+                "deepseek-v4-pro": 4,
+                "gpt-5.4-mini": 22,
+                "gpt-5.5": 3,
+                "haiku-4-5": 36,
+                "kimi-k2.6": 1,
+                "opus-4-8": 12,
+                "sonnet-5": 98
+              },
+              "delta_vs_fixed_mix_pp": 0.0,
+              "ci95_vs_fixed_mix_pp": [
+                -2.841,
+                2.841
+              ]
+            }
+          }
+        },
+        "quality_targets": {
+          "ret_98pct": {
+            "lambda": 0.01820574111738449,
+            "test_quality": 0.9545454545454546,
+            "test_cost": 0.0005679132383110383,
+            "retained_vs_ref": 1.0,
+            "savings_vs_ref": 0.5786585319809567,
+            "delta_vs_ref_pp": 0.0,
+            "ci95_vs_ref_pp": [
+              -2.841,
+              2.841
+            ],
+            "choices": {
+              "deepseek-v4-pro": 4,
+              "gpt-5.4-mini": 22,
+              "gpt-5.5": 3,
+              "haiku-4-5": 36,
+              "kimi-k2.6": 1,
+              "opus-4-8": 12,
+              "sonnet-5": 98
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "haiku-4-5",
+                "sonnet-5"
+              ],
+              "first_weight": 0.3004,
+              "test_quality": 0.9278186366084501,
+              "test_cost": 0.0006517438821739014,
+              "delta_vs_mix_pp": 2.673,
+              "ci95_vs_mix_pp": [
+                0.512,
+                4.831
+              ]
+            }
+          },
+          "ret_99pct": {
+            "lambda": 0.0037276227032431155,
+            "test_quality": 0.9659090909090909,
+            "test_cost": 0.0015778302248360308,
+            "retained_vs_ref": 1.0119047619047619,
+            "savings_vs_ref": -0.17061068200196727,
+            "delta_vs_ref_pp": 1.136,
+            "ci95_vs_ref_pp": [
+              -1.705,
+              3.977
+            ],
+            "choices": {
+              "deepseek-v4-pro": 3,
+              "fable-5": 20,
+              "gpt-5.4-mini": 11,
+              "gpt-5.5": 31,
+              "haiku-4-5": 3,
+              "kimi-k2.6": 1,
+              "opus-4-8": 36,
+              "sonnet-5": 71
+            },
+            "matched_fixed_mix": {
+              "arms": [
+                "opus-4-8",
+                "opus-4-8"
+              ],
+              "first_weight": 1.0,
+              "test_quality": 0.9545454545454546,
+              "test_cost": 0.0013478693207699425,
+              "delta_vs_mix_pp": 1.136,
+              "ci95_vs_mix_pp": [
+                -1.705,
+                3.977
+              ]
+            }
+          }
+        }
+      },
+      "rust_parity": {
+        "all_passed": true,
+        "carrot_router": {
+          "max_emb_err": 2.9802322387695312e-08,
+          "max_pred_cost_err": 7.057200527085805e-10,
+          "max_pred_q_err": 7.769238341559515e-08,
+          "max_struct8_err": 0.0,
+          "n_rows": 64,
+          "passed": true,
+          "pool": "wmo_routerbench_9",
+          "rust_ort_p50_ms": 22.6,
+          "rust_ort_p95_ms": 88.68,
+          "top1_matches": 64
+        }
+      }
+    }
+  },
+  "all_rust_parity_passed": true
+}

@@ -1,0 +1,1781 @@
+{
+  "pool": "local_8b",
+  "n_train": 8636,
+  "n_val": 2045,
+  "n_test": 2186,
+  "n_models": 20,
+  "excluded_ambiguous_price": {
+    "train": 4,
+    "val": 2,
+    "test": 0
+  },
+  "reference_model": {
+    "model": "Qwen3-8B",
+    "val_quality": 0.6963325183374083,
+    "test_quality": 0.6969350411710887,
+    "test_cost": 0.0011368528843092554
+  },
+  "blend_weights_ridge_lgb_mlp": [
+    0.1,
+    0.54,
+    0.36
+  ],
+  "ridge_alpha": 1000.0,
+  "cost_model_used": "tariff_decoupled_tokens",
+  "val_cost_mae_tariff": 0.0005110496678526787,
+  "val_cost_mae_direct": 0.0005110401760317949,
+  "learners": {
+    "prompt_length_baseline": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.07999564600215979,
+            "test_quality": 0.5272186642268984,
+            "test_cost": 0.00017310974324661384,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.7564817853626518,
+            "savings_vs_ref": 0.8477289844307391,
+            "shuffled_mix_quality": 0.5228837089387761,
+            "delta_vs_shuffled_pp": 0.433,
+            "ci95_vs_shuffled_pp": [
+              -0.562,
+              1.435
+            ],
+            "choices": {
+              "Fin-R1": 32,
+              "Qwen3-8B": 2,
+              "cogito-v1-preview-llama-8B": 1087,
+              "gemma-2-9b-it": 1065
+            },
+            "delta_vs_fixed_mix_pp": -1.975,
+            "ci95_vs_fixed_mix_pp": [
+              -3.249,
+              -0.711
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.07999564600215979,
+            "test_quality": 0.5272186642268984,
+            "test_cost": 0.00017310974324661384,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.7564817853626518,
+            "savings_vs_ref": 0.8477289844307391,
+            "shuffled_mix_quality": 0.5228837089387761,
+            "delta_vs_shuffled_pp": 0.433,
+            "ci95_vs_shuffled_pp": [
+              -0.562,
+              1.435
+            ],
+            "choices": {
+              "Fin-R1": 32,
+              "Qwen3-8B": 2,
+              "cogito-v1-preview-llama-8B": 1087,
+              "gemma-2-9b-it": 1065
+            },
+            "delta_vs_fixed_mix_pp": -6.403,
+            "ci95_vs_fixed_mix_pp": [
+              -7.887,
+              -4.929
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.07999564600215979,
+            "test_quality": 0.5272186642268984,
+            "test_cost": 0.00017310974324661384,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.7564817853626518,
+            "savings_vs_ref": 0.8477289844307391,
+            "shuffled_mix_quality": 0.5228837089387761,
+            "delta_vs_shuffled_pp": 0.433,
+            "ci95_vs_shuffled_pp": [
+              -0.562,
+              1.435
+            ],
+            "choices": {
+              "Fin-R1": 32,
+              "Qwen3-8B": 2,
+              "cogito-v1-preview-llama-8B": 1087,
+              "gemma-2-9b-it": 1065
+            },
+            "delta_vs_fixed_mix_pp": -10.832,
+            "ci95_vs_fixed_mix_pp": [
+              -12.8,
+              -8.896
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 0.058252030327595766,
+            "test_quality": 0.6747483989021043,
+            "test_cost": 0.0010724817498253482,
+            "test_within_budget": false,
+            "retained_vs_ref": 0.9681654085986215,
+            "savings_vs_ref": 0.056622220317467664,
+            "shuffled_mix_quality": 0.6595403754575613,
+            "delta_vs_shuffled_pp": 1.521,
+            "ci95_vs_shuffled_pp": [
+              0.526,
+              2.499
+            ],
+            "choices": {
+              "Fin-R1": 46,
+              "GLM-Z1-9B-0414": 524,
+              "NVIDIA-Nemotron-Nano-9B-v2": 1214,
+              "Qwen3-8B": 402
+            },
+            "delta_vs_fixed_mix_pp": -2.219,
+            "ci95_vs_fixed_mix_pp": [
+              -3.797,
+              -0.572
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.04714918733841656,
+          "test_quality": 0.6882433668801464,
+          "test_cost": 0.0010836409907657165,
+          "retained_vs_ref": 0.9875287167705941,
+          "savings_vs_ref": 0.04680631441232619,
+          "delta_vs_ref_pp": -0.869,
+          "ci95_vs_ref_pp": [
+            -2.219,
+            0.503
+          ],
+          "choices": {
+            "Fin-R1": 17,
+            "GLM-Z1-9B-0414": 711,
+            "NVIDIA-Nemotron-Nano-9B-v2": 624,
+            "Qwen3-8B": 834
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "NVIDIA-Nemotron-Nano-9B-v2",
+              "Qwen3-8B"
+            ],
+            "first_weight": 0.4422,
+            "test_quality": 0.678224057319336,
+            "test_cost": 0.0010928864212698638,
+            "delta_vs_mix_pp": 1.002,
+            "ci95_vs_mix_pp": [
+              -0.143,
+              2.133
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.04714918733841656,
+          "test_quality": 0.6882433668801464,
+          "test_cost": 0.0010836409907657165,
+          "retained_vs_ref": 0.9875287167705941,
+          "savings_vs_ref": 0.04680631441232619,
+          "delta_vs_ref_pp": -0.869,
+          "ci95_vs_ref_pp": [
+            -2.219,
+            0.503
+          ],
+          "choices": {
+            "Fin-R1": 17,
+            "GLM-Z1-9B-0414": 711,
+            "NVIDIA-Nemotron-Nano-9B-v2": 624,
+            "Qwen3-8B": 834
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "NVIDIA-Nemotron-Nano-9B-v2",
+              "Qwen3-8B"
+            ],
+            "first_weight": 0.4422,
+            "test_quality": 0.678224057319336,
+            "test_cost": 0.0010928864212698638,
+            "delta_vs_mix_pp": 1.002,
+            "ci95_vs_mix_pp": [
+              -0.143,
+              2.133
+            ]
+          }
+        }
+      }
+    },
+    "v6_ridge_full": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.09883327921532589,
+            "test_quality": 0.581427264409881,
+            "test_cost": 0.00019301161991797919,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.8342632097144732,
+            "savings_vs_ref": 0.8302228700107914,
+            "shuffled_mix_quality": 0.5312146078053052,
+            "delta_vs_shuffled_pp": 5.021,
+            "ci95_vs_shuffled_pp": [
+              3.605,
+              6.452
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 40,
+              "DeepSeek-R1-0528-Qwen3-8B": 1,
+              "DeepSeek-R1-Distill-Qwen-7B": 1,
+              "Fin-R1": 56,
+              "GLM-Z1-9B-0414": 50,
+              "Intern-S1-mini": 2,
+              "Llama-3.1-8B-Instruct": 55,
+              "Llama-3.1-8B-UltraMedical": 99,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 25,
+              "MiMo-7B-RL-0530": 2,
+              "MiniCPM4.1-8B": 1,
+              "NVIDIA-Nemotron-Nano-9B-v2": 171,
+              "Qwen2.5-Coder-7B-Instruct": 512,
+              "Qwen3-8B": 114,
+              "cogito-v1-preview-llama-8B": 140,
+              "gemma-2-9b-it": 567,
+              "glm-4-9b-chat": 215,
+              "granite-3.3-8b-instruct": 14,
+              "internlm3-8b-instruct": 121
+            },
+            "delta_vs_fixed_mix_pp": 3.446,
+            "ci95_vs_fixed_mix_pp": [
+              1.812,
+              5.066
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.027789585780869607,
+            "test_quality": 0.661024702653248,
+            "test_cost": 0.0004588589673542438,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9484739087627175,
+            "savings_vs_ref": 0.5963778834646283,
+            "shuffled_mix_quality": 0.581041063107239,
+            "delta_vs_shuffled_pp": 7.998,
+            "ci95_vs_shuffled_pp": [
+              6.546,
+              9.425
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 28,
+              "DeepSeek-R1-0528-Qwen3-8B": 134,
+              "DeepSeek-R1-Distill-Qwen-7B": 14,
+              "Fin-R1": 94,
+              "GLM-Z1-9B-0414": 229,
+              "Intern-S1-mini": 39,
+              "Llama-3.1-8B-Instruct": 37,
+              "Llama-3.1-8B-UltraMedical": 51,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 24,
+              "MiMo-7B-RL-0530": 12,
+              "MiniCPM4.1-8B": 32,
+              "NVIDIA-Nemotron-Nano-9B-v2": 296,
+              "Qwen2.5-Coder-7B-Instruct": 274,
+              "Qwen3-8B": 308,
+              "cogito-v1-preview-llama-8B": 115,
+              "gemma-2-9b-it": 203,
+              "glm-4-9b-chat": 163,
+              "granite-3.3-8b-instruct": 27,
+              "internlm3-8b-instruct": 106
+            },
+            "delta_vs_fixed_mix_pp": 6.977,
+            "ci95_vs_fixed_mix_pp": [
+              5.321,
+              8.612
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.013257238821192912,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0007489649599440424,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0,
+            "savings_vs_ref": 0.34119447618843946,
+            "shuffled_mix_quality": 0.5997834928920543,
+            "delta_vs_shuffled_pp": 9.715,
+            "ci95_vs_shuffled_pp": [
+              8.358,
+              11.085
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 18,
+              "DeepSeek-R1-0528-Qwen3-8B": 228,
+              "DeepSeek-R1-Distill-Qwen-7B": 16,
+              "Fin-R1": 84,
+              "GLM-Z1-9B-0414": 247,
+              "Intern-S1-mini": 77,
+              "Llama-3.1-8B-Instruct": 27,
+              "Llama-3.1-8B-UltraMedical": 31,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 28,
+              "MiMo-7B-RL-0530": 12,
+              "MiniCPM4.1-8B": 76,
+              "NVIDIA-Nemotron-Nano-9B-v2": 283,
+              "OpenThinker3-7B": 2,
+              "Qwen2.5-Coder-7B-Instruct": 187,
+              "Qwen3-8B": 394,
+              "cogito-v1-preview-llama-8B": 110,
+              "gemma-2-9b-it": 130,
+              "glm-4-9b-chat": 139,
+              "granite-3.3-8b-instruct": 26,
+              "internlm3-8b-instruct": 71
+            },
+            "delta_vs_fixed_mix_pp": 6.14,
+            "ci95_vs_fixed_mix_pp": [
+              4.452,
+              7.826
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 0.00068665265847018,
+            "test_quality": 0.7076852698993595,
+            "test_cost": 0.0009765120325600456,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0154250082047915,
+            "savings_vs_ref": 0.14103922676559144,
+            "shuffled_mix_quality": 0.6126040996141963,
+            "delta_vs_shuffled_pp": 9.508,
+            "ci95_vs_shuffled_pp": [
+              8.202,
+              10.824
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 8,
+              "DeepSeek-R1-0528-Qwen3-8B": 349,
+              "DeepSeek-R1-Distill-Qwen-7B": 28,
+              "Fin-R1": 75,
+              "GLM-Z1-9B-0414": 229,
+              "Intern-S1-mini": 132,
+              "Llama-3.1-8B-Instruct": 20,
+              "Llama-3.1-8B-UltraMedical": 18,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 26,
+              "MiMo-7B-RL-0530": 15,
+              "MiniCPM4.1-8B": 153,
+              "NVIDIA-Nemotron-Nano-9B-v2": 218,
+              "OpenThinker3-7B": 3,
+              "Qwen2.5-Coder-7B-Instruct": 123,
+              "Qwen3-8B": 430,
+              "cogito-v1-preview-llama-8B": 86,
+              "gemma-2-9b-it": 84,
+              "glm-4-9b-chat": 121,
+              "granite-3.3-8b-instruct": 20,
+              "internlm3-8b-instruct": 48
+            },
+            "delta_vs_fixed_mix_pp": 1.075,
+            "ci95_vs_fixed_mix_pp": [
+              -0.595,
+              2.699
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.016379096257361822,
+          "test_quality": 0.6955626715462031,
+          "test_cost": 0.0006518629473332481,
+          "retained_vs_ref": 0.9980308500164096,
+          "savings_vs_ref": 0.4266074737283919,
+          "delta_vs_ref_pp": -0.137,
+          "ci95_vs_ref_pp": [
+            -1.853,
+            1.555
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 21,
+            "DeepSeek-R1-0528-Qwen3-8B": 201,
+            "DeepSeek-R1-Distill-Qwen-7B": 16,
+            "Fin-R1": 82,
+            "GLM-Z1-9B-0414": 246,
+            "Intern-S1-mini": 64,
+            "Llama-3.1-8B-Instruct": 28,
+            "Llama-3.1-8B-UltraMedical": 37,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 28,
+            "MiMo-7B-RL-0530": 12,
+            "MiniCPM4.1-8B": 61,
+            "NVIDIA-Nemotron-Nano-9B-v2": 295,
+            "OpenThinker3-7B": 2,
+            "Qwen2.5-Coder-7B-Instruct": 213,
+            "Qwen3-8B": 376,
+            "cogito-v1-preview-llama-8B": 111,
+            "gemma-2-9b-it": 150,
+            "glm-4-9b-chat": 140,
+            "granite-3.3-8b-instruct": 26,
+            "internlm3-8b-instruct": 77
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.3299,
+            "test_quality": 0.6103214917071422,
+            "test_cost": 0.0007304947710970808,
+            "delta_vs_mix_pp": 8.524,
+            "ci95_vs_mix_pp": [
+              6.886,
+              10.135
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.011927094280814872,
+          "test_quality": 0.6992223238792314,
+          "test_cost": 0.0007674811542657059,
+          "retained_vs_ref": 1.0032819166393174,
+          "savings_vs_ref": 0.3249072374636912,
+          "delta_vs_ref_pp": 0.229,
+          "ci95_vs_ref_pp": [
+            -1.419,
+            1.898
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 17,
+            "DeepSeek-R1-0528-Qwen3-8B": 238,
+            "DeepSeek-R1-Distill-Qwen-7B": 16,
+            "Fin-R1": 85,
+            "GLM-Z1-9B-0414": 244,
+            "Intern-S1-mini": 79,
+            "Llama-3.1-8B-Instruct": 27,
+            "Llama-3.1-8B-UltraMedical": 31,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 30,
+            "MiMo-7B-RL-0530": 12,
+            "MiniCPM4.1-8B": 80,
+            "NVIDIA-Nemotron-Nano-9B-v2": 280,
+            "OpenThinker3-7B": 2,
+            "Qwen2.5-Coder-7B-Instruct": 174,
+            "Qwen3-8B": 404,
+            "cogito-v1-preview-llama-8B": 106,
+            "gemma-2-9b-it": 127,
+            "glm-4-9b-chat": 139,
+            "granite-3.3-8b-instruct": 24,
+            "internlm3-8b-instruct": 71
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.2126,
+            "test_quality": 0.6260798185322534,
+            "test_cost": 0.0008396777481731434,
+            "delta_vs_mix_pp": 7.314,
+            "ci95_vs_mix_pp": [
+              5.658,
+              8.959
+            ]
+          }
+        }
+      }
+    },
+    "v6_lgbm_full": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.08891699509847276,
+            "test_quality": 0.6081884720951509,
+            "test_cost": 0.00021885297344690578,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.8726616343944863,
+            "savings_vs_ref": 0.807492265298795,
+            "shuffled_mix_quality": 0.5310568208737462,
+            "delta_vs_shuffled_pp": 7.713,
+            "ci95_vs_shuffled_pp": [
+              6.251,
+              9.149
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 73,
+              "DeepSeek-R1-0528-Qwen3-8B": 8,
+              "DeepSeek-R1-Distill-Qwen-7B": 3,
+              "Fin-R1": 60,
+              "GLM-Z1-9B-0414": 64,
+              "Intern-S1-mini": 6,
+              "Llama-3.1-8B-Instruct": 79,
+              "Llama-3.1-8B-UltraMedical": 94,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 19,
+              "NVIDIA-Nemotron-Nano-9B-v2": 161,
+              "Qwen2.5-Coder-7B-Instruct": 436,
+              "Qwen3-8B": 115,
+              "cogito-v1-preview-llama-8B": 179,
+              "gemma-2-9b-it": 536,
+              "glm-4-9b-chat": 187,
+              "granite-3.3-8b-instruct": 46,
+              "internlm3-8b-instruct": 120
+            },
+            "delta_vs_fixed_mix_pp": 6.122,
+            "ci95_vs_fixed_mix_pp": [
+              4.41,
+              7.8
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.027789585780869607,
+            "test_quality": 0.6822964318389753,
+            "test_cost": 0.0004909042540934546,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9789957335083689,
+            "savings_vs_ref": 0.5681901670226004,
+            "shuffled_mix_quality": 0.5817137502312395,
+            "delta_vs_shuffled_pp": 10.058,
+            "ci95_vs_shuffled_pp": [
+              8.679,
+              11.452
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 45,
+              "DeepSeek-R1-0528-Qwen3-8B": 157,
+              "DeepSeek-R1-Distill-Qwen-7B": 8,
+              "Fin-R1": 92,
+              "GLM-Z1-9B-0414": 247,
+              "Intern-S1-mini": 51,
+              "Llama-3.1-8B-Instruct": 56,
+              "Llama-3.1-8B-UltraMedical": 51,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 12,
+              "MiMo-7B-RL-0530": 4,
+              "MiniCPM4.1-8B": 30,
+              "NVIDIA-Nemotron-Nano-9B-v2": 300,
+              "Qwen2.5-Coder-7B-Instruct": 249,
+              "Qwen3-8B": 277,
+              "cogito-v1-preview-llama-8B": 128,
+              "gemma-2-9b-it": 198,
+              "glm-4-9b-chat": 129,
+              "granite-3.3-8b-instruct": 51,
+              "internlm3-8b-instruct": 101
+            },
+            "delta_vs_fixed_mix_pp": 9.105,
+            "ci95_vs_fixed_mix_pp": [
+              7.471,
+              10.71
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.013257238821192912,
+            "test_quality": 0.7058554437328454,
+            "test_cost": 0.0007819557198754102,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0127994748933378,
+            "savings_vs_ref": 0.3121751013979953,
+            "shuffled_mix_quality": 0.6026332839185401,
+            "delta_vs_shuffled_pp": 10.322,
+            "ci95_vs_shuffled_pp": [
+              8.988,
+              11.647
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 35,
+              "DeepSeek-R1-0528-Qwen3-8B": 275,
+              "DeepSeek-R1-Distill-Qwen-7B": 12,
+              "Fin-R1": 86,
+              "GLM-Z1-9B-0414": 264,
+              "Intern-S1-mini": 81,
+              "Llama-3.1-8B-Instruct": 40,
+              "Llama-3.1-8B-UltraMedical": 32,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 23,
+              "MiMo-7B-RL-0530": 3,
+              "MiniCPM4.1-8B": 84,
+              "NVIDIA-Nemotron-Nano-9B-v2": 290,
+              "Qwen2.5-Coder-7B-Instruct": 151,
+              "Qwen3-8B": 365,
+              "cogito-v1-preview-llama-8B": 103,
+              "gemma-2-9b-it": 125,
+              "glm-4-9b-chat": 108,
+              "granite-3.3-8b-instruct": 37,
+              "internlm3-8b-instruct": 72
+            },
+            "delta_vs_fixed_mix_pp": 7.032,
+            "ci95_vs_fixed_mix_pp": [
+              5.313,
+              8.73
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 0.0,
+            "test_quality": 0.7138609332113449,
+            "test_cost": 0.0010450687559398323,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0242861831309484,
+            "savings_vs_ref": 0.08073527334646347,
+            "shuffled_mix_quality": 0.6182316939954748,
+            "delta_vs_shuffled_pp": 9.563,
+            "ci95_vs_shuffled_pp": [
+              8.266,
+              10.864
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 24,
+              "DeepSeek-R1-0528-Qwen3-8B": 461,
+              "DeepSeek-R1-Distill-Qwen-7B": 27,
+              "Fin-R1": 70,
+              "GLM-Z1-9B-0414": 229,
+              "Intern-S1-mini": 128,
+              "Llama-3.1-8B-Instruct": 22,
+              "Llama-3.1-8B-UltraMedical": 20,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 17,
+              "MiMo-7B-RL-0530": 6,
+              "MiniCPM4.1-8B": 176,
+              "NVIDIA-Nemotron-Nano-9B-v2": 220,
+              "OpenThinker3-7B": 6,
+              "Qwen2.5-Coder-7B-Instruct": 96,
+              "Qwen3-8B": 399,
+              "cogito-v1-preview-llama-8B": 63,
+              "gemma-2-9b-it": 67,
+              "glm-4-9b-chat": 79,
+              "granite-3.3-8b-instruct": 32,
+              "internlm3-8b-instruct": 44
+            },
+            "delta_vs_fixed_mix_pp": 1.693,
+            "ci95_vs_fixed_mix_pp": [
+              0.046,
+              3.362
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.027789585780869607,
+          "test_quality": 0.6822964318389753,
+          "test_cost": 0.0004909042540934546,
+          "retained_vs_ref": 0.9789957335083689,
+          "savings_vs_ref": 0.5681901670226004,
+          "delta_vs_ref_pp": -1.464,
+          "ci95_vs_ref_pp": [
+            -3.271,
+            0.297
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 45,
+            "DeepSeek-R1-0528-Qwen3-8B": 157,
+            "DeepSeek-R1-Distill-Qwen-7B": 8,
+            "Fin-R1": 92,
+            "GLM-Z1-9B-0414": 247,
+            "Intern-S1-mini": 51,
+            "Llama-3.1-8B-Instruct": 56,
+            "Llama-3.1-8B-UltraMedical": 51,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 12,
+            "MiMo-7B-RL-0530": 4,
+            "MiniCPM4.1-8B": 30,
+            "NVIDIA-Nemotron-Nano-9B-v2": 300,
+            "Qwen2.5-Coder-7B-Instruct": 249,
+            "Qwen3-8B": 277,
+            "cogito-v1-preview-llama-8B": 128,
+            "gemma-2-9b-it": 198,
+            "glm-4-9b-chat": 129,
+            "granite-3.3-8b-instruct": 51,
+            "internlm3-8b-instruct": 101
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.5526,
+            "test_quality": 0.5804258074594815,
+            "test_cost": 0.0005233598484551586,
+            "delta_vs_mix_pp": 10.187,
+            "ci95_vs_mix_pp": [
+              8.538,
+              11.815
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.025001360698381065,
+          "test_quality": 0.6898444647758463,
+          "test_cost": 0.000524336871056542,
+          "retained_vs_ref": 0.9898260584181161,
+          "savings_vs_ref": 0.5387821253801667,
+          "delta_vs_ref_pp": -0.709,
+          "ci95_vs_ref_pp": [
+            -2.471,
+            1.052
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 43,
+            "DeepSeek-R1-0528-Qwen3-8B": 181,
+            "DeepSeek-R1-Distill-Qwen-7B": 10,
+            "Fin-R1": 93,
+            "GLM-Z1-9B-0414": 254,
+            "Intern-S1-mini": 58,
+            "Llama-3.1-8B-Instruct": 54,
+            "Llama-3.1-8B-UltraMedical": 50,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 14,
+            "MiMo-7B-RL-0530": 3,
+            "MiniCPM4.1-8B": 32,
+            "NVIDIA-Nemotron-Nano-9B-v2": 296,
+            "Qwen2.5-Coder-7B-Instruct": 232,
+            "Qwen3-8B": 292,
+            "cogito-v1-preview-llama-8B": 122,
+            "gemma-2-9b-it": 184,
+            "glm-4-9b-chat": 123,
+            "granite-3.3-8b-instruct": 50,
+            "internlm3-8b-instruct": 95
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.4923,
+            "test_quality": 0.5885260053825253,
+            "test_cost": 0.0005794827943718501,
+            "delta_vs_mix_pp": 10.132,
+            "ci95_vs_mix_pp": [
+              8.52,
+              11.728
+            ]
+          }
+        }
+      }
+    },
+    "v6_mlp_pairwise": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.09883327921532589,
+            "test_quality": 0.6173376029277219,
+            "test_cost": 0.0002275062673049316,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.8857893009517559,
+            "savings_vs_ref": 0.7998806437974928,
+            "shuffled_mix_quality": 0.5407999546310255,
+            "delta_vs_shuffled_pp": 7.654,
+            "ci95_vs_shuffled_pp": [
+              6.222,
+              9.079
+            ],
+            "choices": {
+              "DeepSeek-R1-0528-Qwen3-8B": 23,
+              "DeepSeek-R1-Distill-Qwen-7B": 2,
+              "Fin-R1": 311,
+              "GLM-Z1-9B-0414": 55,
+              "Intern-S1-mini": 3,
+              "Llama-3.1-8B-Instruct": 10,
+              "Llama-3.1-8B-UltraMedical": 152,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 6,
+              "NVIDIA-Nemotron-Nano-9B-v2": 232,
+              "Qwen2.5-Coder-7B-Instruct": 286,
+              "Qwen3-8B": 113,
+              "cogito-v1-preview-llama-8B": 127,
+              "gemma-2-9b-it": 250,
+              "glm-4-9b-chat": 517,
+              "internlm3-8b-instruct": 99
+            },
+            "delta_vs_fixed_mix_pp": 7.037,
+            "ci95_vs_fixed_mix_pp": [
+              5.249,
+              8.783
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.038162547368241234,
+            "test_quality": 0.6653705397987191,
+            "test_cost": 0.00045294794155499937,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9547095503774203,
+            "savings_vs_ref": 0.6015773476000743,
+            "shuffled_mix_quality": 0.5779461163906721,
+            "delta_vs_shuffled_pp": 8.742,
+            "ci95_vs_shuffled_pp": [
+              7.35,
+              10.098
+            ],
+            "choices": {
+              "DeepSeek-R1-0528-Qwen3-8B": 267,
+              "DeepSeek-R1-Distill-Qwen-7B": 6,
+              "Fin-R1": 407,
+              "GLM-Z1-9B-0414": 181,
+              "Intern-S1-mini": 6,
+              "Llama-3.1-8B-Instruct": 7,
+              "Llama-3.1-8B-UltraMedical": 103,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 1,
+              "MiniCPM4.1-8B": 9,
+              "NVIDIA-Nemotron-Nano-9B-v2": 336,
+              "Qwen2.5-Coder-7B-Instruct": 123,
+              "Qwen3-8B": 145,
+              "cogito-v1-preview-llama-8B": 62,
+              "gemma-2-9b-it": 31,
+              "glm-4-9b-chat": 427,
+              "granite-3.3-8b-instruct": 2,
+              "internlm3-8b-instruct": 73
+            },
+            "delta_vs_fixed_mix_pp": 7.412,
+            "ci95_vs_fixed_mix_pp": [
+              5.775,
+              8.996
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.016379096257361822,
+            "test_quality": 0.6937328453796889,
+            "test_cost": 0.0007637569540736141,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9954053167049557,
+            "savings_vs_ref": 0.3281831232387926,
+            "shuffled_mix_quality": 0.6071033207243299,
+            "delta_vs_shuffled_pp": 8.663,
+            "ci95_vs_shuffled_pp": [
+              7.375,
+              9.946
+            ],
+            "choices": {
+              "DeepSeek-R1-0528-Qwen3-8B": 610,
+              "DeepSeek-R1-Distill-Qwen-7B": 8,
+              "Fin-R1": 416,
+              "GLM-Z1-9B-0414": 219,
+              "Intern-S1-mini": 9,
+              "Llama-3.1-8B-Instruct": 2,
+              "Llama-3.1-8B-UltraMedical": 37,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 1,
+              "MiniCPM4.1-8B": 15,
+              "NVIDIA-Nemotron-Nano-9B-v2": 300,
+              "Qwen2.5-Coder-7B-Instruct": 26,
+              "Qwen3-8B": 182,
+              "cogito-v1-preview-llama-8B": 29,
+              "gemma-2-9b-it": 13,
+              "glm-4-9b-chat": 294,
+              "granite-3.3-8b-instruct": 1,
+              "internlm3-8b-instruct": 24
+            },
+            "delta_vs_fixed_mix_pp": 5.82,
+            "ci95_vs_fixed_mix_pp": [
+              4.139,
+              7.535
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 3.556486231736601e-05,
+            "test_quality": 0.6955626715462031,
+            "test_cost": 0.0010693086474856943,
+            "test_within_budget": false,
+            "retained_vs_ref": 0.9980308500164096,
+            "savings_vs_ref": 0.059413348688999945,
+            "shuffled_mix_quality": 0.6267537577983157,
+            "delta_vs_shuffled_pp": 6.881,
+            "ci95_vs_shuffled_pp": [
+              5.733,
+              8.039
+            ],
+            "choices": {
+              "DeepSeek-R1-0528-Qwen3-8B": 1075,
+              "DeepSeek-R1-Distill-Qwen-7B": 10,
+              "Fin-R1": 369,
+              "GLM-Z1-9B-0414": 109,
+              "Intern-S1-mini": 23,
+              "Llama-3.1-8B-UltraMedical": 6,
+              "MiniCPM4.1-8B": 64,
+              "NVIDIA-Nemotron-Nano-9B-v2": 190,
+              "Qwen2.5-Coder-7B-Instruct": 4,
+              "Qwen3-8B": 174,
+              "cogito-v1-preview-llama-8B": 23,
+              "gemma-2-9b-it": 5,
+              "glm-4-9b-chat": 128,
+              "internlm3-8b-instruct": 6
+            },
+            "delta_vs_fixed_mix_pp": -0.137,
+            "ci95_vs_fixed_mix_pp": [
+              -1.807,
+              1.51
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.01820574111738449,
+          "test_quality": 0.6923604757548033,
+          "test_cost": 0.0007347178873091916,
+          "retained_vs_ref": 0.9934361667213654,
+          "savings_vs_ref": 0.35372650459025623,
+          "delta_vs_ref_pp": -0.457,
+          "ci95_vs_ref_pp": [
+            -2.15,
+            1.212
+          ],
+          "choices": {
+            "DeepSeek-R1-0528-Qwen3-8B": 562,
+            "DeepSeek-R1-Distill-Qwen-7B": 8,
+            "Fin-R1": 422,
+            "GLM-Z1-9B-0414": 217,
+            "Intern-S1-mini": 8,
+            "Llama-3.1-8B-Instruct": 3,
+            "Llama-3.1-8B-UltraMedical": 41,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 1,
+            "MiniCPM4.1-8B": 14,
+            "NVIDIA-Nemotron-Nano-9B-v2": 303,
+            "Qwen2.5-Coder-7B-Instruct": 34,
+            "Qwen3-8B": 186,
+            "cogito-v1-preview-llama-8B": 31,
+            "gemma-2-9b-it": 15,
+            "glm-4-9b-chat": 313,
+            "granite-3.3-8b-instruct": 1,
+            "internlm3-8b-instruct": 27
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.2634,
+            "test_quality": 0.619251355415747,
+            "test_cost": 0.0007923661306271611,
+            "delta_vs_mix_pp": 7.311,
+            "ci95_vs_mix_pp": [
+              5.676,
+              8.949
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.014735724982475504,
+          "test_quality": 0.6957913998170174,
+          "test_cost": 0.0007995616662289889,
+          "retained_vs_ref": 0.9983590416803414,
+          "savings_vs_ref": 0.2966885361646441,
+          "delta_vs_ref_pp": -0.114,
+          "ci95_vs_ref_pp": [
+            -1.807,
+            1.578
+          ],
+          "choices": {
+            "DeepSeek-R1-0528-Qwen3-8B": 658,
+            "DeepSeek-R1-Distill-Qwen-7B": 8,
+            "Fin-R1": 413,
+            "GLM-Z1-9B-0414": 211,
+            "Intern-S1-mini": 9,
+            "Llama-3.1-8B-Instruct": 1,
+            "Llama-3.1-8B-UltraMedical": 33,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 1,
+            "MiniCPM4.1-8B": 15,
+            "NVIDIA-Nemotron-Nano-9B-v2": 294,
+            "Qwen2.5-Coder-7B-Instruct": 22,
+            "Qwen3-8B": 185,
+            "cogito-v1-preview-llama-8B": 29,
+            "gemma-2-9b-it": 11,
+            "glm-4-9b-chat": 275,
+            "granite-3.3-8b-instruct": 1,
+            "internlm3-8b-instruct": 20
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1981,
+            "test_quality": 0.6280188806883515,
+            "test_cost": 0.0008531127137813533,
+            "delta_vs_mix_pp": 6.777,
+            "ci95_vs_mix_pp": [
+              5.1,
+              8.454
+            ]
+          }
+        }
+      }
+    },
+    "v6_ensemble_tariff": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.08891699509847276,
+            "test_quality": 0.6189387008234217,
+            "test_cost": 0.00021537282714172197,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.8880866425992779,
+            "savings_vs_ref": 0.8105534760792017,
+            "shuffled_mix_quality": 0.5387569905470142,
+            "delta_vs_shuffled_pp": 8.018,
+            "ci95_vs_shuffled_pp": [
+              6.565,
+              9.471
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 12,
+              "DeepSeek-R1-0528-Qwen3-8B": 9,
+              "DeepSeek-R1-Distill-Qwen-7B": 2,
+              "Fin-R1": 108,
+              "GLM-Z1-9B-0414": 68,
+              "Llama-3.1-8B-Instruct": 34,
+              "Llama-3.1-8B-UltraMedical": 107,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 9,
+              "NVIDIA-Nemotron-Nano-9B-v2": 229,
+              "Qwen2.5-Coder-7B-Instruct": 433,
+              "Qwen3-8B": 112,
+              "cogito-v1-preview-llama-8B": 161,
+              "gemma-2-9b-it": 513,
+              "glm-4-9b-chat": 280,
+              "granite-3.3-8b-instruct": 17,
+              "internlm3-8b-instruct": 92
+            },
+            "delta_vs_fixed_mix_pp": 7.197,
+            "ci95_vs_fixed_mix_pp": [
+              5.475,
+              8.867
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.030888761903359808,
+            "test_quality": 0.6818389752973467,
+            "test_cost": 0.0004915709512088284,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9783393501805054,
+            "savings_vs_ref": 0.5676037260463092,
+            "shuffled_mix_quality": 0.5883254202698868,
+            "delta_vs_shuffled_pp": 9.351,
+            "ci95_vs_shuffled_pp": [
+              7.983,
+              10.71
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 9,
+              "DeepSeek-R1-0528-Qwen3-8B": 197,
+              "DeepSeek-R1-Distill-Qwen-7B": 5,
+              "Fin-R1": 182,
+              "GLM-Z1-9B-0414": 270,
+              "Intern-S1-mini": 26,
+              "Llama-3.1-8B-Instruct": 24,
+              "Llama-3.1-8B-UltraMedical": 65,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+              "MiniCPM4.1-8B": 18,
+              "NVIDIA-Nemotron-Nano-9B-v2": 368,
+              "Qwen2.5-Coder-7B-Instruct": 229,
+              "Qwen3-8B": 240,
+              "cogito-v1-preview-llama-8B": 104,
+              "gemma-2-9b-it": 155,
+              "glm-4-9b-chat": 208,
+              "granite-3.3-8b-instruct": 20,
+              "internlm3-8b-instruct": 61
+            },
+            "delta_vs_fixed_mix_pp": 9.059,
+            "ci95_vs_fixed_mix_pp": [
+              7.466,
+              10.655
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.016379096257361822,
+            "test_quality": 0.7083714547118024,
+            "test_cost": 0.0007318244753169099,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.016409583196587,
+            "savings_vs_ref": 0.35627161137778895,
+            "shuffled_mix_quality": 0.6099490310543096,
+            "delta_vs_shuffled_pp": 9.842,
+            "ci95_vs_shuffled_pp": [
+              8.502,
+              11.163
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 6,
+              "DeepSeek-R1-0528-Qwen3-8B": 377,
+              "DeepSeek-R1-Distill-Qwen-7B": 12,
+              "Fin-R1": 181,
+              "GLM-Z1-9B-0414": 308,
+              "Intern-S1-mini": 39,
+              "Llama-3.1-8B-Instruct": 17,
+              "Llama-3.1-8B-UltraMedical": 26,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 8,
+              "MiniCPM4.1-8B": 42,
+              "NVIDIA-Nemotron-Nano-9B-v2": 337,
+              "Qwen2.5-Coder-7B-Instruct": 137,
+              "Qwen3-8B": 310,
+              "cogito-v1-preview-llama-8B": 78,
+              "gemma-2-9b-it": 85,
+              "glm-4-9b-chat": 164,
+              "granite-3.3-8b-instruct": 20,
+              "internlm3-8b-instruct": 39
+            },
+            "delta_vs_fixed_mix_pp": 7.284,
+            "ci95_vs_fixed_mix_pp": [
+              5.607,
+              8.954
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 0.005119024770832525,
+            "test_quality": 0.7140896614821592,
+            "test_cost": 0.0009503228747187541,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0246143747948804,
+            "savings_vs_ref": 0.16407576755530318,
+            "shuffled_mix_quality": 0.6233847766163952,
+            "delta_vs_shuffled_pp": 9.07,
+            "ci95_vs_shuffled_pp": [
+              7.805,
+              10.304
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 4,
+              "DeepSeek-R1-0528-Qwen3-8B": 597,
+              "DeepSeek-R1-Distill-Qwen-7B": 23,
+              "Fin-R1": 157,
+              "GLM-Z1-9B-0414": 251,
+              "Intern-S1-mini": 50,
+              "Llama-3.1-8B-Instruct": 10,
+              "Llama-3.1-8B-UltraMedical": 14,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+              "MiniCPM4.1-8B": 100,
+              "NVIDIA-Nemotron-Nano-9B-v2": 277,
+              "Qwen2.5-Coder-7B-Instruct": 91,
+              "Qwen3-8B": 342,
+              "cogito-v1-preview-llama-8B": 63,
+              "gemma-2-9b-it": 48,
+              "glm-4-9b-chat": 120,
+              "granite-3.3-8b-instruct": 15,
+              "internlm3-8b-instruct": 19
+            },
+            "delta_vs_fixed_mix_pp": 1.715,
+            "ci95_vs_fixed_mix_pp": [
+              0.091,
+              3.339
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.04241854659434246,
+          "test_quality": 0.6621683440073193,
+          "test_cost": 0.0003786994051425548,
+          "retained_vs_ref": 0.9501148670823761,
+          "savings_vs_ref": 0.6668879409382419,
+          "delta_vs_ref_pp": -3.477,
+          "ci95_vs_ref_pp": [
+            -5.352,
+            -1.624
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 11,
+            "DeepSeek-R1-0528-Qwen3-8B": 131,
+            "DeepSeek-R1-Distill-Qwen-7B": 3,
+            "Fin-R1": 174,
+            "GLM-Z1-9B-0414": 223,
+            "Intern-S1-mini": 17,
+            "Llama-3.1-8B-Instruct": 33,
+            "Llama-3.1-8B-UltraMedical": 78,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 3,
+            "MiniCPM4.1-8B": 9,
+            "NVIDIA-Nemotron-Nano-9B-v2": 336,
+            "Qwen2.5-Coder-7B-Instruct": 289,
+            "Qwen3-8B": 207,
+            "cogito-v1-preview-llama-8B": 121,
+            "gemma-2-9b-it": 234,
+            "glm-4-9b-chat": 231,
+            "granite-3.3-8b-instruct": 16,
+            "internlm3-8b-instruct": 70
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.6354,
+            "test_quality": 0.5693112163105322,
+            "test_cost": 0.0004463514094188679,
+            "delta_vs_mix_pp": 9.286,
+            "ci95_vs_mix_pp": [
+              7.625,
+              10.943
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.030888761903359808,
+          "test_quality": 0.6818389752973467,
+          "test_cost": 0.0004915709512088284,
+          "retained_vs_ref": 0.9783393501805054,
+          "savings_vs_ref": 0.5676037260463092,
+          "delta_vs_ref_pp": -1.51,
+          "ci95_vs_ref_pp": [
+            -3.294,
+            0.275
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 9,
+            "DeepSeek-R1-0528-Qwen3-8B": 197,
+            "DeepSeek-R1-Distill-Qwen-7B": 5,
+            "Fin-R1": 182,
+            "GLM-Z1-9B-0414": 270,
+            "Intern-S1-mini": 26,
+            "Llama-3.1-8B-Instruct": 24,
+            "Llama-3.1-8B-UltraMedical": 65,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+            "MiniCPM4.1-8B": 18,
+            "NVIDIA-Nemotron-Nano-9B-v2": 368,
+            "Qwen2.5-Coder-7B-Instruct": 229,
+            "Qwen3-8B": 240,
+            "cogito-v1-preview-llama-8B": 104,
+            "gemma-2-9b-it": 155,
+            "glm-4-9b-chat": 208,
+            "granite-3.3-8b-instruct": 20,
+            "internlm3-8b-instruct": 61
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.5411,
+            "test_quality": 0.581969381444515,
+            "test_cost": 0.0005340546388915764,
+            "delta_vs_mix_pp": 9.987,
+            "ci95_vs_mix_pp": [
+              8.378,
+              11.594
+            ]
+          }
+        }
+      }
+    },
+    "v6_ensemble_best_cost": {
+      "budgets": {
+        "25pct": {
+          "validation_budget": 0.00026508429110504763,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.8018,
+            "test_quality": 0.546965277925603,
+            "test_cost": 0.00029152557635282527
+          },
+          "routing": {
+            "lambda": 0.08891699509847276,
+            "test_quality": 0.6189387008234217,
+            "test_cost": 0.00021537282714172197,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.8880866425992779,
+            "savings_vs_ref": 0.8105534760792017,
+            "shuffled_mix_quality": 0.5387569905470142,
+            "delta_vs_shuffled_pp": 8.018,
+            "ci95_vs_shuffled_pp": [
+              6.565,
+              9.471
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 12,
+              "DeepSeek-R1-0528-Qwen3-8B": 9,
+              "DeepSeek-R1-Distill-Qwen-7B": 2,
+              "Fin-R1": 108,
+              "GLM-Z1-9B-0414": 68,
+              "Llama-3.1-8B-Instruct": 34,
+              "Llama-3.1-8B-UltraMedical": 107,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 9,
+              "NVIDIA-Nemotron-Nano-9B-v2": 229,
+              "Qwen2.5-Coder-7B-Instruct": 433,
+              "Qwen3-8B": 112,
+              "cogito-v1-preview-llama-8B": 161,
+              "gemma-2-9b-it": 513,
+              "glm-4-9b-chat": 280,
+              "granite-3.3-8b-instruct": 17,
+              "internlm3-8b-instruct": 92
+            },
+            "delta_vs_fixed_mix_pp": 7.197,
+            "ci95_vs_fixed_mix_pp": [
+              5.475,
+              8.867
+            ]
+          }
+        },
+        "50pct": {
+          "validation_budget": 0.0005301685822100953,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.472,
+            "test_quality": 0.5912504035232378,
+            "test_cost": 0.000598359030602049
+          },
+          "routing": {
+            "lambda": 0.030888761903359808,
+            "test_quality": 0.6818389752973467,
+            "test_cost": 0.0004915709512088284,
+            "test_within_budget": true,
+            "retained_vs_ref": 0.9783393501805054,
+            "savings_vs_ref": 0.5676037260463092,
+            "shuffled_mix_quality": 0.5883254202698868,
+            "delta_vs_shuffled_pp": 9.351,
+            "ci95_vs_shuffled_pp": [
+              7.983,
+              10.71
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 9,
+              "DeepSeek-R1-0528-Qwen3-8B": 197,
+              "DeepSeek-R1-Distill-Qwen-7B": 5,
+              "Fin-R1": 182,
+              "GLM-Z1-9B-0414": 270,
+              "Intern-S1-mini": 26,
+              "Llama-3.1-8B-Instruct": 24,
+              "Llama-3.1-8B-UltraMedical": 65,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+              "MiniCPM4.1-8B": 18,
+              "NVIDIA-Nemotron-Nano-9B-v2": 368,
+              "Qwen2.5-Coder-7B-Instruct": 229,
+              "Qwen3-8B": 240,
+              "cogito-v1-preview-llama-8B": 104,
+              "gemma-2-9b-it": 155,
+              "glm-4-9b-chat": 208,
+              "granite-3.3-8b-instruct": 20,
+              "internlm3-8b-instruct": 61
+            },
+            "delta_vs_fixed_mix_pp": 9.059,
+            "ci95_vs_fixed_mix_pp": [
+              7.466,
+              10.655
+            ]
+          }
+        },
+        "75pct": {
+          "validation_budget": 0.0007952528733151428,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.1421,
+            "test_quality": 0.6355355291208725,
+            "test_cost": 0.0009051924848512726
+          },
+          "routing": {
+            "lambda": 0.016379096257361822,
+            "test_quality": 0.7083714547118024,
+            "test_cost": 0.0007318244753169099,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.016409583196587,
+            "savings_vs_ref": 0.35627161137778895,
+            "shuffled_mix_quality": 0.6099490310543096,
+            "delta_vs_shuffled_pp": 9.842,
+            "ci95_vs_shuffled_pp": [
+              8.502,
+              11.163
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 6,
+              "DeepSeek-R1-0528-Qwen3-8B": 377,
+              "DeepSeek-R1-Distill-Qwen-7B": 12,
+              "Fin-R1": 181,
+              "GLM-Z1-9B-0414": 308,
+              "Intern-S1-mini": 39,
+              "Llama-3.1-8B-Instruct": 17,
+              "Llama-3.1-8B-UltraMedical": 26,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 8,
+              "MiniCPM4.1-8B": 42,
+              "NVIDIA-Nemotron-Nano-9B-v2": 337,
+              "Qwen2.5-Coder-7B-Instruct": 137,
+              "Qwen3-8B": 310,
+              "cogito-v1-preview-llama-8B": 78,
+              "gemma-2-9b-it": 85,
+              "glm-4-9b-chat": 164,
+              "granite-3.3-8b-instruct": 20,
+              "internlm3-8b-instruct": 39
+            },
+            "delta_vs_fixed_mix_pp": 7.284,
+            "ci95_vs_fixed_mix_pp": [
+              5.607,
+              8.954
+            ]
+          }
+        },
+        "100pct": {
+          "validation_budget": 0.0010603371644201905,
+          "used_ucb": true,
+          "fixed_mix": {
+            "arms": [
+              "Qwen3-8B",
+              "Qwen3-8B"
+            ],
+            "first_weight": 1.0,
+            "test_quality": 0.6969350411710887,
+            "test_cost": 0.0011368528843092554
+          },
+          "routing": {
+            "lambda": 0.005119024770832525,
+            "test_quality": 0.7140896614821592,
+            "test_cost": 0.0009503228747187541,
+            "test_within_budget": true,
+            "retained_vs_ref": 1.0246143747948804,
+            "savings_vs_ref": 0.16407576755530318,
+            "shuffled_mix_quality": 0.6233847766163952,
+            "delta_vs_shuffled_pp": 9.07,
+            "ci95_vs_shuffled_pp": [
+              7.805,
+              10.304
+            ],
+            "choices": {
+              "DeepHermes-3-Llama-3-8B-Preview": 4,
+              "DeepSeek-R1-0528-Qwen3-8B": 597,
+              "DeepSeek-R1-Distill-Qwen-7B": 23,
+              "Fin-R1": 157,
+              "GLM-Z1-9B-0414": 251,
+              "Intern-S1-mini": 50,
+              "Llama-3.1-8B-Instruct": 10,
+              "Llama-3.1-8B-UltraMedical": 14,
+              "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+              "MiniCPM4.1-8B": 100,
+              "NVIDIA-Nemotron-Nano-9B-v2": 277,
+              "Qwen2.5-Coder-7B-Instruct": 91,
+              "Qwen3-8B": 342,
+              "cogito-v1-preview-llama-8B": 63,
+              "gemma-2-9b-it": 48,
+              "glm-4-9b-chat": 120,
+              "granite-3.3-8b-instruct": 15,
+              "internlm3-8b-instruct": 19
+            },
+            "delta_vs_fixed_mix_pp": 1.715,
+            "ci95_vs_fixed_mix_pp": [
+              0.091,
+              3.339
+            ]
+          }
+        }
+      },
+      "quality_targets": {
+        "ret_98pct": {
+          "lambda": 0.04241854659434246,
+          "test_quality": 0.6621683440073193,
+          "test_cost": 0.0003786994051425548,
+          "retained_vs_ref": 0.9501148670823761,
+          "savings_vs_ref": 0.6668879409382419,
+          "delta_vs_ref_pp": -3.477,
+          "ci95_vs_ref_pp": [
+            -5.352,
+            -1.624
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 11,
+            "DeepSeek-R1-0528-Qwen3-8B": 131,
+            "DeepSeek-R1-Distill-Qwen-7B": 3,
+            "Fin-R1": 174,
+            "GLM-Z1-9B-0414": 223,
+            "Intern-S1-mini": 17,
+            "Llama-3.1-8B-Instruct": 33,
+            "Llama-3.1-8B-UltraMedical": 78,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 3,
+            "MiniCPM4.1-8B": 9,
+            "NVIDIA-Nemotron-Nano-9B-v2": 336,
+            "Qwen2.5-Coder-7B-Instruct": 289,
+            "Qwen3-8B": 207,
+            "cogito-v1-preview-llama-8B": 121,
+            "gemma-2-9b-it": 234,
+            "glm-4-9b-chat": 231,
+            "granite-3.3-8b-instruct": 16,
+            "internlm3-8b-instruct": 70
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.6354,
+            "test_quality": 0.5693112163105322,
+            "test_cost": 0.0004463514094188679,
+            "delta_vs_mix_pp": 9.286,
+            "ci95_vs_mix_pp": [
+              7.625,
+              10.943
+            ]
+          }
+        },
+        "ret_99pct": {
+          "lambda": 0.030888761903359808,
+          "test_quality": 0.6818389752973467,
+          "test_cost": 0.0004915709512088284,
+          "retained_vs_ref": 0.9783393501805054,
+          "savings_vs_ref": 0.5676037260463092,
+          "delta_vs_ref_pp": -1.51,
+          "ci95_vs_ref_pp": [
+            -3.294,
+            0.275
+          ],
+          "choices": {
+            "DeepHermes-3-Llama-3-8B-Preview": 9,
+            "DeepSeek-R1-0528-Qwen3-8B": 197,
+            "DeepSeek-R1-Distill-Qwen-7B": 5,
+            "Fin-R1": 182,
+            "GLM-Z1-9B-0414": 270,
+            "Intern-S1-mini": 26,
+            "Llama-3.1-8B-Instruct": 24,
+            "Llama-3.1-8B-UltraMedical": 65,
+            "Llama-3.1-Nemotron-Nano-8B-v1": 5,
+            "MiniCPM4.1-8B": 18,
+            "NVIDIA-Nemotron-Nano-9B-v2": 368,
+            "Qwen2.5-Coder-7B-Instruct": 229,
+            "Qwen3-8B": 240,
+            "cogito-v1-preview-llama-8B": 104,
+            "gemma-2-9b-it": 155,
+            "glm-4-9b-chat": 208,
+            "granite-3.3-8b-instruct": 20,
+            "internlm3-8b-instruct": 61
+          },
+          "matched_fixed_mix": {
+            "arms": [
+              "gemma-2-9b-it",
+              "NVIDIA-Nemotron-Nano-9B-v2"
+            ],
+            "first_weight": 0.5411,
+            "test_quality": 0.581969381444515,
+            "test_cost": 0.0005340546388915764,
+            "delta_vs_mix_pp": 9.987,
+            "ci95_vs_mix_pp": [
+              8.378,
+              11.594
+            ]
+          }
+        }
+      }
+    }
+  }
+}

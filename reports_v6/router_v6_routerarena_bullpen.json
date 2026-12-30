@@ -1,0 +1,33 @@
+{
+  "n_probe": 300,
+  "n_eval": 6102,
+  "intercept_bias_30b_80b_235b": [
+    0.0194,
+    -0.0218,
+    -0.0064
+  ],
+  "lambda_selected": 0.13635882936567062,
+  "always_235b": {
+    "score": 0.6791,
+    "cost_1k": 0.0535
+  },
+  "always_30b": {
+    "score": 0.6228,
+    "cost_1k": 0.0486
+  },
+  "v6_live_tariff_bullpen300": {
+    "score": 0.6603,
+    "cost_1k": 0.0518,
+    "delta_vs_235b_pp": -1.875,
+    "ci95_vs_235b_pp": [
+      -2.496,
+      -1.278
+    ],
+    "cost_saved_vs_235b_pct": 3.28,
+    "counts": {
+      "30b": 2632,
+      "80b": 0,
+      "235b": 3470
+    }
+  }
+}

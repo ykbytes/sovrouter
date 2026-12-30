@@ -27,7 +27,7 @@ csv.field_size_limit(min(sys.maxsize, 100_000_000))
 from datasets import load_dataset
 from huggingface_hub import HfApi, hf_hub_download
 
-DATA_DIR = Path("/home/yakdhane/sovrouter/data_v5")
+DATA_DIR = Path(__file__).resolve().parents[2] / "data_v5"
 SEED = 1337
 _WS = re.compile(r"\s+")
 

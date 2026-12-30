@@ -52,6 +52,16 @@ pub struct McpShieldGuardV2 {
     pub schema: String,
     pub encoder_repo: String,
     pub encoder_onnx: String,
+    #[serde(default)]
+    pub encoder_sha256: Option<String>,
+    #[serde(default)]
+    pub tokenizer_sha256: Option<String>,
+    #[serde(default)]
+    pub requires_encoder: bool,
+    /// When true, the ONNX graph directly outputs combined neural logit `[B]` (GuardV3 `mmBERT-small`
+    /// dual global + token-evidence ONNX) instead of requiring an external MLP head in JSON.
+    #[serde(default)]
+    pub direct_logit_onnx: bool,
     pub max_len: usize,
     pub stride: usize,
     pub max_windows: usize,
@@ -154,18 +164,19 @@ impl McpShieldGuardV2 {
         let h1 = art.mlp.w1.len();
         let h2 = art.mlp.w2.len();
         let in_dim = art.mlp.w1.first().map(|r| r.len()).unwrap_or(0);
-        if h1 == 0
-            || h2 == 0
-            || in_dim <= 12
-            || art.mlp.b1.len() != h1
-            || art.mlp.ln1_w.len() != h1
-            || art.mlp.ln1_b.len() != h1
-            || art.mlp.w1.iter().any(|r| r.len() != in_dim)
-            || art.mlp.b2.len() != h2
-            || art.mlp.ln2_w.len() != h2
-            || art.mlp.ln2_b.len() != h2
-            || art.mlp.w2.iter().any(|r| r.len() != h1)
-            || art.mlp.w3.len() != h2
+        if !art.direct_logit_onnx
+            && (h1 == 0
+                || h2 == 0
+                || in_dim <= 12
+                || art.mlp.b1.len() != h1
+                || art.mlp.ln1_w.len() != h1
+                || art.mlp.ln1_b.len() != h1
+                || art.mlp.w1.iter().any(|r| r.len() != in_dim)
+                || art.mlp.b2.len() != h2
+                || art.mlp.ln2_w.len() != h2
+                || art.mlp.ln2_b.len() != h2
+                || art.mlp.w2.iter().any(|r| r.len() != h1)
+                || art.mlp.w3.len() != h2)
         {
             return Err(EncoderError::Artifact(
                 "MCPShield Guard v2 MLP tensor dimension mismatch".into(),
@@ -259,9 +270,45 @@ impl McpShieldGuardV2 {
         out
     }
 
+    /// Legacy artifacts bind the encoder using known runtime outputs.
+    pub fn verify_encoder(&self, encoder: &OnnxEncoder) -> Result<(), EncoderError> {
+        match (&self.encoder_sha256, &self.tokenizer_sha256) {
+            (Some(onnx), Some(tokenizer))
+                if onnx == &encoder.onnx_sha256 && tokenizer == &encoder.tokenizer_sha256 => {}
+            (None, None) => {}
+            _ => {
+                return Err(EncoderError::Artifact(
+                    "guard encoder or tokenizer SHA-256 does not match the artifact".into(),
+                ));
+            }
+        }
+        if self.parity_fixture.is_empty() {
+            return Err(EncoderError::Artifact("guard encoder verification requires parity fixtures".into()));
+        }
+        for row in &self.parity_fixture {
+            let prediction = self.inspect(&row.text, Some(encoder))?;
+            let logit = prediction.mlp_logit.unwrap_or(f64::NAN);
+            if !logit.is_finite()
+                || !row.expected_mlp_logit.is_finite()
+                || (logit - row.expected_mlp_logit).abs() > 1e-4
+                || !prediction.probability.is_finite()
+                || !row.expected_prob.is_finite()
+                || (prediction.probability - row.expected_prob).abs() > 1e-4
+            {
+                return Err(EncoderError::Artifact(
+                    "guard encoder or tokenizer does not match the artifact parity fixtures".into(),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Runs full L1 canonicalizer + optional ONNX sliding-window max-chunk MLP + lexical TF-IDF +
     /// Platt calibration + 2-tier conformal thresholds (`Allow` / `Review` / `Block`).
     pub fn inspect(&self, raw_text: &str, encoder: Option<&OnnxEncoder>) -> Result<GuardPrediction, EncoderError> {
+        if encoder.is_none() && self.requires_encoder {
+            return Err(EncoderError::Artifact("this guard requires its calibrated ONNX encoder".into()));
+        }
         let can = canonicalize(raw_text);
         let mut comb = can.cleaned_text.clone();
         if !can.decoded_previews.is_empty() {
@@ -279,22 +326,31 @@ impl McpShieldGuardV2 {
         let lex_logit = self.lexical_logit(&comb);
 
         let (mlp_logit, prob, mode, tau_b, tau_r) = if let Some(enc) = encoder {
-            let win_embs =
-                enc.encode_sliding_windows(&comb, self.max_len, self.stride, self.max_windows)?;
-            let expected_dim = self.expected_emb_dim();
-            if win_embs.iter().any(|we| we.len() != expected_dim) {
-                return Err(EncoderError::Artifact(format!(
-                    "guard encoder embedding dim mismatch: expected {expected_dim}, got {}",
-                    win_embs.first().map(|v| v.len()).unwrap_or(0)
-                )));
-            }
-            let mut max_lg = f64::NEG_INFINITY;
-            for we in &win_embs {
-                let lg = self.mlp_window_logit(we, &struct12);
-                if lg > max_lg {
-                    max_lg = lg;
+            let max_lg = if self.direct_logit_onnx {
+                enc.score_sliding_windows_direct(&comb, self.max_len, self.stride, self.max_windows)?
+            } else {
+                let win_embs = enc.encode_sliding_windows(
+                    &comb,
+                    self.max_len,
+                    self.stride,
+                    self.max_windows,
+                )?;
+                let expected_dim = self.expected_emb_dim();
+                if win_embs.iter().any(|we| we.len() != expected_dim) {
+                    return Err(EncoderError::Artifact(format!(
+                        "guard encoder embedding dim mismatch: expected {expected_dim}, got {}",
+                        win_embs.first().map(|v| v.len()).unwrap_or(0)
+                    )));
                 }
-            }
+                let mut best = f64::NEG_INFINITY;
+                for we in &win_embs {
+                    let lg = self.mlp_window_logit(we, &struct12);
+                    if lg > best {
+                        best = lg;
+                    }
+                }
+                best
+            };
             let z = self.ensemble_alpha_mlp * max_lg + (1.0 - self.ensemble_alpha_mlp) * lex_logit;
             let mut p = sigmoid(self.platt_a * z + self.platt_b);
             if can.tag_chars_found > 0 || can.bidi_chars_found > 0 {

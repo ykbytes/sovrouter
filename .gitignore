@@ -25,3 +25,4 @@
 *.swp
 .vscode/
 .idea/
+models_v6/tokenizer.json

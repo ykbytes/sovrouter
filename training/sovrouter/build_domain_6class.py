@@ -11,7 +11,7 @@ from typing import Dict, List, Set
 
 from datasets import load_dataset
 
-OUT_DIR = Path("/home/yakdhane/sovrouter/data_v5/domain_6class")
+OUT_DIR = Path(__file__).resolve().parents[2] / "data_v5/domain_6class"
 SEED = 1337
 
 DATASET_TO_DOMAIN = {
@@ -73,7 +73,7 @@ def main() -> None:
     # 1. Pull strictly from LLMRouterBench TRAIN splits (never touch val/test!) for coding, science_math, reasoning, general_qa
     rng = random.Random(SEED)
     for pool in ("flagship_13", "local_8b"):
-        tr_p = Path(f"/home/yakdhane/sovrouter/data_v5/{pool}/train.jsonl")
+        tr_p = Path(__file__).resolve().parents[2] / "data_v5" / pool / "train.jsonl"
         if not tr_p.exists():
             continue
         with open(tr_p, "r", encoding="utf-8") as fh:

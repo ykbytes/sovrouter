@@ -4,6 +4,8 @@ use crate::features::cheap_struct8;
 use ort::environment::Environment;
 use ort::session::Session;
 use ort::value::Tensor;
+use sha2::{Digest, Sha256};
+use std::fs::File;
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 use thiserror::Error;
@@ -30,10 +32,18 @@ fn shared_ort_env() -> Result<&'static Environment, EncoderError> {
     }
 }
 
+fn file_sha256(path: &Path) -> Result<String, EncoderError> {
+    let mut digest = Sha256::new();
+    std::io::copy(&mut File::open(path)?, &mut digest)?;
+    Ok(format!("{:x}", digest.finalize()))
+}
+
 /// Real compiled ONNX Runtime (`ort`) + HuggingFace `tokenizers` Transformer encoder.
 /// Supports both BERT/Arctic (`[CLS]`/`[SEP]` + `token_type_ids`) and XLM-R/Granite
 /// (`<s>`/`</s>`, no `token_type_ids`) automatically.
 pub struct OnnxEncoder {
+    pub(crate) onnx_sha256: String,
+    pub(crate) tokenizer_sha256: String,
     session: Mutex<Session>,
     tokenizer: Tokenizer,
     has_token_type_ids: bool,
@@ -52,6 +62,8 @@ impl OnnxEncoder {
         max_len: usize,
         intra_threads: usize,
     ) -> Result<Self, EncoderError> {
+        let onnx_sha256 = file_sha256(onnx_path.as_ref())?;
+        let tokenizer_sha256 = file_sha256(tokenizer_path.as_ref())?;
         let env = shared_ort_env()?;
         let mut tok = Tokenizer::from_file(tokenizer_path.as_ref())
             .map_err(|e| EncoderError::Tokenizer(e.to_string()))?;
@@ -72,18 +84,33 @@ impl OnnxEncoder {
             .inputs()
             .iter()
             .any(|i| i.name() == "token_type_ids");
-        let bos_id = tok
-            .token_to_id("[CLS]")
-            .or_else(|| tok.token_to_id("<s>"));
-        let eos_id = tok
-            .token_to_id("[SEP]")
-            .or_else(|| tok.token_to_id("</s>"));
+        // Derive BOS/EOS directly from the tokenizer's configured post-processor so normal vocab
+        // tokens like HTML `<s>`/`</s>` in Gemma-2/mmBERT never shadow `<bos>`/`<eos>`.
+        let empty_specials: Vec<u32> = tok
+            .encode("", true)
+            .map(|e| e.get_ids().to_vec())
+            .unwrap_or_default();
+        let (bos_id, eos_id) = if empty_specials.len() >= 2 {
+            (Some(empty_specials[0]), Some(*empty_specials.last().unwrap()))
+        } else {
+            let b = tok
+                .token_to_id("<bos>")
+                .or_else(|| tok.token_to_id("[CLS]"))
+                .or_else(|| tok.token_to_id("<s>"));
+            let e = tok
+                .token_to_id("<eos>")
+                .or_else(|| tok.token_to_id("[SEP]"))
+                .or_else(|| tok.token_to_id("</s>"));
+            (b, e)
+        };
         let pad_id = tok
-            .token_to_id("[PAD]")
-            .or_else(|| tok.token_to_id("<pad>"))
+            .token_to_id("<pad>")
+            .or_else(|| tok.token_to_id("[PAD]"))
             .unwrap_or(0);
 
         Ok(Self {
+            onnx_sha256,
+            tokenizer_sha256,
             session: Mutex::new(session),
             tokenizer: tok,
             has_token_type_ids,
@@ -300,5 +327,90 @@ impl OnnxEncoder {
             out.push(self.run_batch(&[seq])?.remove(0));
         }
         Ok(out)
+    }
+
+    /// Runs a direct-logit ONNX guard (e.g., GuardV3 `mmBERT-small` dual global+token-evidence ONNX
+    /// whose first output is 1D `[B]` combined logit) over sliding windows and returns the max logit.
+    pub fn score_sliding_windows_direct(
+        &self,
+        text: &str,
+        max_len: usize,
+        stride: usize,
+        max_windows: usize,
+    ) -> Result<f64, EncoderError> {
+        let bounded = Self::bounded_head_tail(text);
+        let enc = self
+            .tokenizer
+            .encode(bounded.as_ref(), false)
+            .map_err(|e| EncoderError::Tokenizer(e.to_string()))?;
+        let raw_ids = enc.get_ids();
+        let inner = max_len.saturating_sub(2).max(1);
+        let step = stride.max(1);
+        let max_w = max_windows.max(1);
+
+        let chunks: Vec<&[u32]> = if raw_ids.len() <= inner {
+            vec![raw_ids]
+        } else {
+            let mut starts: Vec<usize> = (0..=raw_ids.len().saturating_sub(inner))
+                .step_by(step)
+                .collect();
+            if starts.is_empty() {
+                starts.push(0);
+            }
+            if starts.last().copied().unwrap_or(0) + inner < raw_ids.len() {
+                starts.push(raw_ids.len() - inner);
+            }
+            if starts.len() > max_w {
+                let n = starts.len();
+                let mut picked = Vec::with_capacity(max_w);
+                for k in 0..max_w {
+                    let idx = if max_w == 1 {
+                        0
+                    } else {
+                        ((k as f64) * ((n - 1) as f64) / ((max_w - 1) as f64)).floor() as usize
+                    };
+                    picked.push(starts[idx.min(n - 1)]);
+                }
+                starts = picked;
+            }
+            starts
+                .into_iter()
+                .map(|s| &raw_ids[s..(s + inner).min(raw_ids.len())])
+                .collect()
+        };
+
+        let mut max_logit = f64::NEG_INFINITY;
+        for c in chunks {
+            let seq = self.wrap_special(c);
+            let ml = seq.len().max(1);
+            let ids: Vec<i64> = seq.iter().map(|&t| t as i64).collect();
+            let mask = vec![1i64; ml];
+            let t_ids = Tensor::from_array(([1usize, ml], ids))
+                .map_err(|e| EncoderError::Ort(e.to_string()))?;
+            let t_mask = Tensor::from_array(([1usize, ml], mask))
+                .map_err(|e| EncoderError::Ort(e.to_string()))?;
+            let mut guard = self
+                .session
+                .lock()
+                .map_err(|_| EncoderError::Ort("session mutex poisoned".into()))?;
+            let outputs = guard
+                .run(ort::inputs![
+                    "input_ids" => t_ids,
+                    "attention_mask" => t_mask,
+                ])
+                .map_err(|e| EncoderError::Ort(e.to_string()))?;
+            let (_shape, data) = outputs[0]
+                .try_extract_tensor::<f32>()
+                .map_err(|e| EncoderError::Ort(e.to_string()))?;
+            let val = data
+                .first()
+                .copied()
+                .ok_or_else(|| EncoderError::Ort("empty direct-logit ONNX output".into()))?
+                as f64;
+            if val > max_logit {
+                max_logit = val;
+            }
+        }
+        Ok(max_logit)
     }
 }

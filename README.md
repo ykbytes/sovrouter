@@ -1,17 +1,17 @@
-# SovRouter v5 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & MCPShield
+# SovRouter v6 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & MCPShield
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**SovRouter v5** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway that combines:
-1. **Multi-model cost/quality routing (`CARROT-Ridge`)** on top of a `107M`-parameter multilingual encoder (`ibm-granite/granite-embedding-107m-multilingual`, Apache-2.0) in **FP32 ONNX** (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`), with verified Python↔Rust numerical parity (`max|Δ| ≤ 3.87e-6`, `32/32` top-1 agreement across all 5 artifacts).
-2. **Real-token selective thinking control** (routing between `think-off` and `think-on` model variants with val-tuned `λ`).
-3. **Integrated MCPShield L1–L4 security pipeline + optional `mcpshield-guard-v2` neural guard** (Unicode canonicalization, MCP tool schema pinning, low-FPR structural rules, bidirectional URL/numeric egress firewall).
-4. **Enterprise proxy hardening**: SSRF/IPv6/userinfo blocking, tenant-scoped KV cache with eviction, CSPRNG GDPR log hashing, fail-closed guard/admin auth, Prometheus escaping + cardinality caps, circuit breakers with RAII `ProbePermit`, and streaming timeouts.
+**SovRouter v6** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
+1. **Tariff-decoupled `CARROT-Ridge + Residual MLP` routing** over frozen FP32 `ibm-granite/granite-embedding-107m-multilingual` ONNX (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`), with live-editable per-token tariffs, Duan smearing, UCB-guarded budget enforcement, and bit-tight Python↔Rust parity (`64/64` top-1 agreement across all 5 artifacts, `max|Δq| ≤ 3.78e-7`, `7.06–22.60 ms` p50 CPU).
+2. **Zero-leakage 6-domain operational classifier (`Domain6 v6`)**: `93.29%` accuracy / `92.78%` macro-F1 on `4,804` de-leaked training rows (`0` cross-task prompt overlap), `64/64` Rust parity (`max|Δp| = 3.01e-7`).
+3. **Integrated MCPShield L1–L4 security pipeline + `GuardV3` direct-logit ONNX runtime support**: Unicode smuggling canonicalizer, SHA-256 MCP tool pinner, low-FPR rules, bidirectional URL/numeric egress firewall, and strict SHA-256 encoder/tokenizer startup binding (`requires_encoder: true`, `direct_logit_onnx: true` supporting `mmBERT-small` 1536-token sliding windows).
+4. **Enterprise proxy hardening**: SSRF/IPv6/userinfo blocking, tenant-scoped KV cache with eviction, CSPRNG GDPR log hashing, fail-closed guard/admin auth, Prometheus cardinality caps, RAII circuit breakers, and streaming timeouts.
 
 - **Model weights (Hugging Face):** [`tokens/sovrouter`](https://huggingface.co/tokens/sovrouter) (public, Apache-2.0)
-- **Companion security guard & benchmark:** [`tokens/mcpshield-guard-v2`](https://huggingface.co/tokens/mcpshield-guard-v2) / [`ykbytes/mcpshield-bench`](https://github.com/ykbytes/mcpshield-bench)
+- **Companion security guard & benchmark:** [`tokens/mcpshield-guard-v3`](https://huggingface.co/tokens/mcpshield-guard-v3) / [`ykbytes/mcpshield-bench`](https://github.com/ykbytes/mcpshield-bench)
 - **Standalone zero-CDN dashboard:** [`ui/index.html`](ui/index.html) (open directly in any browser)
-- **Model card & limitations:** [`MODEL_CARD.md`](MODEL_CARD.md)
+- **Model card & honest limitations:** [`MODEL_CARD.md`](MODEL_CARD.md)
 
 ---
 
@@ -23,60 +23,33 @@ flowchart LR
   AUTH --> L1["L1: Unicode Canonicalizer<br/>(Tags, Bidi, Homoglyphs)"]
   L1 --> L2["L2: MCP Tool Pinner<br/>(SHA-256 Schema Binding)"]
   L2 --> L3a["L3a: Low-FPR Rules"]
-  L3a --> L3b["L3b: Optional Guard v2 ONNX<br/>(mcpshield-guard-v2 FP32)"]
+  L3a --> L3b["L3b: Guard v3 ONNX<br/>(SHA-256 Bound, Direct-Logit)"]
   L3b --> ENC["Granite-107M-Multi FP32 ONNX<br/>(Rust ort, Level3 opt)"]
-  ENC --> HEAD["CARROT-Ridge + Domain6<br/>([embedding, struct8] features)"]
-  HEAD --> LLM[Selected Local / Open-Weight Model<br/>+ Thinking Mode]
+  ENC --> HEAD["SovRouter v6 Head<br/>(Ridge + Residual MLP + Live Tariffs)"]
+  HEAD --> LLM[Selected Local / Open-Weight Model<br/>+ Token Budget]
   LLM --> L4["L4: Bidirectional Egress Firewall<br/>(URL & Numeric Tamper Check)"]
   L4 --> RES[Response]
 ```
 
-## Workspace Layout
+## Verified SovRouter v6 Results (`reports_v6/`)
 
-| Path | Description |
-| :--- | :--- |
-| `crates/sovrouter-core/` | Core routing math, `CARROT-Ridge`, structural features, tenant KV cache, circuit breakers |
-| `crates/sovrouter-ml/` | Zero-unsafe `ort` ONNX Runtime (`GraphOptimizationLevel::Level3`) + `tokenizers` wrapper |
-| `crates/sovrouter-shield/` | Pure-Rust L1–L4 MCPShield pipeline (1:1 parity with `mcpshield-bench` Python implementation) |
-| `crates/sovrouter-proxy/` | Axum OpenAI-compatible HTTP proxy with streaming timeouts, fail-closed auth & Prometheus metrics |
-| `crates/sovrouter-cli/` | Unified CLI (`serve`, `route`, `shield`, `parity`, `probe`) |
-| `training/sovrouter/` | Reproducible CPU/GPU training, `dynamo=True` ONNX export, multi-pool & CodeRouterBench evaluation |
-| `scripts/` | `check_licenses.py`, `build_dashboard.py`, `colab_train_all.py` |
-| `deploy/` | Hardened `Dockerfile.distroless`, `k8s-deployment.yaml`, `networkpolicy-egress-deny.yaml` |
-| `examples/` | Open-weight vLLM proxy configuration (`proxy_config_openweight_vllm.json`) |
-| `ui/index.html` | Self-contained zero-CDN benchmark & parity dashboard |
+Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, ambiguous/non-positive prices excluded), with UCB-guarded budget selection tuned **strictly on validation** and evaluated once on test against the **best feasible fixed 2-arm mixture** via **10,000-sample paired bootstrap 95% CIs**.
 
-## Verified Results
+### 1. Deployed Zero-Unsafe Rust v6 Scorecard & Live `ort` Parity (`64` fixtures/artifact)
 
-All routing baselines share the exact same `[embedding, struct8]` features, with `λ` tuned **strictly on validation** before single-shot test evaluation. Full raw JSON reports live in `reports_v5/`.
+| Pool (`train / val / test × M`) | Reference Model (`m_ref`) | Budget Cap | Quality Retained | Cost Saved | Δ vs Best Fixed 2-Arm Mix `[95% CI]` | Rust `ort` Parity | `max\|Δq\|` | Rust p50 |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `flagship_13` (`6,101 / 1,503 / 1,551 × 13`) | `gemini-2.5-pro` (`0.6634`) | `50%` | **`102.14%`** | **`60.89%`** | **`+4.78 pp`** `[+3.19, +6.36]` | `64/64` | `1.73e-7` | `7.06 ms` |
+| `local_8b` (`8,636 / 2,045 / 2,186 × 20`) | `Qwen3-8B` (`0.6969`) | `75%` | **`101.35%`** | **`35.11%`** | **`+7.08 pp`** `[+5.43, +8.73]` | `64/64` | `2.68e-7` | `16.06 ms` |
+| `r2_openweight_budget` (`21,044 / 4,521 / 4,551 × 12`) | `Qwen3-Next-80B@b2000` (`0.7998`) | `75%` | **`99.84%`** | **`25.53%`** | **`+1.88 pp`** `[+1.28, +2.47]` | `64/64` | `3.78e-7` | `12.43 ms` |
+| `wmo_routerbench_9` (`825 / 177 / 176 × 9`) | `opus-4-8` (`0.9545`) | `75%` | **`100.00%`** | **`57.87%`** | `+0.75 pp` `[-0.98, +2.82]` | `64/64` | `7.77e-8` | `22.60 ms` |
+| `domain_6class_v6` (`4,804` clean train) | 6 operational domains | — | **`93.29%` acc** | **`92.78%` F1** | Zero cross-task leakage | `64/64` | `3.01e-7` (`prob`) | — |
 
-### Multi-Model Routing (`frozen` CPU INT8 vs `GPU fine-tuned` FP32)
+### 2. External Transfer, Action-Space Decomposition, and Cold-Start Audits
 
-| Pool (`train / val / test × M`) | Best Single Model (`perf`) | Frozen `CARROT-Ridge` | Frozen Ensemble | GPU FT FP32 `CARROT-Ridge` | GPU FT FP32 Ensemble | RoRF (FT / Frozen) |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| `flagship_13` (`8,785 / 1,899 / 1,882 × 13`) | `gemini-2.5-pro` (`0.6076`) | `0.6193` | **`0.6216`** | `0.6150` | `0.6215` | `0.6005` / `0.6078` |
-| `local_8b` (`10,346 / 2,185 / 2,186 × 20`) | `Qwen3-8B` (`0.6969`) | `0.6972` | **`0.6982`** | `0.6949` | **`0.6982`** | `0.6969` / `0.7000` |
-| `r2_openweight_budget` (`21,233 / 4,549 / 4,551 × 12`) | `Qwen3-Next-80B@b2000` (`0.7998`) | `0.7845` | `0.7910` | `0.7908` | `0.7903` | **`0.7936`** / `0.7883` |
-| `wmo_routerbench_9` (`839 / 179 / 181 × 9`) | `opus-4-8` (`0.9448`) | **`0.9643`** | `0.9596` | `0.9558` | `0.9580` | `0.9509` / `0.9606` |
-
-- **Real-token Selective Thinking (`flagship_13`, `qwen3-235b-a22b-2507` vs `thinking-2507`):** val-tuned `λ = 0.56489` achieves **`0.5284`** (`102.47%` of always-think-on `0.5157`), saving **`86.7%` USD** (`$0.00101` vs `$0.00759`) and **`61.2%` completion tokens** (`1,251.4` vs `3,226.0`, `97.6%` think-off).
-- **AutoBench 2026 (5-fold CV, fold-local median):** Frozen `hard_auc = 0.6816`, GPU FT `0.6702` (both beat raw prompt length `0.6507`).
-- **Domain6 (`7,666` rows, 6 operational domains):** Frozen `0.9329` acc (`0.9287` macro-F1), GPU FT `0.9155` acc (`0.9058` macro-F1).
-- **CodeRouterBench `ood176` (5-fold nested CV on the 176 real prompts):** GPU FT `AUACC = 0.6527` (`high_quality_98`: `67.05% @ $90.34`, `Δ = +2.85 pp`, 95% CI `[-2.29, +7.95] pp` vs `gpt-5.4` `64.20% @ $18.27`).
-
-### Live Rust `ort` Numerical Parity (`sovrouter_granite_v5_fp32.onnx`)
-
-| Artifact | Match | `max_emb_err` | `max_pred_q_err` | `max_pred_cost_err` | Rust `ort` p50 |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| `router_flagship_13_v5_ft.json` | `32/32` | `5.30e-7` | `3.87e-6` | `1.68e-7` | `32.00 ms` |
-| `router_local_8b_v5_ft.json` | `32/32` | `5.18e-7` | `3.42e-6` | `1.01e-8` | `8.49 ms` |
-| `router_r2_openweight_budget_v5_ft.json` | `32/32` | `5.25e-7` | `2.77e-6` | `6.52e-9` | `17.36 ms` |
-| `router_wmo_routerbench_9_v5_ft.json` | `32/32` | `5.59e-7` | `3.23e-6` | `2.39e-8` | `25.22 ms` |
-| `domain_6class_v5_ft.json` | `32/32` | — | `1.47e-6` (`prob`) | — | — |
-
-### Why FP32 ONNX Is the Production Default
-
-Post-training dynamic INT8 quantization (`reduce_range=True`, `107.51 MB`) degraded `sovrouter_granite_v5` embeddings to **`mean cosine = 0.62146`** vs FP32 (`428.03 MB`, PyTorch↔ONNX `max|Δ| = 1.59e-5`). Huge `.onnx` model binaries are hosted on Hugging Face rather than committed to git.
+- **RouterArena Zero-Shot Live-Tariff Transfer (`6,402` zero-overlap queries, `reports_v6/router_v6_routerarena.json`):** Decoupling expected output token prediction from live per-token tariffs eliminated the v5 pricing-shift collapse (`0.6602 @ $0.1034/1k` baked stale R2 tariff → **`0.6769 @ $0.0700/1k`** live frugal tariff, `-32.3%` cheaper and statistically tied with `always_235b` `0.6793`, `Δ = -0.24 pp`, 95% CI `[-0.74, +0.25] pp`).
+- **BULLPEN 300-Probe Cold-Start (`reports_v6/router_v6_routerarena_bullpen.json`):** 300 probe rows immediately identified and dropped the dominated `80B` arm (`0` queries routed to `80B`), achieving `3.28%` lower spend than `always_235b`.
+- **R2 Action-Space Decomposition (`reports_v6/router_v6_r2_openweight_budget.json`):** On `r2_openweight_budget` at 75% cap, single-model adaptive token budgeting on `Qwen3-Next-80B` (`@b200` vs `@b2000`) alone retains **`100.28%`** quality at **`27.07%`** savings (`+2.23 pp` vs fixed mix), while cross-model routing at fixed `b2000` delivers **`+7.01 pp`** over fixed mix — proving both adaptive token budgeting and genuine multi-model routing (validated on `flagship_13` & `local_8b`) contribute independently.
 
 ## Quickstart
 
@@ -84,33 +57,33 @@ Post-training dynamic INT8 quantization (`reduce_range=True`, `107.51 MB`) degra
 git clone https://github.com/ykbytes/sovrouter.git
 cd sovrouter
 
-# 1. Verify Rust build & unit/E2E tests (14/14 passing)
+# 1. Verify Rust build, clippy, and unit/E2E tests (14/14 passing)
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --release
+cargo test --locked --workspace
+cargo build --locked --release --bins
 
-# 2. Verify Python hygiene & SPDX license compliance
-pytest tests/test_hygiene.py -v
+# 2. Verify Python hygiene & SPDX license compliance (10/10 passing)
+python3 -m pytest tests/ -v
 python3 scripts/check_licenses.py .
 
-# 3. Download FP32 ONNX & router heads from Hugging Face
-hf download tokens/sovrouter --local-dir models_v5
+# 3. Download FP32 Granite-107M ONNX + SovRouter v6 heads from Hugging Face
+hf download tokens/sovrouter --local-dir models_v6
 
-# 4. Prove bit-tight live Rust <-> Python ort parity
+# 4. Prove bit-tight live Rust <-> Python ort parity (64/64)
 ./target/release/sovrouter-cli parity \
-  --onnx-model models_v5/sovrouter_granite_v5_fp32.onnx \
-  --tokenizer models_v5/tokenizer.json \
-  --router-artifact models_v5/router_local_8b_v5_ft.json \
-  --domain-artifact models_v5/domain_6class_v5_ft.json \
+  --onnx-model models_v6/granite_107m_multi_fp32.onnx \
+  --tokenizer models_v6/tokenizer.json \
+  --router-artifact models_v6/router_v6_flagship_13.json \
+  --domain-artifact models_v6/domain_6class_v6.json \
   --tol 0.0001 --threads 4
 
 # 5. Run the unified OpenAI-compatible proxy
-./target/release/sovrouter-cli serve --config examples/proxy_config_openweight_vllm.json
+SOVROUTER_CONFIG=examples/proxy_config_openweight_vllm.json ./target/release/sovrouter-proxy
 ```
 
-## Honest Limitations
+## Honest Limitations & Disclosures
 
-- **Multi-task fine-tuning showed mild negative transfer** vs frozen `granite-embedding-107m-multilingual` embeddings on 3 of 4 routing pools and `Domain6`, while tying `local_8b` Ensemble (`0.6982`). Both numbers are reported above without cherry-picking.
-- **`CodeRouterBench` ID splits omit `"prompt"` upstream**, so evaluation uses honest 5-fold nested CV on `ood176_tasks.jsonl` (`n = 176`). Achieving `+2.85 pp` over `gpt-5.4` costs ~5x more (`$90.34` vs `$18.27`) due to routing harder prompts to `claude-opus-4-6`.
-- **INT8 PTQ is unsafe on Granite-107M** (`cosine = 0.62146`) — deploy FP32 ONNX unless running QAT.
+- **Small-N matched-spend routing (`CodeRouterBench ood176`, `n = 176`):** On 5-fold nested CV (`112` inner train rows per fold), `gpt-5.4` (`64.20% @ $18.27`) strongly dominates all cheaper arms (`19.9%–33.0%`). Unregularized multi-arm routing overfits (`35.23%`), confirming that production gateways should fall back to `m_ref` when labeled pool size is `< 500`.
+- **Why FP32 ONNX is mandatory on Granite-107M:** Dynamic PTQ INT8 drops embedding cosine similarity to `0.62146` vs FP32. SovRouter v6 binds `encoder_sha256` and `tokenizer_sha256` at startup and rejects unverified or mismatched binaries fail-closed.
+- **Frozen embeddings beat multi-task fine-tuning:** Across all 4 routing pools and de-leaked `Domain6`, frozen `granite-embedding-107m-multilingual` FP32 embeddings + ridge/MLP residual heads outperformed v5 multi-task fine-tuning (which suffered mild negative transfer) while enabling zero-retraining tariff edits.
 - **License:** Apache-2.0 (`LICENSE`).

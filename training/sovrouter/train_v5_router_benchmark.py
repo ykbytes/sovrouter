@@ -82,6 +82,16 @@ def cheap_struct8(text: str, tok_count: int) -> np.ndarray:
     )
 
 
+def bounded_head_tail(text: str) -> str:
+    """Mirror the Rust encoder's UTF-8 byte limit while preserving character boundaries."""
+    raw = text.encode("utf-8")
+    if len(raw) <= 65_536:
+        return text
+    head = raw[:32_768].decode("utf-8", errors="ignore")
+    tail = raw[-32_768:].decode("utf-8", errors="ignore")
+    return head + "\n...\n" + tail
+
+
 class OnnxMultiWindowEncoder:
     """Exact multi-window ONNX encoder mirrored 1:1 by Rust `sovrouter-ml`."""
 
@@ -134,7 +144,7 @@ class OnnxMultiWindowEncoder:
         structs = np.zeros((len(texts), 8), dtype=np.float32)
         inner_cap = self.max_len - 2
         for i, raw in enumerate(texts):
-            enc = self.tok.encode(self.prefix + raw, add_special_tokens=False)
+            enc = self.tok.encode(self.prefix + bounded_head_tail(raw), add_special_tokens=False)
             raw_ids = enc.ids
             structs[i] = cheap_struct8(raw, len(raw_ids))
             w_start = len(windows)
