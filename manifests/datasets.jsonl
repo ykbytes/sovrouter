@@ -1,0 +1,7 @@
+{"repo_id": "NPULH/LLMRouterBench (flagship_13)", "license": "MIT", "role": "train_val_test", "rows": 12566, "models": 13}
+{"repo_id": "NPULH/LLMRouterBench (local_8b)", "license": "MIT", "role": "train_val_test", "rows": 14717, "models": 20}
+{"repo_id": "JiaqiXue/R2-Bench (r2_openweight_budget)", "license": "MIT", "role": "train_val_test", "rows": 30333, "models": 12}
+{"repo_id": "experiential-labs/wmo-routerbench-ours9", "license": "Apache-2.0", "role": "train_val_test", "rows": 1199, "models": 9}
+{"repo_id": "camel-ai/aiops + smoltrace-aiops-tasks + htunn/aiops-gemma (domain_6class_expanded)", "license": "Apache-2.0", "role": "train_val_test", "rows": 7666, "classes": 6}
+{"repo_id": "Lance1573/CodeRouterBench (ood176)", "license": "MIT", "role": "external_eval_only", "rows": 176, "models": 8}
+{"repo_id": "AutoBench/router-benchmark-2026-10", "license": "CC-BY-4.0", "role": "external_eval_only", "rows": 252, "models": 20}

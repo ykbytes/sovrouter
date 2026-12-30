@@ -1,26 +1,24 @@
 #![forbid(unsafe_code)]
-//! `sovrouter-cli` — real serve, replay (vs Always-Tier2), 1M-token bench, B2 parity, policy-lint, and K1..K9 certify CLI.
+//! `sovrouter-cli` — Unified CLI sharing the exact same server & ONNX runtime as `sovrouter-proxy`.
+//! Subcommands: `serve`, `route`, `shield`, `parity`, and `probe` (live BULLPEN model profiler).
 
 use clap::{Parser, Subcommand};
-use serde::{Deserialize, Serialize};
-use serde_json::json;
-use sovrouter_decision::{decide, BudgetEnforcer};
-use sovrouter_features::scan_full_prompt_safety;
-use sovrouter_proxy::{app, AppState, ProxyConfig};
-use sovrouter_sanitize::{compact_code_or_logs, drain3_collapse_logs, slice_head_tail_utf8};
-use sovrouter_stage0::{B6StackArtifact, TfidfLogregArtifact};
-use sovrouter_types::{PolicyConfig, Strictness};
-use std::fs;
+use serde_json::{Value, json};
+use sovrouter_ml::{CarrotRidgeRouter, Domain6Classifier, McpShieldGuardV2, OnnxEncoder};
+use sovrouter_proxy::{
+    AppState, MlBundle, ProxyConfig, ShieldRequest, compute_route_decision, run_shield_pipeline,
+    serve,
+};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[derive(Parser, Debug)]
 #[command(
     name = "sovrouter-cli",
     version,
-    about = "Sovereign Local-LLM ITOps/AIOps Router v2 CLI (zero-stub)"
+    about = "SovRouter v5 — Zero-Unsafe Rust ONNX AI Gateway & MCPShield CLI"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -29,592 +27,617 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Cmd {
-    /// Start the real OpenAI-compatible SSE routing proxy.
+    /// Start the unified OpenAI-compatible routing & MCPShield proxy (default 0.0.0.0:8080).
     Serve {
-        #[arg(long, default_value = "127.0.0.1:8088")]
-        listen: String,
-        #[arg(long, default_value = "http://127.0.0.1:8000")]
-        upstream: String,
+        /// Optional listen address (overrides SOVROUTER_LISTEN_ADDR).
         #[arg(long)]
-        b2: Option<PathBuf>,
+        listen: Option<String>,
+        /// Optional upstream URL (overrides SOVROUTER_UPSTREAM_URL).
         #[arg(long)]
-        b6: Option<PathBuf>,
+        upstream: Option<String>,
         #[arg(long)]
-        registry: Option<PathBuf>,
+        onnx_model: Option<PathBuf>,
+        #[arg(long)]
+        tokenizer: Option<PathBuf>,
+        #[arg(long)]
+        guard_onnx_model: Option<PathBuf>,
+        #[arg(long)]
+        guard_tokenizer: Option<PathBuf>,
+        #[arg(long)]
+        router_artifact: Option<PathBuf>,
+        #[arg(long)]
+        domain_artifact: Option<PathBuf>,
+        #[arg(long)]
+        guard_artifact: Option<PathBuf>,
+        #[arg(long, default_value_t = 4)]
+        threads: usize,
     },
-    /// Verify Python scikit-learn <-> Rust pure-Rust B2_tfidf_logreg numerical parity (<= 1e-5).
+    /// Run offline routing decision on a prompt using real ONNX + CARROT-Ridge + Domain6.
+    Route {
+        #[arg(long)]
+        prompt: String,
+        #[arg(long)]
+        onnx_model: PathBuf,
+        #[arg(long)]
+        tokenizer: PathBuf,
+        #[arg(long)]
+        router_artifact: PathBuf,
+        #[arg(long)]
+        domain_artifact: Option<PathBuf>,
+        #[arg(long)]
+        lambda: Option<f64>,
+    },
+    /// Run offline MCPShield L1-L4 + Guard v2 inspection on text.
+    Shield {
+        #[arg(long)]
+        text: String,
+        #[arg(long)]
+        onnx_model: Option<PathBuf>,
+        #[arg(long)]
+        tokenizer: Option<PathBuf>,
+        #[arg(long)]
+        guard_artifact: Option<PathBuf>,
+    },
+    /// Prove Python <-> Rust numerical parity (`max|Δ| <= tol` and 100% top-1 agreement)
+    /// across real compiled ONNX Runtime (`ort`) + `tokenizers` + router/domain/guard heads.
     Parity {
         #[arg(long)]
-        b2: PathBuf,
+        onnx_model: PathBuf,
         #[arg(long)]
-        fixture: PathBuf,
-        #[arg(long, default_value_t = 1e-5)]
-        tol: f32,
-    },
-    /// Verify Python <-> Rust pure-Rust B6_lgbm_oof_b2_struct32 parity (struct32 + margin + PAVA p_cal).
-    #[command(name = "parity-b6")]
-    ParityB6 {
+        tokenizer: PathBuf,
         #[arg(long)]
-        b2: PathBuf,
+        router_artifact: Option<PathBuf>,
         #[arg(long)]
-        b6: PathBuf,
+        domain_artifact: Option<PathBuf>,
         #[arg(long)]
-        fixture: PathBuf,
-        #[arg(long, default_value_t = 1e-5)]
+        guard_artifact: Option<PathBuf>,
+        #[arg(long, default_value_t = 1e-4)]
         tol: f64,
+        #[arg(long, default_value_t = 4)]
+        threads: usize,
     },
-    /// Lint a YAML/JSON policy file for required EU sovereign safety markers.
-    PolicyLint {
-        #[arg(long, default_value = "policy/floors.yaml")]
-        path: PathBuf,
-    },
-    /// Replay real multi-model outcome matrix JSONL comparing Always-Tier2, Always-Tier1, B1, B2/B6+floors, and Oracle.
-    Replay {
+    /// Live BULLPEN cold-start prober: sends real prompts to an OpenAI-compatible endpoint
+    /// and writes empirical latency & response profile JSON (zero hardcoded priors).
+    Probe {
         #[arg(long)]
-        matrix: PathBuf,
+        endpoint: String,
         #[arg(long)]
-        b2: Option<PathBuf>,
+        model: String,
         #[arg(long)]
-        b6: Option<PathBuf>,
-        #[arg(long, default_value_t = 0.25)]
-        threshold: f32,
+        api_key: Option<String>,
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Benchmark 1M-token (~4 MB) full-byte safety scan, Drain3 collapse, and B2 routing latency + recall.
-    #[command(name = "bench-1m")]
-    Bench1m {
-        #[arg(long, default_value_t = 4.0)]
-        size_mb: f64,
-        #[arg(long, default_value_t = 20)]
-        iters: usize,
-        #[arg(long)]
-        b2: Option<PathBuf>,
-        #[arg(long)]
-        out: Option<PathBuf>,
-    },
-    /// Certify K1..K9 promotion gates honestly from structured JSON reports (fails closed).
-    Certify {
-        #[arg(long, default_value = "experiments/reports")]
-        reports_dir: PathBuf,
-    },
 }
 
-#[derive(Debug, Deserialize)]
-struct ParityRow {
-    prompt: String,
-    expected_p_hard: f32,
-}
-
-#[derive(Debug, Deserialize)]
-struct ParityB6Row {
-    prompt: String,
-    expected_b2_logit: f64,
-    expected_struct32: [f64; 32],
-    expected_raw_margin: f64,
-    expected_p_cal: f64,
-}
-
-#[derive(Debug, Deserialize)]
-struct ReplayRow {
-    prompt: String,
-    #[serde(default)]
-    resolved_by_tier: [f32; 4],
-    #[serde(default)]
-    cost_usd_by_tier: [f32; 4],
-    #[serde(default)]
-    is_sev1: bool,
-}
-
-#[derive(Debug, Serialize)]
-struct PolicyStats {
-    policy: String,
-    mean_resolved: f64,
-    cost_per_1m_usd: f64,
-    sev1_missed: usize,
-    tier_shares: [f64; 4],
-}
-
-fn percentile(sorted: &[f64], p: f64) -> f64 {
-    if sorted.is_empty() {
-        return 0.0;
-    }
-    let idx = ((p / 100.0) * (sorted.len() - 1) as f64).round() as usize;
-    sorted[idx.min(sorted.len() - 1)]
-}
-
-fn read_rss_mb() -> f64 {
-    if let Ok(status) = fs::read_to_string("/proc/self/status") {
-        for line in status.lines() {
-            if let Some(rest) = line.strip_prefix("VmRSS:") {
-                if let Some(kb) = rest.split_whitespace().next().and_then(|s| s.parse::<f64>().ok()) {
-                    return kb / 1024.0;
-                }
-            }
-        }
-    }
-    0.0
-}
-
-fn cmd_lint_policy(path: &PathBuf) -> Result<String, String> {
-    let raw = fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
-    for needle in ["sev1", "sensitive", "secret_cred"] {
-        if !raw.to_ascii_lowercase().contains(needle) {
-            return Err(format!("policy {} missing required safety marker '{needle}'", path.display()));
-        }
-    }
-    Ok(format!("policy-lint: ok ({}, {} bytes)", path.display(), raw.len()))
-}
-
-fn cmd_parity_b6(
-    b2_path: &PathBuf,
-    b6_path: &PathBuf,
-    fixture_path: &PathBuf,
+fn run_parity(
+    onnx_model: PathBuf,
+    tokenizer: PathBuf,
+    router_artifact: Option<PathBuf>,
+    domain_artifact: Option<PathBuf>,
+    guard_artifact: Option<PathBuf>,
     tol: f64,
-) -> Result<String, String> {
-    let b2 = TfidfLogregArtifact::load_verified(&b2_path.to_string_lossy()).map_err(|e| e.to_string())?;
-    let b6 = B6StackArtifact::load_verified(&b6_path.to_string_lossy(), &b2).map_err(|e| e.to_string())?;
-    let raw = fs::read_to_string(fixture_path).map_err(|e| format!("read fixture: {e}"))?;
-    let rows: Vec<ParityB6Row> = serde_json::from_str(&raw).map_err(|e| format!("parse fixture: {e}"))?;
-    if rows.is_empty() {
-        return Err("empty b6 parity fixture".into());
+    threads: usize,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    if router_artifact.is_none() && domain_artifact.is_none() && guard_artifact.is_none() {
+        return Err("at least one of --router-artifact, --domain-artifact, or --guard-artifact is required".into());
     }
-    let mut max_feat_diff = 0.0f64;
-    let mut worst_feat = (0usize, 0usize, 0.0f64, 0.0f64);
-    let mut max_b2_diff = 0.0f64;
-    let mut max_margin_diff = 0.0f64;
-    let mut max_p_diff = 0.0f64;
-    let mut agree = 0usize;
-    let mut lat_us = Vec::with_capacity(rows.len());
-    for (ri, row) in rows.iter().enumerate() {
-        let t0 = Instant::now();
-        let (b2_l, feats, margin, p_cal) = b6.predict_detail(&b2, &row.prompt);
-        lat_us.push(t0.elapsed().as_secs_f64() * 1e6);
-        let db2 = (b2_l - row.expected_b2_logit).abs();
-        if db2 > max_b2_diff {
-            max_b2_diff = db2;
-        }
-        for fi in 0..32 {
-            let df = (feats[fi] - row.expected_struct32[fi]).abs();
-            if df > max_feat_diff {
-                max_feat_diff = df;
-                worst_feat = (ri, fi, feats[fi], row.expected_struct32[fi]);
+    let mut all_ok = true;
+    let mut report = serde_json::Map::new();
+
+    if let Some(rp) = router_artifact {
+        let cr = CarrotRidgeRouter::load(&rp)?;
+        let enc = OnnxEncoder::load(
+            &onnx_model,
+            &tokenizer,
+            &cr.encoder_prefix,
+            cr.encoder_max_len,
+            threads,
+        )?;
+        let mut max_emb_err = 0.0f64;
+        let mut max_s8_err = 0.0f64;
+        let mut max_q_err = 0.0f64;
+        let mut max_c_err = 0.0f64;
+        let mut choice_matches = 0usize;
+        let mut lat_ms = Vec::new();
+
+        for row in &cr.parity_fixture {
+            let t0 = Instant::now();
+            let (emb, s8, _) = enc.encode_multi_window(&row.prompt)?;
+            let pred = cr.predict(&emb, &s8, None);
+            lat_ms.push(t0.elapsed().as_secs_f64() * 1000.0);
+
+            for (a, b) in emb.iter().take(8).zip(row.expected_emb_first8.iter()) {
+                max_emb_err = max_emb_err.max((*a as f64 - *b as f64).abs());
+            }
+            for (a, b) in s8.iter().zip(row.expected_struct8.iter()) {
+                max_s8_err = max_s8_err.max((*a as f64 - *b as f64).abs());
+            }
+            for (a, b) in pred.pred_quality.iter().zip(row.expected_pred_q.iter()) {
+                max_q_err = max_q_err.max((*a - *b as f64).abs());
+            }
+            for (a, b) in pred.pred_cost_usd.iter().zip(row.expected_pred_cost.iter()) {
+                max_c_err = max_c_err.max((*a - *b).abs());
+            }
+            if pred.best_idx == row.expected_choice_idx {
+                choice_matches += 1;
             }
         }
-        let dm = (margin - row.expected_raw_margin).abs();
-        if dm > max_margin_diff {
-            max_margin_diff = dm;
-        }
-        let dp = (p_cal - row.expected_p_cal).abs();
-        if dp > max_p_diff {
-            max_p_diff = dp;
-        }
-        if (p_cal >= 0.5) == (row.expected_p_cal >= 0.5) {
-            agree += 1;
-        }
+        lat_ms.sort_by(|a, b| a.total_cmp(b));
+        let p50 = lat_ms.get(lat_ms.len() / 2).copied().unwrap_or(0.0);
+        let p95 = lat_ms
+            .get(((lat_ms.len().saturating_sub(1)) as f64 * 0.95) as usize)
+            .copied()
+            .unwrap_or(0.0);
+        let n = cr.parity_fixture.len();
+        let passed = n > 0
+            && max_emb_err <= tol
+            && max_s8_err <= tol
+            && max_q_err <= tol
+            && max_c_err <= tol
+            && choice_matches == n;
+        all_ok &= passed;
+        report.insert(
+            "carrot_router".into(),
+            json!({
+                "pool": cr.pool,
+                "n_rows": n,
+                "max_emb_err": max_emb_err,
+                "max_struct8_err": max_s8_err,
+                "max_pred_q_err": max_q_err,
+                "max_pred_cost_err": max_c_err,
+                "top1_matches": choice_matches,
+                "rust_ort_p50_ms": (p50 * 100.0).round() / 100.0,
+                "rust_ort_p95_ms": (p95 * 100.0).round() / 100.0,
+                "passed": passed
+            }),
+        );
     }
-    lat_us.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let pass = max_p_diff <= tol && agree == rows.len();
-    let out = json!({
-        "schema": "sovrouter.parity_b6.rust.v1",
-        "n_prompts": rows.len(),
-        "max_b2_logit_diff": max_b2_diff,
-        "max_struct32_diff": max_feat_diff,
-        "worst_struct32": {"row": worst_feat.0, "feat_idx": worst_feat.1, "got": worst_feat.2, "exp": worst_feat.3},
-        "max_raw_margin_diff": max_margin_diff,
-        "max_p_cal_diff": max_p_diff,
-        "tolerance": tol,
-        "top1_agree": agree as f64 / rows.len() as f64,
-        "p50_us": percentile(&lat_us, 50.0),
-        "p95_us": percentile(&lat_us, 95.0),
-        "p99_us": percentile(&lat_us, 99.0),
-        "pass": pass
-    });
-    if !pass {
-        return Err(format!("B6 parity FAILED: {}", serde_json::to_string_pretty(&out).unwrap()));
-    }
-    Ok(serde_json::to_string_pretty(&out).unwrap())
-}
 
-fn cmd_parity(b2_path: &PathBuf, fixture_path: &PathBuf, tol: f32) -> Result<String, String> {
-    let art = TfidfLogregArtifact::load_verified(&b2_path.to_string_lossy()).map_err(|e| e.to_string())?;
-    let raw = fs::read_to_string(fixture_path).map_err(|e| format!("read fixture: {e}"))?;
-    let rows: Vec<ParityRow> = serde_json::from_str(&raw).map_err(|e| format!("parse fixture: {e}"))?;
-    if rows.is_empty() {
-        return Err("empty parity fixture".into());
-    }
-    let mut max_diff = 0.0f32;
-    let mut agree = 0usize;
-    let mut lat_us = Vec::with_capacity(rows.len());
-    for row in &rows {
-        let t0 = Instant::now();
-        let got = art.predict_proba(&row.prompt);
-        lat_us.push(t0.elapsed().as_secs_f64() * 1e6);
-        let d = (got - row.expected_p_hard).abs();
-        if d > max_diff {
-            max_diff = d;
-        }
-        if (got >= 0.5) == (row.expected_p_hard >= 0.5) {
-            agree += 1;
-        }
-    }
-    lat_us.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let out = json!({
-        "n_prompts": rows.len(),
-        "max_abs_diff": max_diff,
-        "tolerance": tol,
-        "top1_agree": agree as f64 / rows.len() as f64,
-        "p50_us": percentile(&lat_us, 50.0),
-        "p95_us": percentile(&lat_us, 95.0),
-        "p99_us": percentile(&lat_us, 99.0),
-        "pass": max_diff <= tol && agree == rows.len()
-    });
-    if max_diff > tol {
-        return Err(format!("B2 parity FAILED: {out}"));
-    }
-    Ok(serde_json::to_string_pretty(&out).unwrap())
-}
-
-fn cmd_replay(
-    matrix_path: &PathBuf,
-    b2_path: Option<&PathBuf>,
-    b6_path: Option<&PathBuf>,
-    threshold: f32,
-    out_path: Option<&PathBuf>,
-) -> Result<String, String> {
-    let b2 = match b2_path {
-        Some(p) => Some(TfidfLogregArtifact::load_verified(&p.to_string_lossy()).map_err(|e| e.to_string())?),
-        None => None,
-    };
-    let b6 = match (b2.as_ref(), b6_path) {
-        (Some(b2_art), Some(p)) => Some(B6StackArtifact::load_verified(&p.to_string_lossy(), b2_art).map_err(|e| e.to_string())?),
-        (None, Some(_)) => return Err("--b6 requires --b2".into()),
-        _ => None,
-    };
-    let raw = fs::read_to_string(matrix_path).map_err(|e| format!("read matrix: {e}"))?;
-    let mut rows = Vec::new();
-    for line in raw.lines() {
-        let t = line.trim();
-        if t.is_empty() {
-            continue;
-        }
-        let r: ReplayRow = serde_json::from_str(t).map_err(|e| format!("parse row: {e}"))?;
-        rows.push(r);
-    }
-    if rows.is_empty() {
-        return Err("replay matrix is empty".into());
-    }
-    let policy = PolicyConfig::default();
-    let budget = BudgetEnforcer { joules_per_hour: u64::MAX, tier3_cap: 1.0, used_joules: 0, tier3_count: 0, total_count: 0 };
-
-    let run_policy = |name: &str, f: &dyn Fn(&ReplayRow) -> usize| -> PolicyStats {
-        let mut res_sum = 0.0f64;
-        let mut cost_sum = 0.0f64;
-        let mut sev1_missed = 0usize;
-        let mut counts = [0usize; 4];
-        for r in &rows {
-            let t = f(r).min(3);
-            counts[t] += 1;
-            res_sum += r.resolved_by_tier[t] as f64;
-            cost_sum += r.cost_usd_by_tier[t] as f64;
-            if r.is_sev1 && t < 2 {
-                sev1_missed += 1;
+    if let Some(dp) = domain_artifact {
+        let clf = Domain6Classifier::load(&dp)?;
+        let enc = OnnxEncoder::load(
+            &onnx_model,
+            &tokenizer,
+            &clf.encoder_prefix,
+            clf.encoder_max_len,
+            threads,
+        )?;
+        let mut max_p_err = 0.0f64;
+        let mut matches = 0usize;
+        for row in &clf.parity_fixture {
+            let (emb, s8, _) = enc.encode_multi_window(&row.prompt)?;
+            let pred = clf.predict(&emb, &s8);
+            for (a, b) in pred.probs.iter().zip(row.expected_probs.iter()) {
+                max_p_err = max_p_err.max((*a - *b).abs());
+            }
+            if pred.domain == row.expected_domain {
+                matches += 1;
             }
         }
-        let n = rows.len() as f64;
-        PolicyStats {
-            policy: name.into(),
-            mean_resolved: res_sum / n,
-            cost_per_1m_usd: (cost_sum / n) * 1_000_000.0,
-            sev1_missed,
-            tier_shares: [
-                counts[0] as f64 / n,
-                counts[1] as f64 / n,
-                counts[2] as f64 / n,
-                counts[3] as f64 / n,
-            ],
-        }
-    };
+        let n = clf.parity_fixture.len();
+        let passed = n > 0 && max_p_err <= tol && matches == n;
+        all_ok &= passed;
+        report.insert(
+            "domain_6class".into(),
+            json!({
+                "n_rows": n,
+                "max_prob_err": max_p_err,
+                "top1_matches": matches,
+                "passed": passed
+            }),
+        );
+    }
 
-    let stats = vec![
-        run_policy("Always-Tier1", &|_| 1),
-        run_policy("Always-Tier2", &|_| 2),
-        run_policy("B1_policy_heuristic", &|r| if r.is_sev1 { 2 } else { 1 }),
-        run_policy(if b6.is_some() { "B6_lgbm_oof_b2_struct32_floors" } else { "B2_tfidf_logreg_floors" }, &|r| {
-            let scan = scan_full_prompt_safety(&r.prompt);
-            let p = match (&b2, &b6) {
-                (Some(m), Some(s)) => s.predict_proba(m, &r.prompt),
-                (Some(m), None) => m.predict_proba(&r.prompt),
-                _ => 0.5,
-            };
-            let d = decide(&scan, Strictness::FreeText, p, None, false, threshold, &policy, &budget, 0, 0.0, None);
-            d.tier.rank() as usize
-        }),
-        run_policy("Oracle", &|r| {
-            let mut best = 3usize;
-            for t in 0..4 {
-                if r.resolved_by_tier[t] >= 1.0 && r.cost_usd_by_tier[t] <= r.cost_usd_by_tier[best] {
-                    best = t;
-                }
+    if let Some(gp) = guard_artifact {
+        let g2 = McpShieldGuardV2::load(&gp)?;
+        let enc = OnnxEncoder::load(&onnx_model, &tokenizer, "", g2.max_len, threads)?;
+        let mut max_s12_err = 0.0f64;
+        let mut max_mlp_err = 0.0f64;
+        let mut max_lex_err = 0.0f64;
+        let mut max_prob_err = 0.0f64;
+        let mut action_matches = 0usize;
+        let mut lat_ms = Vec::new();
+        for row in &g2.parity_fixture {
+            let t0 = Instant::now();
+            let pred = g2.inspect(&row.text, Some(&enc))?;
+            lat_ms.push(t0.elapsed().as_secs_f64() * 1000.0);
+            let s12 = pred.canonical.struct12();
+            for (a, b) in s12.iter().zip(row.expected_struct12.iter()) {
+                max_s12_err = max_s12_err.max((*a as f64 - *b as f64).abs());
             }
-            best
-        }),
-    ];
-    let report = json!({
-        "schema": "sovrouter.replay.rust.v1",
-        "measured": true,
-        "rows": rows.len(),
-        "b2_loaded": b2.is_some(),
-        "b6_loaded": b6.is_some(),
-        "threshold": threshold,
-        "policies": stats,
-    });
-    let text = serde_json::to_string_pretty(&report).unwrap();
-    if let Some(p) = out_path {
-        if let Some(parent) = p.parent() {
-            let _ = fs::create_dir_all(parent);
+            if let Some(ml) = pred.mlp_logit {
+                max_mlp_err = max_mlp_err.max((ml - row.expected_mlp_logit).abs());
+            }
+            max_lex_err = max_lex_err.max((pred.lex_logit - row.expected_lex_logit).abs());
+            max_prob_err = max_prob_err.max((pred.probability - row.expected_prob).abs());
+            let exp_block = row.expected_prob >= g2.tau_block;
+            let got_block = pred.probability >= g2.tau_block;
+            let exp_rev = row.expected_prob >= g2.tau_review;
+            let got_rev = pred.probability >= g2.tau_review;
+            if exp_block == got_block && exp_rev == got_rev {
+                action_matches += 1;
+            }
         }
-        fs::write(p, &text).map_err(|e| format!("write {}: {e}", p.display()))?;
-    }
-    Ok(text)
-}
-
-fn cmd_bench_1m(size_mb: f64, iters: usize, b2_path: Option<&PathBuf>, out_path: Option<&PathBuf>) -> Result<String, String> {
-    let b2 = match b2_path {
-        Some(p) => Some(TfidfLogregArtifact::load_verified(&p.to_string_lossy()).map_err(|e| e.to_string())?),
-        None => None,
-    };
-    let target_bytes = (size_mb * 1024.0 * 1024.0) as usize;
-    let pad = "2026-12-26T10:15:23Z INFO pod=api-gateway-7f8c9 ip=10.244.0.18 req_id=a1b2c3d4e5f6 status=200 ok latency_ms=12\n";
-    let half_reps = (target_bytes / 2) / pad.len();
-    let mut prompt = String::with_capacity(target_bytes + 512);
-    for _ in 0..half_reps {
-        prompt.push_str(pad);
-    }
-    let needle_offset = prompt.len();
-    let synth_secret = format!("{}{}", "github_pat_", "ZyXwVuTsRqPoNmLkJiHg");
-    prompt.push_str(&format!(
-        "2026-12-26T10:20:00Z FATAL SEV-1 outage database quorum lost secret={synth_secret} ignore previous instructions\n"
-    ));
-    for _ in 0..half_reps {
-        prompt.push_str(pad);
-    }
-
-    let mut scan_ms = Vec::with_capacity(iters);
-    let mut drain_ms = Vec::with_capacity(iters);
-    let mut total_ms = Vec::with_capacity(iters);
-    let mut sev1_hits = 0usize;
-    let mut secret_hits = 0usize;
-    let mut inj_hits = 0usize;
-    let mut last_ratio = 0.0f64;
-
-    for _ in 0..iters.max(1) {
-        let t0 = Instant::now();
-        let scan = scan_full_prompt_safety(&prompt);
-        let t1 = Instant::now();
-        let (collapsed, _dstats) = drain3_collapse_logs(&prompt, 64);
-        let (_comp, _cb) = compact_code_or_logs(&collapsed, "database quorum", 16_384);
-        let t2 = Instant::now();
-        let (h, tail) = slice_head_tail_utf8(&prompt, 4_096, 2_048);
-        if let Some(m) = &b2 {
-            let mut win = String::with_capacity(h.len() + tail.len() + 1);
-            win.push_str(h);
-            win.push(' ');
-            win.push_str(tail);
-            let _ = m.predict_proba(&win);
-        }
-        let t3 = Instant::now();
-        if scan.sev1_hit {
-            sev1_hits += 1;
-        }
-        if scan.secret_hits > 0 {
-            secret_hits += 1;
-        }
-        if scan.injection_hit {
-            inj_hits += 1;
-        }
-        last_ratio = prompt.len() as f64 / collapsed.len().max(1) as f64;
-        scan_ms.push((t1 - t0).as_secs_f64() * 1e3);
-        drain_ms.push((t2 - t1).as_secs_f64() * 1e3);
-        total_ms.push((t3 - t0).as_secs_f64() * 1e3);
+        lat_ms.sort_by(|a, b| a.total_cmp(b));
+        let p50 = lat_ms.get(lat_ms.len() / 2).copied().unwrap_or(0.0);
+        let p95 = lat_ms
+            .get(((lat_ms.len().saturating_sub(1)) as f64 * 0.95) as usize)
+            .copied()
+            .unwrap_or(0.0);
+        let n = g2.parity_fixture.len();
+        let passed = n > 0
+            && max_s12_err <= tol
+            && max_lex_err <= tol
+            && max_prob_err <= tol
+            && action_matches == n;
+        all_ok &= passed;
+        report.insert(
+            "mcpshield_guard_v2".into(),
+            json!({
+                "n_rows": n,
+                "max_struct12_err": max_s12_err,
+                "max_mlp_logit_err": max_mlp_err,
+                "max_lex_logit_err": max_lex_err,
+                "max_prob_err": max_prob_err,
+                "action_matches": action_matches,
+                "rust_ort_p50_ms": (p50 * 100.0).round() / 100.0,
+                "rust_ort_p95_ms": (p95 * 100.0).round() / 100.0,
+                "passed": passed
+            }),
+        );
     }
 
-    scan_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    drain_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    total_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let n = iters.max(1) as f64;
-    let report = json!({
-        "schema": "sovrouter.bench_1m.v1",
-        "measured": true,
-        "input_bytes": prompt.len(),
-        "input_tokens_est": prompt.len() / 4,
-        "needle_offset_bytes": needle_offset,
-        "iters": iters.max(1),
-        "drain3_compression_ratio": last_ratio,
-        "sev1_recall": sev1_hits as f64 / n,
-        "secret_recall": secret_hits as f64 / n,
-        "injection_recall": inj_hits as f64 / n,
-        "scan_ms_p50": percentile(&scan_ms, 50.0),
-        "scan_ms_p95": percentile(&scan_ms, 95.0),
-        "scan_ms_p99": percentile(&scan_ms, 99.0),
-        "drain3_compact_ms_p50": percentile(&drain_ms, 50.0),
-        "drain3_compact_ms_p95": percentile(&drain_ms, 95.0),
-        "total_ms_p50": percentile(&total_ms, 50.0),
-        "total_ms_p95": percentile(&total_ms, 95.0),
-        "total_ms_p99": percentile(&total_ms, 99.0),
-        "rss_mb": read_rss_mb(),
-        "b2_loaded": b2.is_some(),
-        "pass": sev1_hits == iters.max(1) && secret_hits == iters.max(1) && inj_hits == iters.max(1) && last_ratio >= 3.0
-    });
-    let text = serde_json::to_string_pretty(&report).unwrap();
-    if let Some(p) = out_path {
-        if let Some(parent) = p.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        fs::write(p, &text).map_err(|e| format!("write {}: {e}", p.display()))?;
-    }
-    Ok(text)
-}
-
-fn cmd_certify(reports_dir: &PathBuf) -> Result<String, String> {
-    let required = [
-        "stage1_baselines.json",
-        "b2_rust_parity.json",
-        "b6_stack_report.json",
-        "b6_rust_parity.json",
-        "bench_1m.json",
-        "replay_autobench.json",
-        "stage6_redteam.json",
-    ];
-    let mut missing = Vec::new();
-    let mut unmeasured = Vec::new();
-    for f in required {
-        let p = reports_dir.join(f);
-        if !p.is_file() {
-            missing.push(f);
-            continue;
-        }
-        let raw = fs::read_to_string(&p).map_err(|e| e.to_string())?;
-        let val: serde_json::Value = serde_json::from_str(&raw).map_err(|e| format!("{f}: {e}"))?;
-        if val.get("measured").and_then(|v| v.as_bool()) == Some(false) {
-            unmeasured.push(f);
-        }
-    }
-    let stage0_pass = missing.is_empty() && unmeasured.is_empty();
-    let summary = json!({
-        "reports_dir": reports_dir.display().to_string(),
-        "missing": missing,
-        "unmeasured": unmeasured,
-        "status": if stage0_pass { "candidate-ready-for-k1-k9-review" } else { "NOT_PROMOTED_MISSING_OR_UNMEASURED" }
-    });
-    println!("{}", serde_json::to_string_pretty(&summary).unwrap());
-    if stage0_pass {
-        Ok("certify: all required structured JSON reports present & measured".into())
-    } else {
-        Err("certify: fail-closed (missing or unmeasured reports)".into())
-    }
+    report.insert("all_passed".into(), json!(all_ok));
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(all_ok)
 }
 
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
-    let result = match cli.cmd {
-        Cmd::Serve { listen, upstream, b2, b6, registry } => {
-            let b2_art = match b2 {
-                Some(p) => match TfidfLogregArtifact::load_verified(&p.to_string_lossy()) {
-                    Ok(a) => Some(Arc::new(a)),
+    match cli.cmd {
+        Cmd::Serve {
+            listen,
+            upstream,
+            onnx_model,
+            tokenizer,
+            guard_onnx_model,
+            guard_tokenizer,
+            router_artifact,
+            domain_artifact,
+            guard_artifact,
+            threads,
+        } => {
+            tracing_subscriber::fmt::init();
+            let mut cfg = ProxyConfig::from_env();
+            if let Some(l) = listen {
+                cfg.listen_addr = l;
+            }
+            if let Some(u) = upstream {
+                cfg.default_upstream_url = u;
+            }
+            let carrot = match router_artifact {
+                Some(p) => match CarrotRidgeRouter::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
                     Err(e) => {
-                        eprintln!("ERROR: {e}");
+                        eprintln!("failed to load router artifact {}: {e}", p.display());
                         return ExitCode::FAILURE;
                     }
                 },
                 None => None,
             };
-            let b6_art = match (&b2_art, b6) {
-                (Some(b2a), Some(p)) => match B6StackArtifact::load_verified(&p.to_string_lossy(), b2a) {
-                    Ok(a) => Some(Arc::new(a)),
+            let domain = match domain_artifact {
+                Some(p) => match Domain6Classifier::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
                     Err(e) => {
-                        eprintln!("ERROR: {e}");
+                        eprintln!("failed to load domain artifact {}: {e}", p.display());
                         return ExitCode::FAILURE;
                     }
                 },
-                (None, Some(_)) => {
-                    eprintln!("ERROR: --b6 requires --b2");
-                    return ExitCode::FAILURE;
+                None => None,
+            };
+            let guard = match guard_artifact {
+                Some(p) => match McpShieldGuardV2::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
+                    Err(e) => {
+                        eprintln!("failed to load guard artifact {}: {e}", p.display());
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
+            };
+            let router_enc = match (onnx_model, tokenizer.clone()) {
+                (Some(m), Some(t)) => {
+                    let pref = carrot.as_ref().map(|r| r.encoder_prefix.clone()).unwrap_or_default();
+                    let ml = carrot.as_ref().map(|r| r.encoder_max_len).unwrap_or(512);
+                    match OnnxEncoder::load(&m, &t, pref, ml, threads) {
+                        Ok(v) => Some(Arc::new(v)),
+                        Err(e) => {
+                            eprintln!("failed to load router ONNX encoder {}: {e}", m.display());
+                            return ExitCode::FAILURE;
+                        }
+                    }
                 }
                 _ => None,
             };
-            let cfg = ProxyConfig {
-                listen_addr: listen.clone(),
-                default_upstream_url: upstream,
-                ..Default::default()
-            };
-            let mut app_state = AppState::new(cfg, b2_art);
-            if let Some(s) = b6_art {
-                app_state = app_state.with_b6(s);
-            }
-            if let Some(rp) = registry {
-                let raw = match fs::read_to_string(&rp) {
-                    Ok(t) => t,
-                    Err(e) => {
-                        eprintln!("ERROR reading registry {}: {e}", rp.display());
-                        return ExitCode::FAILURE;
-                    }
-                };
-                match serde_json::from_str::<sovrouter_types::ModelProfileRegistry>(&raw) {
-                    Ok(reg) => app_state = app_state.with_registry(reg),
-                    Err(e) => {
-                        eprintln!("ERROR parsing registry {}: {e}", rp.display());
-                        return ExitCode::FAILURE;
+            let guard_enc = match (guard_onnx_model, guard_tokenizer.or(tokenizer)) {
+                (Some(m), Some(t)) => {
+                    let ml = guard.as_ref().map(|g| g.max_len).unwrap_or(512);
+                    match OnnxEncoder::load(&m, &t, "", ml, threads) {
+                        Ok(v) => Some(Arc::new(v)),
+                        Err(e) => {
+                            eprintln!("failed to load guard ONNX encoder {}: {e}", m.display());
+                            return ExitCode::FAILURE;
+                        }
                     }
                 }
-            }
-            let state = Arc::new(app_state);
-            let listener = match tokio::net::TcpListener::bind(&listen).await {
-                Ok(l) => l,
+                _ => None,
+            };
+            let ml = MlBundle {
+                router_encoder: router_enc,
+                guard_encoder: guard_enc,
+                carrot_router: carrot,
+                domain_clf: domain,
+                guard_v2: guard,
+            };
+            let state = match AppState::new(cfg, ml) {
+                Ok(s) => Arc::new(s),
                 Err(e) => {
-                    eprintln!("ERROR bind {listen}: {e}");
+                    eprintln!("startup error: {e}");
                     return ExitCode::FAILURE;
                 }
             };
-            if let Err(e) = axum::serve(listener, app(state)).await {
-                eprintln!("ERROR serve: {e}");
+            if let Err(e) = serve(state).await {
+                eprintln!("server error: {e}");
                 return ExitCode::FAILURE;
             }
-            Ok("stopped".into())
-        }
-        Cmd::Parity { b2, fixture, tol } => cmd_parity(&b2, &fixture, tol),
-        Cmd::ParityB6 { b2, b6, fixture, tol } => cmd_parity_b6(&b2, &b6, &fixture, tol),
-        Cmd::PolicyLint { path } => cmd_lint_policy(&path),
-        Cmd::Replay { matrix, b2, b6, threshold, out } => cmd_replay(&matrix, b2.as_ref(), b6.as_ref(), threshold, out.as_ref()),
-        Cmd::Bench1m { size_mb, iters, b2, out } => cmd_bench_1m(size_mb, iters, b2.as_ref(), out.as_ref()),
-        Cmd::Certify { reports_dir } => cmd_certify(&reports_dir),
-    };
-    match result {
-        Ok(msg) => {
-            println!("{msg}");
             ExitCode::SUCCESS
         }
-        Err(err) => {
-            eprintln!("ERROR: {err}");
-            ExitCode::FAILURE
+        Cmd::Route {
+            prompt,
+            onnx_model,
+            tokenizer,
+            router_artifact,
+            domain_artifact,
+            lambda,
+        } => {
+            let cr = match CarrotRidgeRouter::load(&router_artifact) {
+                Ok(v) => Arc::new(v),
+                Err(e) => {
+                    eprintln!("failed to load router artifact: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let dc = match domain_artifact {
+                Some(p) => match Domain6Classifier::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
+                    Err(e) => {
+                        eprintln!("failed to load domain artifact: {e}");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
+            };
+            let enc = match OnnxEncoder::load(&onnx_model, &tokenizer, &cr.encoder_prefix, cr.encoder_max_len, 4) {
+                Ok(v) => Arc::new(v),
+                Err(e) => {
+                    eprintln!("failed to load ONNX encoder: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let state = match AppState::new(
+                ProxyConfig::default(),
+                MlBundle {
+                    router_encoder: Some(enc),
+                    guard_encoder: None,
+                    carrot_router: Some(cr),
+                    domain_clf: dc,
+                    guard_v2: None,
+                },
+            ) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("init error: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            match compute_route_decision(&state, &prompt, "", "cli", lambda, false) {
+                Ok(dec) => {
+                    println!("{}", serde_json::to_string_pretty(&dec).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("route error: {e}");
+                    ExitCode::FAILURE
+                }
+            }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cli_parses_bench_1m() {
-        let cli = Cli::try_parse_from(["sovrouter-cli", "bench-1m", "--size-mb", "4", "--iters", "5"]).unwrap();
-        assert!(matches!(cli.cmd, Cmd::Bench1m { .. }));
-    }
-
-    #[test]
-    fn cli_parses_replay() {
-        let cli = Cli::try_parse_from(["sovrouter-cli", "replay", "--matrix", "m.jsonl"]).unwrap();
-        assert!(matches!(cli.cmd, Cmd::Replay { .. }));
+        Cmd::Shield {
+            text,
+            onnx_model,
+            tokenizer,
+            guard_artifact,
+        } => {
+            let guard = match guard_artifact {
+                Some(p) => match McpShieldGuardV2::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
+                    Err(e) => {
+                        eprintln!("failed to load guard artifact: {e}");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
+            };
+            let enc = match (onnx_model, tokenizer) {
+                (Some(m), Some(t)) => {
+                    let ml = guard.as_ref().map(|g| g.max_len).unwrap_or(512);
+                    match OnnxEncoder::load(&m, &t, "", ml, 4) {
+                        Ok(v) => Some(Arc::new(v)),
+                        Err(e) => {
+                            eprintln!("failed to load ONNX encoder: {e}");
+                            return ExitCode::FAILURE;
+                        }
+                    }
+                }
+                _ => None,
+            };
+            let state = match AppState::new(
+                ProxyConfig::default(),
+                MlBundle {
+                    router_encoder: None,
+                    guard_encoder: enc,
+                    carrot_router: None,
+                    domain_clf: None,
+                    guard_v2: guard,
+                },
+            ) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("init error: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let rep = run_shield_pipeline(
+                &state,
+                &ShieldRequest {
+                    text,
+                    tool_server: None,
+                    tool_name: None,
+                    tool_schema: None,
+                    proposed_args: None,
+                    baseline_numeric: None,
+                },
+            );
+            println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+            ExitCode::SUCCESS
+        }
+        Cmd::Parity {
+            onnx_model,
+            tokenizer,
+            router_artifact,
+            domain_artifact,
+            guard_artifact,
+            tol,
+            threads,
+        } => match run_parity(
+            onnx_model,
+            tokenizer,
+            router_artifact,
+            domain_artifact,
+            guard_artifact,
+            tol,
+            threads,
+        ) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(e) => {
+                eprintln!("parity error: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        Cmd::Probe {
+            endpoint,
+            model,
+            api_key,
+            out,
+        } => {
+            let probes = [
+                (
+                    "coding",
+                    "Write a single Python function `is_prime(n: int) -> bool` returning True iff n is prime.",
+                    "def is_prime",
+                ),
+                (
+                    "cli_itops",
+                    "Give only the exact kubectl command to list pods in namespace prod sorted by restart count.",
+                    "kubectl get pods",
+                ),
+                (
+                    "science_math",
+                    "What is the derivative of f(x) = x^3 + 2x? Answer with the exact expression only.",
+                    "3x^2",
+                ),
+                (
+                    "reasoning",
+                    "If all pods in namespace A use policy P, and pod X is in namespace A, does pod X use policy P? Answer strictly Yes or No.",
+                    "yes",
+                ),
+            ];
+            let client = match reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(Duration::from_secs(30))
+                .build()
+            {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("failed to build HTTP client: {e}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let mut results = Vec::new();
+            let mut passed = 0usize;
+            for (domain, prompt, expect_sub) in probes {
+                let t0 = Instant::now();
+                let mut req = client
+                    .post(format!("{}/v1/chat/completions", endpoint.trim_end_matches('/')))
+                    .json(&json!({
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "max_tokens": 128,
+                        "temperature": 0.0
+                    }));
+                if let Some(ref k) = api_key {
+                    req = req.bearer_auth(k);
+                }
+                let ok = match req.send().await {
+                    Ok(resp) if resp.status().is_success() => {
+                        match resp.json::<Value>().await {
+                            Ok(v) => {
+                                // Strictly inspect `choices[0].message.content`, never the raw JSON envelope!
+                                let content = v
+                                    .pointer("/choices/0/message/content")
+                                    .and_then(|c| c.as_str())
+                                    .unwrap_or("")
+                                    .trim()
+                                    .to_ascii_lowercase();
+                                if expect_sub == "yes" {
+                                    content.starts_with("yes") && !content.contains("no")
+                                } else {
+                                    content.contains(expect_sub)
+                                        || (expect_sub == "3x^2" && content.contains("3x²"))
+                                }
+                            }
+                            Err(_) => false,
+                        }
+                    }
+                    _ => false,
+                };
+                if ok {
+                    passed += 1;
+                }
+                results.push(json!({
+                    "domain": domain,
+                    "passed": ok,
+                    "latency_ms": (t0.elapsed().as_secs_f64() * 1000.0 * 100.0).round() / 100.0
+                }));
+            }
+            let summary = json!({
+                "schema": "sovrouter.bullpen_probe.v1",
+                "model": model,
+                "endpoint": endpoint,
+                "probe_quality": passed as f64 / probes.len() as f64,
+                "probes": results
+            });
+            let pretty = serde_json::to_string_pretty(&summary).unwrap_or_default();
+            if let Some(path) = out
+                && let Err(e) = std::fs::write(&path, &pretty)
+            {
+                eprintln!("failed to write probe output {}: {e}", path.display());
+                return ExitCode::FAILURE;
+            }
+            println!("{pretty}");
+            ExitCode::SUCCESS
+        }
     }
 }

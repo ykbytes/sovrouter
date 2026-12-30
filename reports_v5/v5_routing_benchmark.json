@@ -1,0 +1,1751 @@
+{
+  "arctic_xs_int8": {
+    "flagship_13": {
+      "pool": "flagship_13",
+      "encoder": "Snowflake/snowflake-arctic-embed-xs/onnx/model_int8.onnx",
+      "n_train": 8785,
+      "n_val": 1899,
+      "n_test": 1882,
+      "n_models": 13,
+      "baselines": {
+        "cheapest": {
+          "model": "deepseek-v3-0324",
+          "perf": 0.4041,
+          "cost_usd": 0.000845
+        },
+        "always_best_mid": {
+          "model": "qwen3-235b-a22b-2507",
+          "perf": 0.5295,
+          "cost_usd": 0.000895
+        },
+        "always_best_overall": {
+          "model": "gemini-2.5-pro",
+          "perf": 0.6076,
+          "cost_usd": 0.067406
+        },
+        "oracle_test": {
+          "perf": 0.8209,
+          "cost_usd": 0.006597
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.5499,
+          "pareto_auacc": 0.6049,
+          "max_quality_lam0": {
+            "perf": 0.6196,
+            "delta_vs_best_all_pp": 1.2,
+            "delta_ci95_pp": [
+              0.11,
+              2.23
+            ],
+            "cost_usd": 0.048078,
+            "cost_vs_best_all_pct": -28.7
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.02957,
+            "perf": 0.5964,
+            "pct_of_best_all": 98.16,
+            "cost_usd": 0.018507,
+            "cost_saved_vs_best_all_pct": 72.5
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.62001,
+            "perf": 0.5353,
+            "delta_vs_best_mid_pp": 0.58,
+            "delta_ci95_pp": [
+              0.13,
+              1.04
+            ],
+            "cost_usd": 0.001045,
+            "cost_saved_vs_best_mid_pct": -16.7
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.7509,
+          "pareto_auacc": 0.6205,
+          "max_quality_lam0": {
+            "perf": 0.6424,
+            "delta_vs_best_all_pp": 3.48,
+            "delta_ci95_pp": [
+              1.54,
+              5.39
+            ],
+            "cost_usd": 0.03414,
+            "cost_vs_best_all_pct": -49.4
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.0365,
+            "perf": 0.5848,
+            "pct_of_best_all": 96.24,
+            "cost_usd": 0.014241,
+            "cost_saved_vs_best_all_pct": 78.9
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.56489,
+            "perf": 0.5284,
+            "delta_vs_best_mid_pp": -0.11,
+            "delta_ci95_pp": [
+              -0.88,
+              0.66
+            ],
+            "cost_usd": 0.00099,
+            "cost_saved_vs_best_mid_pct": -10.6
+          }
+        },
+        {
+          "method": "Not Diamond RoRF",
+          "mean_model_auc": 0.7203,
+          "pareto_auacc": 0.5995,
+          "max_quality_lam0": {
+            "perf": 0.6137,
+            "delta_vs_best_all_pp": 0.61,
+            "delta_ci95_pp": [
+              -1.04,
+              2.42
+            ],
+            "cost_usd": 0.042896,
+            "cost_vs_best_all_pct": -36.4
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.0194,
+            "perf": 0.5898,
+            "pct_of_best_all": 97.07,
+            "cost_usd": 0.019706,
+            "cost_saved_vs_best_all_pct": 70.8
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.526,
+            "delta_vs_best_mid_pp": -0.35,
+            "delta_ci95_pp": [
+              -1.06,
+              0.35
+            ],
+            "cost_usd": 0.001143,
+            "cost_saved_vs_best_mid_pct": -27.7
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=32)",
+          "mean_model_auc": 0.7581,
+          "pareto_auacc": 0.6088,
+          "max_quality_lam0": {
+            "perf": 0.6259,
+            "delta_vs_best_all_pp": 1.83,
+            "delta_ci95_pp": [
+              -0.05,
+              3.61
+            ],
+            "cost_usd": 0.034937,
+            "cost_vs_best_all_pct": -48.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.05563,
+            "perf": 0.5818,
+            "pct_of_best_all": 95.76,
+            "cost_usd": 0.011178,
+            "cost_saved_vs_best_all_pct": 83.4
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.19697,
+            "perf": 0.5444,
+            "delta_vs_best_mid_pp": 1.49,
+            "delta_ci95_pp": [
+              -0.03,
+              2.92
+            ],
+            "cost_usd": 0.002717,
+            "cost_saved_vs_best_mid_pct": -203.5
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=2.0)",
+          "mean_model_auc": 0.7587,
+          "pareto_auacc": 0.6172,
+          "max_quality_lam0": {
+            "perf": 0.6323,
+            "delta_vs_best_all_pp": 2.47,
+            "delta_ci95_pp": [
+              0.53,
+              4.22
+            ],
+            "cost_usd": 0.034492,
+            "cost_vs_best_all_pct": -48.8
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.0365,
+            "perf": 0.5999,
+            "pct_of_best_all": 98.73,
+            "cost_usd": 0.013165,
+            "cost_saved_vs_best_all_pct": 80.5
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.86096,
+            "perf": 0.5287,
+            "delta_vs_best_mid_pp": -0.08,
+            "delta_ci95_pp": [
+              -0.98,
+              0.98
+            ],
+            "cost_usd": 0.001009,
+            "cost_saved_vs_best_mid_pct": -12.7
+          }
+        },
+        {
+          "method": "SovRouter v5 Ensemble (0.5, 0.5, 0.0)",
+          "mean_model_auc": 0.778,
+          "pareto_auacc": 0.6211,
+          "max_quality_lam0": {
+            "perf": 0.6379,
+            "delta_vs_best_all_pp": 3.03,
+            "delta_ci95_pp": [
+              1.25,
+              4.89
+            ],
+            "cost_usd": 0.036987,
+            "cost_vs_best_all_pct": -45.1
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.5999,
+            "pct_of_best_all": 98.73,
+            "cost_usd": 0.013076,
+            "cost_saved_vs_best_all_pct": 80.6
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.06291,
+            "perf": 0.5321,
+            "delta_vs_best_mid_pp": 0.27,
+            "delta_ci95_pp": [
+              -0.74,
+              1.41
+            ],
+            "cost_usd": 0.000962,
+            "cost_saved_vs_best_mid_pct": -7.5
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": {
+        "think_off_model": "qwen3-235b-a22b-2507",
+        "think_on_model": "qwen3-235b-a22b-thinking-2507",
+        "always_think_off": {
+          "perf": 0.5295,
+          "cost_usd": 0.000895,
+          "mean_completion_tokens": 1245.0
+        },
+        "always_think_on": {
+          "perf": 0.5157,
+          "cost_usd": 0.00759,
+          "mean_completion_tokens": 3226.0
+        },
+        "routed_val_tuned_98pct": {
+          "val_lam": 0.56489,
+          "perf": 0.5306,
+          "pct_of_think_on": 102.89,
+          "cost_usd": 0.001129,
+          "cost_saved_pct": 85.1,
+          "mean_completion_tokens": 1277.3,
+          "tokens_saved_pct": 60.4,
+          "think_off_share_pct": 96.0
+        }
+      }
+    },
+    "local_8b": {
+      "pool": "local_8b",
+      "encoder": "Snowflake/snowflake-arctic-embed-xs/onnx/model_int8.onnx",
+      "n_train": 10346,
+      "n_val": 2185,
+      "n_test": 2186,
+      "n_models": 20,
+      "baselines": {
+        "cheapest": {
+          "model": "GLM-Z1-9B-0414",
+          "perf": 0.6526,
+          "cost_usd": 0.0
+        },
+        "always_best_mid": {
+          "model": "GLM-Z1-9B-0414",
+          "perf": 0.6526,
+          "cost_usd": 0.0
+        },
+        "always_best_overall": {
+          "model": "Qwen3-8B",
+          "perf": 0.6969,
+          "cost_usd": 0.00049
+        },
+        "oracle_test": {
+          "perf": 0.909,
+          "cost_usd": 1.9e-05
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.6354,
+          "pareto_auacc": 0.6934,
+          "max_quality_lam0": {
+            "perf": 0.6981,
+            "delta_vs_best_all_pp": 0.11,
+            "delta_ci95_pp": [
+              -0.16,
+              0.43
+            ],
+            "cost_usd": 0.00048,
+            "cost_vs_best_all_pct": -2.0
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.02395,
+            "perf": 0.6924,
+            "pct_of_best_all": 99.34,
+            "cost_usd": 0.000246,
+            "cost_saved_vs_best_all_pct": 49.7
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.6553,
+            "delta_vs_best_mid_pp": 0.27,
+            "delta_ci95_pp": [
+              -0.25,
+              0.8
+            ],
+            "cost_usd": 2e-06,
+            "cost_saved_vs_best_mid_pct": -167217.0
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.7278,
+          "pareto_auacc": 0.705,
+          "max_quality_lam0": {
+            "perf": 0.7075,
+            "delta_vs_best_all_pp": 1.05,
+            "delta_ci95_pp": [
+              -0.43,
+              2.58
+            ],
+            "cost_usd": 0.000356,
+            "cost_vs_best_all_pct": -27.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.05563,
+            "perf": 0.683,
+            "pct_of_best_all": 98.0,
+            "cost_usd": 4.1e-05,
+            "cost_saved_vs_best_all_pct": 91.6
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.06291,
+            "perf": 0.6674,
+            "delta_vs_best_mid_pp": 1.49,
+            "delta_ci95_pp": [
+              0.14,
+              2.97
+            ],
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_mid_pct": -20106.8
+          }
+        },
+        {
+          "method": "Not Diamond RoRF",
+          "mean_model_auc": 0.7249,
+          "pareto_auacc": 0.7002,
+          "max_quality_lam0": {
+            "perf": 0.7004,
+            "delta_vs_best_all_pp": 0.34,
+            "delta_ci95_pp": [
+              -1.19,
+              1.88
+            ],
+            "cost_usd": 0.00039,
+            "cost_vs_best_all_pct": -20.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.685,
+            "pct_of_best_all": 98.29,
+            "cost_usd": 2e-05,
+            "cost_saved_vs_best_all_pct": 95.9
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 2.0,
+            "perf": 0.6766,
+            "delta_vs_best_mid_pp": 2.4,
+            "delta_ci95_pp": [
+              1.14,
+              3.73
+            ],
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_mid_pct": -23801.6
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=32)",
+          "mean_model_auc": 0.7518,
+          "pareto_auacc": 0.7162,
+          "max_quality_lam0": {
+            "perf": 0.7111,
+            "delta_vs_best_all_pp": 1.42,
+            "delta_ci95_pp": [
+              -0.21,
+              3.11
+            ],
+            "cost_usd": 0.000371,
+            "cost_vs_best_all_pct": -24.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.12924,
+            "perf": 0.6937,
+            "pct_of_best_all": 99.54,
+            "cost_usd": 1.5e-05,
+            "cost_saved_vs_best_all_pct": 96.9
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 2.0,
+            "perf": 0.6821,
+            "delta_vs_best_mid_pp": 2.95,
+            "delta_ci95_pp": [
+              1.42,
+              4.62
+            ],
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_mid_pct": -15565.6
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=10.0)",
+          "mean_model_auc": 0.7336,
+          "pareto_auacc": 0.7076,
+          "max_quality_lam0": {
+            "perf": 0.7102,
+            "delta_vs_best_all_pp": 1.33,
+            "delta_ci95_pp": [
+              -0.16,
+              2.84
+            ],
+            "cost_usd": 0.000337,
+            "cost_vs_best_all_pct": -31.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.05563,
+            "perf": 0.6848,
+            "pct_of_best_all": 98.26,
+            "cost_usd": 4.4e-05,
+            "cost_saved_vs_best_all_pct": 90.9
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 2.0,
+            "perf": 0.6688,
+            "delta_vs_best_mid_pp": 1.62,
+            "delta_ci95_pp": [
+              0.05,
+              3.29
+            ],
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_mid_pct": -10096.7
+          }
+        },
+        {
+          "method": "SovRouter v5 Ensemble (0.5, 0.5, 0.0)",
+          "mean_model_auc": 0.7579,
+          "pareto_auacc": 0.7165,
+          "max_quality_lam0": {
+            "perf": 0.718,
+            "delta_vs_best_all_pp": 2.1,
+            "delta_ci95_pp": [
+              0.62,
+              3.66
+            ],
+            "cost_usd": 0.00037,
+            "cost_vs_best_all_pct": -24.4
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 1.31222,
+            "perf": 0.683,
+            "pct_of_best_all": 98.0,
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_all_pct": 100.0
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 2.0,
+            "perf": 0.683,
+            "delta_vs_best_mid_pp": 3.04,
+            "delta_ci95_pp": [
+              1.42,
+              4.71
+            ],
+            "cost_usd": 0.0,
+            "cost_saved_vs_best_mid_pct": -16699.6
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": null
+    },
+    "autobench_2026": {
+      "benchmark": "AutoBench/router-benchmark-2026-10 (CC-BY-4.0, 5-fold OOF)",
+      "n_queries": 222,
+      "n_models": 18,
+      "raw_len_hard_auc": 0.658,
+      "sovrouter_v5_hard_auc": 0.6712,
+      "beats_len_baseline": true,
+      "pareto_auacc_v5": 0.0478,
+      "pareto_auacc_raw_len": 0.0477,
+      "best_single_model": {
+        "model": "Gpt-5.6-sol",
+        "perf": 0.048,
+        "cost_usd": 0.063349
+      }
+    }
+  },
+  "granite_107m_multi_int8": {
+    "flagship_13": {
+      "pool": "flagship_13",
+      "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx",
+      "n_train": 8785,
+      "n_val": 1899,
+      "n_test": 1882,
+      "n_models": 13,
+      "baselines": {
+        "cheapest": {
+          "model": "deepseek-v3-0324",
+          "perf": 0.4041,
+          "cost_usd": 0.000845
+        },
+        "always_best_mid": {
+          "model": "qwen3-235b-a22b-2507",
+          "perf": 0.5295,
+          "cost_usd": 0.000895
+        },
+        "always_best_overall": {
+          "model": "gemini-2.5-pro",
+          "perf": 0.6076,
+          "cost_usd": 0.067406
+        },
+        "oracle_test": {
+          "perf": 0.8209,
+          "cost_usd": 0.006597
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.5525,
+          "pareto_auacc": 0.6049,
+          "max_quality_lam0": {
+            "perf": 0.623,
+            "delta_vs_best_all_pp": 1.54,
+            "delta_ci95_pp": [
+              0.32,
+              2.71
+            ],
+            "cost_usd": 0.042864,
+            "cost_vs_best_all_pct": -36.4
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.0365,
+            "perf": 0.5786,
+            "pct_of_best_all": 95.23,
+            "delta_ci95_pp": [
+              -5.1,
+              -0.58
+            ],
+            "cost_usd": 0.012612,
+            "cost_saved_vs_best_all_pct": 81.3,
+            "cost_saved_ci95_pct": [
+              79.0,
+              83.7
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.5404,
+            "delta_vs_best_mid_pp": 1.09,
+            "delta_ci95_pp": [
+              0.45,
+              1.75
+            ],
+            "cost_usd": 0.000997,
+            "cost_saved_vs_best_mid_pct": -11.4,
+            "cost_saved_ci95_pct": [
+              -15.3,
+              -7.7
+            ]
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.7417,
+          "pareto_auacc": 0.6187,
+          "max_quality_lam0": {
+            "perf": 0.6421,
+            "delta_vs_best_all_pp": 3.45,
+            "delta_ci95_pp": [
+              1.51,
+              5.37
+            ],
+            "cost_usd": 0.033838,
+            "cost_vs_best_all_pct": -49.8
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.5781,
+            "pct_of_best_all": 95.15,
+            "delta_ci95_pp": [
+              -5.08,
+              -0.61
+            ],
+            "cost_usd": 0.01226,
+            "cost_saved_vs_best_all_pct": 81.8,
+            "cost_saved_ci95_pct": [
+              79.3,
+              84.3
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.30021,
+            "perf": 0.5359,
+            "delta_vs_best_mid_pp": 0.64,
+            "delta_ci95_pp": [
+              -0.16,
+              1.51
+            ],
+            "cost_usd": 0.001169,
+            "cost_saved_vs_best_mid_pct": -30.6,
+            "cost_saved_ci95_pct": [
+              -45.6,
+              -17.4
+            ]
+          }
+        },
+        {
+          "method": "Not Diamond RoRF (d=16)",
+          "mean_model_auc": 0.7436,
+          "pareto_auacc": 0.6078,
+          "max_quality_lam0": {
+            "perf": 0.6249,
+            "delta_vs_best_all_pp": 1.73,
+            "delta_ci95_pp": [
+              0.0,
+              3.45
+            ],
+            "cost_usd": 0.04329,
+            "cost_vs_best_all_pct": -35.8
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.0365,
+            "perf": 0.576,
+            "pct_of_best_all": 94.8,
+            "delta_ci95_pp": [
+              -5.31,
+              -1.01
+            ],
+            "cost_usd": 0.012232,
+            "cost_saved_vs_best_all_pct": 81.9,
+            "cost_saved_ci95_pct": [
+              79.7,
+              84.1
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.19697,
+            "perf": 0.53,
+            "delta_vs_best_mid_pp": 0.05,
+            "delta_ci95_pp": [
+              -0.88,
+              0.9
+            ],
+            "cost_usd": 0.001719,
+            "cost_saved_vs_best_mid_pct": -92.0,
+            "cost_saved_ci95_pct": [
+              -141.0,
+              -57.0
+            ]
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=32)",
+          "mean_model_auc": 0.7644,
+          "pareto_auacc": 0.6137,
+          "max_quality_lam0": {
+            "perf": 0.6281,
+            "delta_vs_best_all_pp": 2.05,
+            "delta_ci95_pp": [
+              0.27,
+              4.06
+            ],
+            "cost_usd": 0.034889,
+            "cost_vs_best_all_pct": -48.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.5893,
+            "pct_of_best_all": 96.98,
+            "delta_ci95_pp": [
+              -3.99,
+              0.19
+            ],
+            "cost_usd": 0.012258,
+            "cost_saved_vs_best_all_pct": 81.8,
+            "cost_saved_ci95_pct": [
+              79.3,
+              84.2
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.86096,
+            "perf": 0.5231,
+            "delta_vs_best_mid_pp": -0.64,
+            "delta_ci95_pp": [
+              -1.75,
+              0.51
+            ],
+            "cost_usd": 0.00122,
+            "cost_saved_vs_best_mid_pct": -36.3,
+            "cost_saved_ci95_pct": [
+              -60.5,
+              -16.5
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=10.0)",
+          "mean_model_auc": 0.7483,
+          "pareto_auacc": 0.6193,
+          "max_quality_lam0": {
+            "perf": 0.6352,
+            "delta_vs_best_all_pp": 2.76,
+            "delta_ci95_pp": [
+              0.85,
+              4.54
+            ],
+            "cost_usd": 0.036022,
+            "cost_vs_best_all_pct": -46.6
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.06868,
+            "perf": 0.5651,
+            "pct_of_best_all": 93.0,
+            "delta_ci95_pp": [
+              -6.54,
+              -1.83
+            ],
+            "cost_usd": 0.006759,
+            "cost_saved_vs_best_all_pct": 90.0,
+            "cost_saved_ci95_pct": [
+              88.4,
+              91.5
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.5369,
+            "delta_vs_best_mid_pp": 0.74,
+            "delta_ci95_pp": [
+              -0.24,
+              1.65
+            ],
+            "cost_usd": 0.001138,
+            "cost_saved_vs_best_mid_pct": -27.2,
+            "cost_saved_ci95_pct": [
+              -40.3,
+              -15.5
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)",
+          "mean_model_auc": 0.7738,
+          "pareto_auacc": 0.6216,
+          "max_quality_lam0": {
+            "perf": 0.6403,
+            "delta_vs_best_all_pp": 3.27,
+            "delta_ci95_pp": [
+              1.51,
+              5.1
+            ],
+            "cost_usd": 0.035794,
+            "cost_vs_best_all_pct": -46.9
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.5919,
+            "pct_of_best_all": 97.42,
+            "delta_ci95_pp": [
+              -3.77,
+              0.69
+            ],
+            "cost_usd": 0.012204,
+            "cost_saved_vs_best_all_pct": 81.9,
+            "cost_saved_ci95_pct": [
+              79.4,
+              84.3
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.69739,
+            "perf": 0.5327,
+            "delta_vs_best_mid_pp": 0.32,
+            "delta_ci95_pp": [
+              -0.56,
+              1.28
+            ],
+            "cost_usd": 0.001057,
+            "cost_saved_vs_best_mid_pct": -18.1,
+            "cost_saved_ci95_pct": [
+              -30.5,
+              -6.0
+            ]
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": {
+        "think_off_model": "qwen3-235b-a22b-2507",
+        "think_on_model": "qwen3-235b-a22b-thinking-2507",
+        "always_think_off": {
+          "perf": 0.5295,
+          "cost_usd": 0.000895,
+          "mean_completion_tokens": 1245.0
+        },
+        "always_think_on": {
+          "perf": 0.5157,
+          "cost_usd": 0.00759,
+          "mean_completion_tokens": 3226.0
+        },
+        "routed_val_tuned_98pct": {
+          "val_lam": 0.86096,
+          "perf": 0.529,
+          "pct_of_think_on": 102.58,
+          "cost_usd": 0.001064,
+          "cost_saved_pct": 86.0,
+          "mean_completion_tokens": 1220.1,
+          "tokens_saved_pct": 62.2,
+          "think_off_share_pct": 96.3
+        }
+      }
+    },
+    "local_8b": {
+      "pool": "local_8b",
+      "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx",
+      "n_train": 10346,
+      "n_val": 2185,
+      "n_test": 2186,
+      "n_models": 20,
+      "baselines": {
+        "cheapest": {
+          "model": "gemma-2-9b-it",
+          "perf": 0.5204,
+          "cost_usd": 0.000107
+        },
+        "always_best_mid": {
+          "model": "internlm3-8b-instruct",
+          "perf": 0.5263,
+          "cost_usd": 0.000311
+        },
+        "always_best_overall": {
+          "model": "Qwen3-8B",
+          "perf": 0.6969,
+          "cost_usd": 0.001137
+        },
+        "oracle_test": {
+          "perf": 0.909,
+          "cost_usd": 0.00026
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.6339,
+          "pareto_auacc": 0.6592,
+          "max_quality_lam0": {
+            "perf": 0.6985,
+            "delta_vs_best_all_pp": 0.16,
+            "delta_ci95_pp": [
+              -0.14,
+              0.5
+            ],
+            "cost_usd": 0.001128,
+            "cost_vs_best_all_pct": -0.7
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.12924,
+            "perf": 0.6736,
+            "pct_of_best_all": 96.65,
+            "delta_ci95_pp": [
+              -3.73,
+              -0.78
+            ],
+            "cost_usd": 0.001008,
+            "cost_saved_vs_best_all_pct": 11.3,
+            "cost_saved_ci95_pct": [
+              6.1,
+              16.1
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.69739,
+            "perf": 0.5389,
+            "delta_vs_best_mid_pp": 1.26,
+            "delta_ci95_pp": [
+              -0.85,
+              3.16
+            ],
+            "cost_usd": 0.000158,
+            "cost_saved_vs_best_mid_pct": 49.1,
+            "cost_saved_ci95_pct": [
+              38.9,
+              58.8
+            ]
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.7272,
+          "pareto_auacc": 0.7011,
+          "max_quality_lam0": {
+            "perf": 0.7157,
+            "delta_vs_best_all_pp": 1.88,
+            "delta_ci95_pp": [
+              0.46,
+              3.34
+            ],
+            "cost_usd": 0.001057,
+            "cost_vs_best_all_pct": -7.1
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.6978,
+            "pct_of_best_all": 100.13,
+            "delta_ci95_pp": [
+              -1.28,
+              1.76
+            ],
+            "cost_usd": 0.00058,
+            "cost_saved_vs_best_all_pct": 49.0,
+            "cost_saved_ci95_pct": [
+              44.1,
+              53.2
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.86096,
+            "perf": 0.5604,
+            "delta_vs_best_mid_pp": 3.41,
+            "delta_ci95_pp": [
+              1.39,
+              5.28
+            ],
+            "cost_usd": 0.000123,
+            "cost_saved_vs_best_mid_pct": 60.5,
+            "cost_saved_ci95_pct": [
+              52.9,
+              66.5
+            ]
+          }
+        },
+        {
+          "method": "Not Diamond RoRF (d=16)",
+          "mean_model_auc": 0.7387,
+          "pareto_auacc": 0.7,
+          "max_quality_lam0": {
+            "perf": 0.7166,
+            "delta_vs_best_all_pp": 1.97,
+            "delta_ci95_pp": [
+              0.59,
+              3.36
+            ],
+            "cost_usd": 0.00105,
+            "cost_vs_best_all_pct": -7.7
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.6965,
+            "pct_of_best_all": 99.93,
+            "delta_ci95_pp": [
+              -1.65,
+              1.69
+            ],
+            "cost_usd": 0.00056,
+            "cost_saved_vs_best_all_pct": 50.8,
+            "cost_saved_ci95_pct": [
+              46.6,
+              55.1
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.06291,
+            "perf": 0.5478,
+            "delta_vs_best_mid_pp": 2.15,
+            "delta_ci95_pp": [
+              0.16,
+              4.07
+            ],
+            "cost_usd": 0.000121,
+            "cost_saved_vs_best_mid_pct": 60.9,
+            "cost_saved_ci95_pct": [
+              52.8,
+              67.4
+            ]
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=64)",
+          "mean_model_auc": 0.7458,
+          "pareto_auacc": 0.7028,
+          "max_quality_lam0": {
+            "perf": 0.7242,
+            "delta_vs_best_all_pp": 2.72,
+            "delta_ci95_pp": [
+              1.26,
+              4.35
+            ],
+            "cost_usd": 0.001031,
+            "cost_vs_best_all_pct": -9.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.6905,
+            "pct_of_best_all": 99.08,
+            "delta_ci95_pp": [
+              -2.4,
+              1.24
+            ],
+            "cost_usd": 0.00059,
+            "cost_saved_vs_best_all_pct": 48.1,
+            "cost_saved_ci95_pct": [
+              43.5,
+              52.3
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.62001,
+            "perf": 0.5412,
+            "delta_vs_best_mid_pp": 1.49,
+            "delta_ci95_pp": [
+              -0.46,
+              3.55
+            ],
+            "cost_usd": 0.000129,
+            "cost_saved_vs_best_mid_pct": 58.4,
+            "cost_saved_ci95_pct": [
+              49.0,
+              66.2
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=10.0)",
+          "mean_model_auc": 0.735,
+          "pareto_auacc": 0.6948,
+          "max_quality_lam0": {
+            "perf": 0.7079,
+            "delta_vs_best_all_pp": 1.1,
+            "delta_ci95_pp": [
+              -0.41,
+              2.63
+            ],
+            "cost_usd": 0.001041,
+            "cost_vs_best_all_pct": -8.4
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.06868,
+            "perf": 0.6972,
+            "pct_of_best_all": 100.03,
+            "delta_ci95_pp": [
+              -1.69,
+              1.81
+            ],
+            "cost_usd": 0.000706,
+            "cost_saved_vs_best_all_pct": 37.9,
+            "cost_saved_ci95_pct": [
+              33.0,
+              42.6
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.31222,
+            "perf": 0.5471,
+            "delta_vs_best_mid_pp": 2.08,
+            "delta_ci95_pp": [
+              0.11,
+              3.98
+            ],
+            "cost_usd": 0.000122,
+            "cost_saved_vs_best_mid_pct": 60.7,
+            "cost_saved_ci95_pct": [
+              52.5,
+              67.3
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)",
+          "mean_model_auc": 0.7515,
+          "pareto_auacc": 0.7002,
+          "max_quality_lam0": {
+            "perf": 0.7175,
+            "delta_vs_best_all_pp": 2.06,
+            "delta_ci95_pp": [
+              0.59,
+              3.55
+            ],
+            "cost_usd": 0.001028,
+            "cost_vs_best_all_pct": -9.5
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.08479,
+            "perf": 0.6972,
+            "pct_of_best_all": 100.03,
+            "delta_ci95_pp": [
+              -1.69,
+              1.79
+            ],
+            "cost_usd": 0.000592,
+            "cost_saved_vs_best_all_pct": 48.0,
+            "cost_saved_ci95_pct": [
+              43.5,
+              52.3
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 1.62001,
+            "perf": 0.5377,
+            "delta_vs_best_mid_pp": 1.14,
+            "delta_ci95_pp": [
+              -0.94,
+              3.13
+            ],
+            "cost_usd": 0.000123,
+            "cost_saved_vs_best_mid_pct": 60.4,
+            "cost_saved_ci95_pct": [
+              51.1,
+              67.3
+            ]
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": null
+    },
+    "autobench_2026": {
+      "benchmark": "AutoBench/router-benchmark-2026-10 (CC-BY-4.0, 5-fold in-domain CV)",
+      "evaluation_type": "5-fold in-domain cross-validation (fold-local median threshold)",
+      "n_queries": 222,
+      "n_models": 18,
+      "raw_len_hard_auc": 0.6507,
+      "sovrouter_v5_hard_auc": 0.6816,
+      "beats_len_baseline": true,
+      "pareto_auacc_v5": 0.9567,
+      "pareto_auacc_raw_len": 0.9551,
+      "best_single_model": {
+        "model": "Gpt-5.6-sol",
+        "perf": 0.9605,
+        "cost_usd": 0.063349
+      }
+    },
+    "r2_openweight_budget": {
+      "pool": "r2_openweight_budget",
+      "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx",
+      "n_train": 21233,
+      "n_val": 4549,
+      "n_test": 4551,
+      "n_models": 12,
+      "baselines": {
+        "cheapest": {
+          "model": "Qwen/Qwen3-0.6B@b200",
+          "perf": 0.2466,
+          "cost_usd": 1e-05
+        },
+        "always_best_mid": {
+          "model": "Qwen/Qwen3-30B-A3B-Instruct-2507@b200",
+          "perf": 0.6389,
+          "cost_usd": 6.2e-05
+        },
+        "always_best_overall": {
+          "model": "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000",
+          "perf": 0.7998,
+          "cost_usd": 0.000485
+        },
+        "oracle_test": {
+          "perf": 0.9441,
+          "cost_usd": 0.000213
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.6438,
+          "pareto_auacc": 0.7835,
+          "max_quality_lam0": {
+            "perf": 0.7993,
+            "delta_vs_best_all_pp": -0.05,
+            "delta_ci95_pp": [
+              -0.51,
+              0.42
+            ],
+            "cost_usd": 0.000612,
+            "cost_vs_best_all_pct": 26.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01031,
+            "perf": 0.79,
+            "pct_of_best_all": 98.77,
+            "delta_ci95_pp": [
+              -1.44,
+              -0.49
+            ],
+            "cost_usd": 0.000387,
+            "cost_saved_vs_best_all_pct": 20.1,
+            "cost_saved_ci95_pct": [
+              18.9,
+              21.2
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.30021,
+            "perf": 0.6617,
+            "delta_vs_best_mid_pp": 2.28,
+            "delta_ci95_pp": [
+              1.64,
+              2.93
+            ],
+            "cost_usd": 6.5e-05,
+            "cost_saved_vs_best_mid_pct": -3.7,
+            "cost_saved_ci95_pct": [
+              -5.7,
+              -1.8
+            ]
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.7343,
+          "pareto_auacc": 0.7843,
+          "max_quality_lam0": {
+            "perf": 0.7977,
+            "delta_vs_best_all_pp": -0.21,
+            "delta_ci95_pp": [
+              -0.72,
+              0.33
+            ],
+            "cost_usd": 0.000568,
+            "cost_vs_best_all_pct": 17.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01273,
+            "perf": 0.7809,
+            "pct_of_best_all": 97.64,
+            "delta_ci95_pp": [
+              -2.48,
+              -1.27
+            ],
+            "cost_usd": 0.00031,
+            "cost_saved_vs_best_all_pct": 36.1,
+            "cost_saved_ci95_pct": [
+              34.7,
+              37.4
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.6479,
+            "delta_vs_best_mid_pp": 0.91,
+            "delta_ci95_pp": [
+              0.15,
+              1.76
+            ],
+            "cost_usd": 5.1e-05,
+            "cost_saved_vs_best_mid_pct": 17.3,
+            "cost_saved_ci95_pct": [
+              15.5,
+              19.0
+            ]
+          }
+        },
+        {
+          "method": "Not Diamond RoRF (d=16)",
+          "mean_model_auc": 0.7596,
+          "pareto_auacc": 0.7883,
+          "max_quality_lam0": {
+            "perf": 0.7974,
+            "delta_vs_best_all_pp": -0.24,
+            "delta_ci95_pp": [
+              -0.91,
+              0.47
+            ],
+            "cost_usd": 0.000742,
+            "cost_vs_best_all_pct": 53.0
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01273,
+            "perf": 0.7939,
+            "pct_of_best_all": 99.26,
+            "delta_ci95_pp": [
+              -1.2,
+              0.04
+            ],
+            "cost_usd": 0.000335,
+            "cost_saved_vs_best_all_pct": 30.8,
+            "cost_saved_ci95_pct": [
+              29.5,
+              32.2
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.6432,
+            "delta_vs_best_mid_pp": 0.43,
+            "delta_ci95_pp": [
+              -0.33,
+              1.22
+            ],
+            "cost_usd": 5e-05,
+            "cost_saved_vs_best_mid_pct": 19.6,
+            "cost_saved_ci95_pct": [
+              18.0,
+              21.1
+            ]
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=32)",
+          "mean_model_auc": 0.7673,
+          "pareto_auacc": 0.7876,
+          "max_quality_lam0": {
+            "perf": 0.8008,
+            "delta_vs_best_all_pp": 0.09,
+            "delta_ci95_pp": [
+              -0.66,
+              0.89
+            ],
+            "cost_usd": 0.000698,
+            "cost_vs_best_all_pct": 44.1
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01273,
+            "perf": 0.7909,
+            "pct_of_best_all": 98.88,
+            "delta_ci95_pp": [
+              -1.66,
+              -0.09
+            ],
+            "cost_usd": 0.000331,
+            "cost_saved_vs_best_all_pct": 31.7,
+            "cost_saved_ci95_pct": [
+              30.2,
+              33.2
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.6383,
+            "delta_vs_best_mid_pp": -0.06,
+            "delta_ci95_pp": [
+              -0.96,
+              0.9
+            ],
+            "cost_usd": 4.9e-05,
+            "cost_saved_vs_best_mid_pct": 21.1,
+            "cost_saved_ci95_pct": [
+              19.6,
+              22.7
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=0.5)",
+          "mean_model_auc": 0.746,
+          "pareto_auacc": 0.7845,
+          "max_quality_lam0": {
+            "perf": 0.7953,
+            "delta_vs_best_all_pp": -0.46,
+            "delta_ci95_pp": [
+              -1.22,
+              0.35
+            ],
+            "cost_usd": 0.000749,
+            "cost_vs_best_all_pct": 54.5
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.00835,
+            "perf": 0.7905,
+            "pct_of_best_all": 98.83,
+            "delta_ci95_pp": [
+              -1.65,
+              -0.19
+            ],
+            "cost_usd": 0.000342,
+            "cost_saved_vs_best_all_pct": 29.4,
+            "cost_saved_ci95_pct": [
+              27.9,
+              30.9
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.6395,
+            "delta_vs_best_mid_pp": 0.06,
+            "delta_ci95_pp": [
+              -0.71,
+              0.93
+            ],
+            "cost_usd": 5e-05,
+            "cost_saved_vs_best_mid_pct": 20.4,
+            "cost_saved_ci95_pct": [
+              18.8,
+              22.2
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)",
+          "mean_model_auc": 0.7721,
+          "pareto_auacc": 0.791,
+          "max_quality_lam0": {
+            "perf": 0.8028,
+            "delta_vs_best_all_pp": 0.3,
+            "delta_ci95_pp": [
+              -0.4,
+              1.05
+            ],
+            "cost_usd": 0.000688,
+            "cost_vs_best_all_pct": 41.9
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01571,
+            "perf": 0.7879,
+            "pct_of_best_all": 98.51,
+            "delta_ci95_pp": [
+              -1.85,
+              -0.4
+            ],
+            "cost_usd": 0.000274,
+            "cost_saved_vs_best_all_pct": 43.5,
+            "cost_saved_ci95_pct": [
+              42.2,
+              44.8
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.37063,
+            "perf": 0.6447,
+            "delta_vs_best_mid_pp": 0.59,
+            "delta_ci95_pp": [
+              -0.25,
+              1.52
+            ],
+            "cost_usd": 4.9e-05,
+            "cost_saved_vs_best_mid_pct": 21.3,
+            "cost_saved_ci95_pct": [
+              19.8,
+              22.9
+            ]
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": null
+    },
+    "wmo_routerbench_9": {
+      "pool": "wmo_routerbench_9",
+      "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx",
+      "n_train": 839,
+      "n_val": 179,
+      "n_test": 181,
+      "n_models": 9,
+      "baselines": {
+        "cheapest": {
+          "model": "gpt-5.4-mini",
+          "perf": 0.8508,
+          "cost_usd": 0.000153
+        },
+        "always_best_mid": {
+          "model": "opus-4-8",
+          "perf": 0.9448,
+          "cost_usd": 0.00135
+        },
+        "always_best_overall": {
+          "model": "opus-4-8",
+          "perf": 0.9448,
+          "cost_usd": 0.00135
+        },
+        "oracle_test": {
+          "perf": 0.9945,
+          "cost_usd": 0.000213
+        }
+      },
+      "scorecard": [
+        {
+          "method": "Raw len(prompt)",
+          "mean_model_auc": 0.5699,
+          "pareto_auacc": 0.9487,
+          "max_quality_lam0": {
+            "perf": 0.9558,
+            "delta_vs_best_all_pp": 1.1,
+            "delta_ci95_pp": [
+              -1.1,
+              3.31
+            ],
+            "cost_usd": 0.002851,
+            "cost_vs_best_all_pct": 111.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.9392,
+            "pct_of_best_all": 99.42,
+            "delta_ci95_pp": [
+              -4.42,
+              3.31
+            ],
+            "cost_usd": 0.000734,
+            "cost_saved_vs_best_all_pct": 45.6,
+            "cost_saved_ci95_pct": [
+              40.0,
+              50.4
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.00835,
+            "perf": 0.9392,
+            "delta_vs_best_mid_pp": -0.55,
+            "delta_ci95_pp": [
+              -3.31,
+              2.21
+            ],
+            "cost_usd": 0.001532,
+            "cost_saved_vs_best_mid_pct": -13.5,
+            "cost_saved_ci95_pct": [
+              -37.4,
+              2.7
+            ]
+          }
+        },
+        {
+          "method": "RouteLLM MF",
+          "mean_model_auc": 0.6088,
+          "pareto_auacc": 0.9509,
+          "max_quality_lam0": {
+            "perf": 0.9503,
+            "delta_vs_best_all_pp": 0.55,
+            "delta_ci95_pp": [
+              -2.21,
+              2.76
+            ],
+            "cost_usd": 0.001829,
+            "cost_vs_best_all_pct": 35.5
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.9503,
+            "pct_of_best_all": 100.58,
+            "delta_ci95_pp": [
+              -2.76,
+              3.87
+            ],
+            "cost_usd": 0.00071,
+            "cost_saved_vs_best_all_pct": 47.4,
+            "cost_saved_ci95_pct": [
+              43.0,
+              51.6
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.00023,
+            "perf": 0.9503,
+            "delta_vs_best_mid_pp": 0.55,
+            "delta_ci95_pp": [
+              -2.21,
+              3.87
+            ],
+            "cost_usd": 0.001686,
+            "cost_saved_vs_best_mid_pct": -24.9,
+            "cost_saved_ci95_pct": [
+              -46.6,
+              -5.5
+            ]
+          }
+        },
+        {
+          "method": "Not Diamond RoRF (d=10)",
+          "mean_model_auc": 0.599,
+          "pareto_auacc": 0.9606,
+          "max_quality_lam0": {
+            "perf": 0.9779,
+            "delta_vs_best_all_pp": 3.31,
+            "delta_ci95_pp": [
+              0.55,
+              6.63
+            ],
+            "cost_usd": 0.002204,
+            "cost_vs_best_all_pct": 63.3
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.9282,
+            "pct_of_best_all": 98.25,
+            "delta_ci95_pp": [
+              -5.52,
+              1.66
+            ],
+            "cost_usd": 0.000796,
+            "cost_saved_vs_best_all_pct": 41.0,
+            "cost_saved_ci95_pct": [
+              36.2,
+              45.6
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.0,
+            "perf": 0.9779,
+            "delta_vs_best_mid_pp": 3.31,
+            "delta_ci95_pp": [
+              0.55,
+              6.63
+            ],
+            "cost_usd": 0.002204,
+            "cost_saved_vs_best_mid_pct": -63.3,
+            "cost_saved_ci95_pct": [
+              -94.1,
+              -37.2
+            ]
+          }
+        },
+        {
+          "method": "Frozen-Emb kNN (k=128)",
+          "mean_model_auc": 0.6846,
+          "pareto_auacc": 0.9583,
+          "max_quality_lam0": {
+            "perf": 0.9779,
+            "delta_vs_best_all_pp": 3.31,
+            "delta_ci95_pp": [
+              1.1,
+              6.08
+            ],
+            "cost_usd": 0.002578,
+            "cost_vs_best_all_pct": 91.0
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.01571,
+            "perf": 0.9503,
+            "pct_of_best_all": 100.58,
+            "delta_ci95_pp": [
+              -2.76,
+              3.87
+            ],
+            "cost_usd": 0.001331,
+            "cost_saved_vs_best_all_pct": 1.4,
+            "cost_saved_ci95_pct": [
+              -15.5,
+              15.6
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.01031,
+            "perf": 0.9669,
+            "delta_vs_best_mid_pp": 2.21,
+            "delta_ci95_pp": [
+              -0.55,
+              4.97
+            ],
+            "cost_usd": 0.00163,
+            "cost_saved_vs_best_mid_pct": -20.7,
+            "cost_saved_ci95_pct": [
+              -42.8,
+              -2.2
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 CARROT-Ridge (a=10.0)",
+          "mean_model_auc": 0.7182,
+          "pareto_auacc": 0.9643,
+          "max_quality_lam0": {
+            "perf": 0.9724,
+            "delta_vs_best_all_pp": 2.76,
+            "delta_ci95_pp": [
+              0.0,
+              6.08
+            ],
+            "cost_usd": 0.002666,
+            "cost_vs_best_all_pct": 97.5
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.04506,
+            "perf": 0.9392,
+            "pct_of_best_all": 99.42,
+            "delta_ci95_pp": [
+              -3.31,
+              2.21
+            ],
+            "cost_usd": 0.000733,
+            "cost_saved_vs_best_all_pct": 45.7,
+            "cost_saved_ci95_pct": [
+              35.7,
+              52.9
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.0194,
+            "perf": 0.9558,
+            "delta_vs_best_mid_pp": 1.1,
+            "delta_ci95_pp": [
+              -0.55,
+              3.31
+            ],
+            "cost_usd": 0.001326,
+            "cost_saved_vs_best_mid_pct": 1.8,
+            "cost_saved_ci95_pct": [
+              -13.6,
+              14.7
+            ]
+          }
+        },
+        {
+          "method": "SovRouter v5 Offline-Ensemble (0.8, 0.2, -0.0)",
+          "mean_model_auc": 0.7188,
+          "pareto_auacc": 0.9596,
+          "max_quality_lam0": {
+            "perf": 0.9613,
+            "delta_vs_best_all_pp": 1.66,
+            "delta_ci95_pp": [
+              -1.1,
+              4.97
+            ],
+            "cost_usd": 0.002864,
+            "cost_vs_best_all_pct": 112.2
+          },
+          "at_98pct_best_all_val_tuned": {
+            "val_lam": 0.05563,
+            "perf": 0.9448,
+            "pct_of_best_all": 100.0,
+            "delta_ci95_pp": [
+              -3.31,
+              3.31
+            ],
+            "cost_usd": 0.00058,
+            "cost_saved_vs_best_all_pct": 57.0,
+            "cost_saved_ci95_pct": [
+              52.7,
+              61.0
+            ]
+          },
+          "at_best_mid_val_tuned": {
+            "val_lam": 0.0194,
+            "perf": 0.9558,
+            "delta_vs_best_mid_pp": 1.1,
+            "delta_ci95_pp": [
+              -1.1,
+              3.87
+            ],
+            "cost_usd": 0.00123,
+            "cost_saved_vs_best_mid_pct": 8.9,
+            "cost_saved_ci95_pct": [
+              -4.2,
+              19.8
+            ]
+          }
+        }
+      ],
+      "selective_thinking_real_tokens": null
+    }
+  }
+}

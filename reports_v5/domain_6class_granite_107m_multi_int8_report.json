@@ -1,0 +1,62 @@
+{
+  "encoder": "granite_107m_multi_int8",
+  "best_c": 5.0,
+  "test_accuracy": 0.9253,
+  "test_macro_f1": 0.9305,
+  "eu_non_ascii_probe_preds": [
+    "general_qa",
+    "reasoning",
+    "general_qa"
+  ],
+  "per_class": {
+    "coding": {
+      "precision": 0.9477611940298507,
+      "recall": 0.9477611940298507,
+      "f1-score": 0.9477611940298507,
+      "support": 134.0
+    },
+    "science_math": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8590604026845637,
+      "f1-score": 0.8737201365187713,
+      "support": 149.0
+    },
+    "reasoning": {
+      "precision": 0.927007299270073,
+      "recall": 0.9694656488549618,
+      "f1-score": 0.9477611940298507,
+      "support": 131.0
+    },
+    "long_context": {
+      "precision": 0.9516129032258065,
+      "recall": 0.9516129032258065,
+      "f1-score": 0.9516129032258065,
+      "support": 62.0
+    },
+    "cli_itops": {
+      "precision": 0.9603174603174603,
+      "recall": 0.9918032786885246,
+      "f1-score": 0.9758064516129032,
+      "support": 122.0
+    },
+    "general_qa": {
+      "precision": 0.9,
+      "recall": 0.8727272727272727,
+      "f1-score": 0.8861538461538462,
+      "support": 165.0
+    },
+    "accuracy": 0.9252948885976409,
+    "macro avg": {
+      "precision": 0.9292646242886798,
+      "recall": 0.9320717833684967,
+      "f1-score": 0.9304692875951713,
+      "support": 763.0
+    },
+    "weighted avg": {
+      "precision": 0.9246934872969255,
+      "recall": 0.9252948885976409,
+      "f1-score": 0.9247769180489728,
+      "support": 763.0
+    }
+  }
+}

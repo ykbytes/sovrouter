@@ -1,5 +1,17 @@
+# Multi-stage Sovereign Rust + statically-linked ONNX Runtime container image (port 8080, nonroot).
+FROM rust:1-bookworm AS builder
+WORKDIR /src
+COPY Cargo.toml Cargo.lock* ./
+COPY crates ./crates
+RUN cargo build --release --bin sovrouter-proxy --bin sovrouter-cli
+
 FROM gcr.io/distroless/cc-debian12:nonroot
 WORKDIR /app
-COPY target/release/sovrouter-proxy /app/sovrouter-proxy
+COPY --from=builder /src/target/release/sovrouter-proxy /app/sovrouter-proxy
+COPY --from=builder /src/target/release/sovrouter-cli /app/sovrouter-cli
+ENV SOVROUTER_LISTEN_ADDR=0.0.0.0:8080 \
+    SOVROUTER_SHIELD_ENFORCE=true \
+    SOVROUTER_GUARD_FAIL_CLOSED=true
+EXPOSE 8080
 USER nonroot
 ENTRYPOINT ["/app/sovrouter-proxy"]

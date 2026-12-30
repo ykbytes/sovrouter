@@ -2,30 +2,99 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: sovrouter
+  labels:
+    app: sovrouter
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: sovrouter }
+    matchLabels:
+      app: sovrouter
   template:
     metadata:
-      labels: { app: sovrouter }
+      labels:
+        app: sovrouter
     spec:
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - name: sovrouter
-        image: sovrouter:latest
-        securityContext:
-          readOnlyRootFilesystem: true
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop: ["ALL"]
-        env:
-        - name: ROUTE_MODE
-          value: auto
-        livenessProbe:
-          httpGet: { path: /healthz, port: 8080 }
-        readinessProbe:
-          httpGet: { path: /readyz, port: 8080 }
+        - name: sovrouter
+          image: ghcr.io/ykbytes/sovrouter:0.5.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: SOVROUTER_LISTEN_ADDR
+              value: "0.0.0.0:8080"
+            - name: SOVROUTER_UPSTREAM_URL
+              value: "http://vllm-pool.ai-inference.svc.cluster.local:8000"
+            # Production SSRF allowlist: strictly internal inference namespace only (never loopback!)
+            - name: SOVROUTER_ALLOWED_UPSTREAM_HOSTS
+              value: ".ai-inference.svc.cluster.local"
+            - name: SOVROUTER_ONNX_MODEL
+              value: "/models/granite_107m_multi_fp32.onnx"
+            - name: SOVROUTER_TOKENIZER
+              value: "/models/tokenizer.json"
+            - name: SOVROUTER_ROUTER_ARTIFACT
+              value: "/models/router_local8b_granite_107m_multi_fp32.json"
+            - name: SOVROUTER_DOMAIN_ARTIFACT
+              value: "/models/domain_6class_granite_107m_multi_fp32.json"
+            - name: SOVROUTER_GUARD_ARTIFACT
+              value: "/models/mcpshield_guard_v2.json"
+            # Optional separate fine-tuned guard ONNX encoder (defaults to SOVROUTER_ONNX_MODEL when omitted)
+            - name: SOVROUTER_GUARD_ONNX_MODEL
+              value: "/models/granite_107m_multi_fp32.onnx"
+            - name: SOVROUTER_GUARD_TOKENIZER
+              value: "/models/tokenizer.json"
+            - name: SOVROUTER_SHIELD_ENFORCE
+              value: "true"
+            - name: SOVROUTER_GUARD_FAIL_CLOSED
+              value: "true"
+            - name: SOVROUTER_BANDIT_STATE_PATH
+              value: "/var/lib/sovrouter/bandit_state.json"
+            # Admin endpoints stay fail-CLOSED (403) unless SOVROUTER_ADMIN_TOKEN is mounted:
+            - name: SOVROUTER_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sovrouter-admin-secret
+                  key: admin-token
+                  optional: true
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/sovrouter
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: sovrouter-models-pvc
+        - name: state
+          emptyDir: {}

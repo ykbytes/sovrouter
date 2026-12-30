@@ -1,6 +1,0 @@
-weights:
-  cost: 0.35
-  latency: 0.25
-  quality: 0.25
-  energy: 0.15
-floors: { min_quality: 0.9, max_latency_ms: 50 }

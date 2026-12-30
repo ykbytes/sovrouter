@@ -1,1141 +1,207 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SovRouter — Open-Weight 2026 Dynamic Control Plane</title>
-  <style>
-    :root {
-      --bg: #090e1a;
-      --bg-elev: #111827;
-      --bg-soft: #1a2438;
-      --border: #1f2937;
-      --border-strong: #334155;
-      --fg: #f1f5f9;
-      --muted: #94a3b8;
-      --code: #7dd3fc;
-      --primary: #3b82f6;
-      --primary-fg: #ffffff;
-      --accent: #a78bfa;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --chart: #38bdf8;
-    }
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-elev: #ffffff;
-      --bg-soft: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --fg: #0f172a;
-      --muted: #475569;
-      --code: #0369a1;
-      --primary: #2563eb;
-      --primary-fg: #ffffff;
-      --accent: #6d28d9;
-      --ok: #059669;
-      --warn: #b45309;
-      --err: #dc2626;
-      --chart: #0284c7;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--fg);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.45;
-    }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .tnum { font-variant-numeric: tabular-nums; }
-    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
-    }
-    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
-      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elev);
-      color: var(--ok); font-weight: 500;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-    h1 { margin: 6px 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
-    h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
-    .sub { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; border-radius: 6px;
-      padding: 7px 11px; border: 1px solid var(--border-strong); background: var(--bg-elev);
-      color: var(--fg); transition: background 0.15s, opacity 0.15s, border-color 0.15s;
-    }
-    button:hover { background: var(--bg-soft); }
-    button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    button.primary:hover { opacity: 0.92; background: var(--primary); }
-    button.small { padding: 3px 8px; font-size: 11px; }
-    button.chip {
-      padding: 3px 10px; font-size: 11px; border-radius: 999px;
-      border: 1px solid var(--border-strong); background: var(--bg); color: var(--muted);
-    }
-    button.chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .toast {
-      display: none; padding: 8px 12px; border-radius: 8px; font-size: 12px;
-      border: 1px solid var(--border-strong); background: var(--bg-soft);
-    }
-    .toast.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .toast.ok { border-color: var(--ok); color: var(--ok); }
-    .toast.warn { border-color: var(--warn); color: var(--warn); }
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 24px; font-weight: 650; margin-top: 4px; }
-    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
-    .accent { color: var(--accent); } .muted { color: var(--muted); } .code-fg { color: var(--code); }
-    nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
-    .tab-btn {
-      border: none; border-bottom: 2px solid transparent; border-radius: 0;
-      background: transparent; padding: 9px 14px; color: var(--muted);
-    }
-    .tab-btn:hover { background: transparent; color: var(--fg); }
-    .tab-btn.active { border-bottom-color: var(--primary); color: var(--fg); }
-    .hidden { display: none !important; }
-    .grid-main { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
-    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
-    textarea, input[type="text"], input[type="number"], select {
-      width: 100%; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg);
-      padding: 7px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    textarea:focus, input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
-    .controls-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; font-size: 12px; }
-    .controls-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; font-size: 12px; }
-    .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; }
-    label { display: flex; flex-direction: column; gap: 4px; }
-    label.inline { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; }
-    .headers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12px; }
-    .hdr-box { padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); min-width: 0; }
-    .hdr-val { font-weight: 600; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .reasons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-    .tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); }
-    .tag.fam { border-color: var(--border-strong); color: var(--code); }
-    .tag.perm { border-color: rgba(16,185,129,0.45); color: var(--ok); }
-    .tag.rev { border-color: rgba(245,158,11,0.45); color: var(--warn); }
-    .tag.blk { border-color: rgba(239,68,68,0.45); color: var(--err); }
-    .tag.think { border-color: rgba(167,139,250,0.45); color: var(--accent); }
-    .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; font-size: 12px; }
-    .bar-bg { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; background: var(--chart); border-radius: 999px; }
-    .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 680px; }
-    th {
-      color: var(--muted); font-weight: 500; padding: 7px 7px; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; background: var(--bg-elev); z-index: 1;
-    }
-    td { padding: 7px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr.selected { background: var(--bg-soft); }
-    tr.blocked td.model-cell { color: var(--muted); text-decoration: line-through; }
-    .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--bg-soft); }
-    .col-span-2 { grid-column: span 2; }
-    .col-span-3 { grid-column: span 3; }
-    .canvas-wrap { position: relative; }
-    canvas { width: 100%; height: 400px; display: block; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
-    .tooltip {
-      position: absolute; pointer-events: none; display: none; z-index: 10;
-      padding: 8px 10px; border-radius: 6px; font-size: 11px;
-      background: var(--bg-elev); border: 1px solid var(--border-strong); color: var(--fg);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 280px;
-    }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 8px; }
-    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-    pre.curl-box {
-      margin: 10px 0 0; padding: 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--code); font-size: 11px; overflow-x: auto; white-space: pre-wrap;
-    }
-    footer {
-      font-size: 11px; color: var(--muted); border-top: 1px solid var(--border);
-      padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-    }
-    @media (max-width: 980px) {
-      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-main { grid-template-columns: 1fr; }
-      .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      .controls-2, .controls-3, .headers-grid { grid-template-columns: 1fr; }
-      .col-span-2, .col-span-3 { grid-column: span 1; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SovRouter v5 — Sovereign Rust ONNX Router &amp; MCPShield Control Plane</title>
+<style>
+  :root {
+    --bg:#090e1c; --panel:#11192e; --panel2:#182342; --border:#273862;
+    --text:#eaf0ff; --muted:#93a6ce; --accent:#4f9cf9; --good:#2dd4bf;
+    --warn:#f59e0b; --bad:#f43f5e; --chip:#1d2b52;
+  }
+  [data-theme="light"] {
+    --bg:#f5f7fc; --panel:#ffffff; --panel2:#eef2fa; --border:#d5deee;
+    --text:#111827; --muted:#4b5563; --accent:#2563eb; --good:#059669;
+    --warn:#b45309; --bad:#be123c; --chip:#e2e8f0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  .wrap { max-width:1280px; margin:0 auto; padding:24px 20px 64px; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { margin:0; font-size:1.65rem; letter-spacing:-0.02em; }
+  .sub { color:var(--muted); font-size:0.9rem; margin-top:4px; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button, select, input, textarea { background:var(--panel); color:var(--text); border:1px solid var(--border); padding:7px 11px; border-radius:8px; font-size:0.84rem; }
+  button { cursor:pointer; } button:hover { border-color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:12px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:15px 17px; margin-bottom:18px; }
+  .kpi-label { color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; }
+  .kpi-val { font-size:1.45rem; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .kpi-sub { color:var(--muted); font-size:0.79rem; margin-top:3px; }
+  .good { color:var(--good); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .section-title { font-size:1.05rem; font-weight:600; margin:0 0 10px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+  th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar-row { display:grid; grid-template-columns:250px 1fr 78px; gap:10px; align-items:center; margin:7px 0; font-size:0.83rem; }
+  .bar-track { background:var(--panel2); border-radius:6px; height:14px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:6px; }
+  pre { background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px; overflow-x:auto; font-size:0.78rem; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:860px) { .row2 { grid-template-columns:1fr; } }
+  footer { color:var(--muted); font-size:0.8rem; margin-top:28px; text-align:center; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <div class="badges">
-          <span class="pill"><span class="dot"></span> Dec 2026 Open-Weight Catalog</span>
-          <span class="mono muted">sovrouter.model_profiles.v4 · Zero External CDNs · 0 Prompts Sent</span>
-        </div>
-        <h1>SovRouter — Sovereign Open-Weight Model Control Plane</h1>
-        <p class="sub">
-          Preloaded with <strong>42 live December 2026 open-weight models</strong> across Mistral, Qwen4, DeepSeek V4.1, Gemma 4, NVIDIA Nemotron 3.5, OpenAI <span class="mono">gpt-oss</span>, Z.ai GLM-5.3, Kimi K3.2, MiniMax, IBM Granite 4.2, Phi-4, MiMo-V2.6, HY4.1, Step-5, INTELLECT-4, LiquidAI LFM3, Solar Pro 4 &amp; Llama 4 (<span class="mono err">eu_blocked</span>). Sync live from OpenRouter or hot-add any checkpoint with zero retraining.
-        </p>
-      </div>
-      <div class="actions">
-        <button id="btnTheme" type="button">Light Mode</button>
-        <button id="btnSyncOpenRouter" type="button">Sync Live OpenRouter</button>
-        <button id="btnImportJson" type="button">Import JSON</button>
-        <input id="fileImport" type="file" accept=".json,application/json" class="hidden" />
-        <button id="btnExportJson" class="primary" type="button">Export Registry JSON</button>
-      </div>
-    </header>
-
-    <div id="toast" class="toast" role="status">
-      <span id="toastText"></span>
-      <button id="toastClose" class="small" type="button">Dismiss</button>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SovRouter v5 — Sovereign Rust ONNX AI Gateway</h1>
+      <div class="sub">Zero-unsafe Rust (<code>ort</code> + <code>tokenizers</code>) + CARROT-Ridge + Selective Thinking + Integrated MCPShield L1–L4 &amp; Guard v2. Zero external CDNs.</div>
     </div>
+    <div class="controls">
+      <select id="poolSel" aria-label="Benchmark pool"></select>
+      <button id="themeBtn" type="button">Light / Dark</button>
+    </div>
+  </header>
 
-    <section class="kpis">
-      <div class="card">
-        <div class="kpi-label">Loaded Open-Weight Pool</div>
-        <div id="kpiModels" class="kpi-val tnum">—</div>
-        <div id="kpiFamilies" class="kpi-note ok">—</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Selected Saving vs Frontier</div>
-        <div id="kpiSaving" class="kpi-val tnum ok">—</div>
-        <div id="kpiSavingNote" class="kpi-note">vs highest-cost feasible model</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Measured FusionBench (v4.0)</div>
-        <div class="kpi-val tnum">-53.3%</div>
-        <div class="kpi-note">72.02% vs 70.82% llama-70b</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Stage-0 Rust Hot Path</div>
-        <div class="kpi-val tnum">58.7 µs</div>
-        <div class="kpi-note">1.11e-16 parity · 4 MB scan 82 ms</div>
-      </div>
-    </section>
+  <div id="kpiGrid" class="grid"></div>
 
-    <nav class="tabs" role="tablist">
-      <button data-tab="sim" class="tab-btn active" type="button">Route Simulator</button>
-      <button data-tab="registry" class="tab-btn" type="button">Registry &amp; Onboarding</button>
-      <button data-tab="landscape" class="tab-btn" type="button">Open-Weight Landscape</button>
-      <button data-tab="pareto" class="tab-btn" type="button">Measured v4 Pareto Proofs</button>
-    </nav>
-
-    <!-- TAB 1: Route Simulator -->
-    <section id="tab-sim" class="tab-panel grid-main">
-      <div class="stack">
-        <div class="card">
-          <div class="row-between" style="margin-bottom:8px;">
-            <h2 style="margin:0;">Incoming Request</h2>
-            <div class="preset-row">
-              <button data-preset="code" class="preset-btn small" type="button">Code Patch</button>
-              <button data-preset="sev1" class="preset-btn small warn" type="button">K8s SEV-1</button>
-              <button data-preset="long" class="preset-btn small" type="button">500K Logs</button>
-              <button data-preset="sci" class="preset-btn small" type="button">Math/Sci</button>
-              <button data-preset="simple" class="preset-btn small" type="button">Simple Ticket</button>
-              <button data-preset="secret" class="preset-btn small err" type="button">Secret 403</button>
-            </div>
-          </div>
-          <textarea id="promptInput" rows="4">Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted under high concurrency. Return valid JSON patch.</textarea>
-
-          <div class="controls-2">
-            <label>
-              <span class="row-between"><span class="muted">Cost sensitivity (λ_cost)</span><span id="lamVal" class="mono tnum">0.35</span></span>
-              <input id="lamSlider" type="range" min="0" max="1.5" step="0.05" value="0.35" />
-            </label>
-            <label>
-              <span class="row-between"><span class="muted">Est. prompt tokens</span><span id="tokVal" class="mono tnum">1,200</span></span>
-              <input id="tokSlider" type="range" min="0" max="10" step="1" value="2" />
-            </label>
-          </div>
-
-          <div class="controls-2">
-            <label>
-              <span class="muted">License Policy (Fail-Closed)</span>
-              <select id="selLicPolicy">
-                <option value="self_hostable" selected>Self-Hostable (Block EU-Restricted)</option>
-                <option value="permissive">Strict OSI Only (Apache-2.0 / MIT)</option>
-                <option value="all">Audit All (Show EU-Blocked)</option>
-              </select>
-            </label>
-            <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:6px; font-size:12px;">
-              <label class="inline"><input id="chkStrict" type="checkbox" checked /> Strict JSON/Tool schema (FP8+)</label>
-              <label class="inline"><input id="chkThink" type="checkbox" /> Thinking-capable models only</label>
-            </div>
-          </div>
-
-          <div style="margin-top:12px;">
-            <div class="muted" style="font-size:11px; margin-bottom:6px;">Filter Model Families:</div>
-            <div id="famPills" class="preset-row"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="row-between" style="margin-bottom:8px;">
-            <h2 style="margin:0;">Routing Decision &amp; Headers</h2>
-            <span id="decisionBadge" class="badge mono ok">ALLOW</span>
-          </div>
-          <div class="headers-grid mono">
-            <div class="hdr-box"><div class="muted">x-sovrouter-model</div><div id="hdrModel" class="hdr-val">—</div></div>
-            <div class="hdr-box"><div class="muted">x-sovrouter-tier</div><div id="hdrTier" class="hdr-val">—</div></div>
-            <div class="hdr-box"><div class="muted">x-sovrouter-thinking</div><div id="hdrThink" class="hdr-val">—</div></div>
-            <div class="hdr-box"><div class="muted">x-sovrouter-license</div><div id="hdrLic" class="hdr-val">—</div></div>
-            <div class="hdr-box"><div class="muted">x-sovrouter-pool</div><div id="hdrPool" class="hdr-val">—</div></div>
-            <div class="hdr-box"><div class="muted">blended $/M (in/out)</div><div id="hdrCost" class="hdr-val">—</div></div>
-          </div>
-          <div id="reasonCodes" class="reasons mono"></div>
-          <div class="row-between" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
-            <span class="muted">Simulate live feedback (EMA drift):</span>
-            <div class="preset-row">
-              <button id="btnPass" class="small ok" type="button">Record Pass (+EMA)</button>
-              <button id="btnFail" class="small err" type="button">Record Fail (-EMA)</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="stack">
-        <div class="card">
-          <h2>Inferred Query Skill Vector <span class="muted" style="font-weight:400;">(O(n) browser preview of Rust <span class="mono">infer_skill_weights</span>)</span></h2>
-          <div id="skillBars" class="skills-grid"></div>
-        </div>
-        <div class="card">
-          <div class="row-between" style="margin-bottom:8px;">
-            <h2 style="margin:0;">Feasibility Filter &amp; Joint Utility Ranking</h2>
-            <span id="rankSummary" class="muted mono" style="font-size:11px;">—</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Model / Params</th>
-                  <th>Family</th>
-                  <th>License</th>
-                  <th>$/M (3:1)</th>
-                  <th>Ctx</th>
-                  <th>P(pass)</th>
-                  <th>Utility</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="rankBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: Registry & Hot Onboarding -->
-    <section id="tab-registry" class="tab-panel hidden grid-main">
-      <div class="card">
-        <h2>Hot-Onboard Any New Open-Weight Model</h2>
-        <p class="sub" style="margin-bottom:10px;">Register a brand-new checkpoint (local vLLM/SGLang or newly launched open-weight model) with <strong>zero encoder retraining and zero restarts</strong>.</p>
-        <div class="controls-2">
-          <label class="col-span-2"><span class="muted">Model ID</span><input id="inId" type="text" value="mistralai/devstral-small-2-2512" /></label>
-          <label><span class="muted">Family</span><input id="inFam" type="text" value="mistralai" /></label>
-          <label><span class="muted">Tier</span>
-            <select id="inTier">
-              <option value="tier0_cpu_nano">tier0_cpu_nano</option>
-              <option value="tier1_fast" selected>tier1_fast</option>
-              <option value="tier2_mid">tier2_mid</option>
-              <option value="tier3_frontier">tier3_frontier</option>
-            </select>
-          </label>
-          <label><span class="muted">License SPDX</span><input id="inSpdx" type="text" value="Apache-2.0" /></label>
-          <label><span class="muted">License Tier</span>
-            <select id="inLicTier">
-              <option value="permissive_eu" selected>permissive_eu</option>
-              <option value="review_required">review_required</option>
-              <option value="eu_blocked">eu_blocked</option>
-            </select>
-          </label>
-          <label><span class="muted">Input $/M</span><input id="inCostIn" type="number" step="0.01" value="0.12" /></label>
-          <label><span class="muted">Output $/M</span><input id="inCostOut" type="number" step="0.01" value="0.36" /></label>
-          <label><span class="muted">Max Context (tokens)</span><input id="inCtx" type="number" value="262144" /></label>
-          <label><span class="muted">Quantization</span>
-            <select id="inQuant">
-              <option value="fp8" selected>fp8</option>
-              <option value="bf16">bf16</option>
-              <option value="q8">q8</option>
-              <option value="q4_km">q4_km</option>
-            </select>
-          </label>
-          <label class="col-span-2"><span class="muted">Optional dedicated vLLM/SGLang upstream URL</span><input id="inUpstream" type="text" placeholder="http://127.0.0.1:8002" /></label>
-        </div>
-        <div class="controls-3" style="margin-top:10px;">
-          <label><span class="row-between"><span class="muted">Coding</span><span id="lblInCode" class="mono">0.91</span></span><input id="inCode" type="range" min="0" max="1" step="0.01" value="0.91" /></label>
-          <label><span class="row-between"><span class="muted">Sci/Math</span><span id="lblInSci" class="mono">0.72</span></span><input id="inSci" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
-          <label><span class="row-between"><span class="muted">Reasoning</span><span id="lblInRea" class="mono">0.80</span></span><input id="inRea" type="range" min="0" max="1" step="0.01" value="0.80" /></label>
-          <label><span class="row-between"><span class="muted">Long-Ctx</span><span id="lblInLong" class="mono">0.86</span></span><input id="inLong" type="range" min="0" max="1" step="0.01" value="0.86" /></label>
-          <label><span class="row-between"><span class="muted">CLI/ITOps</span><span id="lblInCli" class="mono">0.88</span></span><input id="inCli" type="range" min="0" max="1" step="0.01" value="0.88" /></label>
-          <label><span class="row-between"><span class="muted">General QA</span><span id="lblInGen" class="mono">0.76</span></span><input id="inGen" type="range" min="0" max="1" step="0.01" value="0.76" /></label>
-        </div>
-        <div class="checks">
-          <label class="inline"><input id="inThink" type="checkbox" checked /> Supports thinking/reasoning</label>
-          <label class="inline"><input id="inTools" type="checkbox" checked /> Supports tool calling</label>
-        </div>
-        <button id="btnAddModel" class="primary" style="width:100%; margin-top:12px;" type="button">Upsert Model Live Into Pool</button>
-        <pre id="curlPreview" class="curl-box mono"></pre>
-      </div>
-
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h2 style="margin:0;">Active Registry (<span id="regCount">0</span> models)</h2>
-          <input id="regSearch" type="text" placeholder="Search model or family..." style="max-width:240px;" />
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>On</th>
-                <th>Model / Source</th>
-                <th>License</th>
-                <th>$/M</th>
-                <th>Code</th>
-                <th>Sci</th>
-                <th>Long</th>
-                <th>Obs</th>
-                <th>EMA</th>
-              </tr>
-            </thead>
-            <tbody id="regBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Open-Weight Landscape -->
-    <section id="tab-landscape" class="tab-panel hidden">
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div>
-            <h2 style="margin:0;">December 2026 Open-Weight Cost vs. Capability Map</h2>
-            <p class="sub">Blended OpenRouter API cost ($/M, log scale) vs. capability prior (<span class="mono">openrouter_live_sync+public_prior_2026</span>). Hover any dot for full metadata, license &amp; active params.</p>
-          </div>
-          <div class="row-between">
-            <label style="flex-direction:row; align-items:center; gap:6px; font-size:12px;">
-              <span class="muted">Y-axis skill:</span>
-              <select id="selLandSkill" style="width:auto;">
-                <option value="overall" selected>Overall Mean</option>
-                <option value="coding">Coding</option>
-                <option value="science_math">Science / Math</option>
-                <option value="reasoning">Reasoning</option>
-                <option value="long_context">Long Context</option>
-                <option value="cli_itops">CLI / ITOps</option>
-              </select>
-            </label>
-          </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="landscapeCanvas"></canvas>
-          <div id="landTip" class="tooltip mono"></div>
-        </div>
-        <div id="landLegend" class="legend"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: Measured v4 Pareto Proofs -->
-    <section id="tab-pareto" class="tab-panel hidden">
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <div>
-            <h2 style="margin:0;">Measured Held-Out Real-Cost Pareto Frontier (v4.0)</h2>
-            <p class="sub">Exact numbers from <span class="mono">reports/v4_model_profile_ablation.json</span> (Wikit/RoutingCompendium-cost, zero heuristics, LMArena55K excluded). Separate from the live 2026 catalog priors in Tabs 1–3.</p>
-          </div>
-          <div class="preset-row">
-            <button data-bench="Sprout" class="bench-btn primary" type="button">Sprout (n=3,611)</button>
-            <button data-bench="FusionBench" class="bench-btn" type="button">FusionBench (n=747)</button>
-            <button data-bench="RouterBench" class="bench-btn" type="button">RouterBench (n=3,255)</button>
-          </div>
-        </div>
-        <canvas id="paretoCanvas"></canvas>
-        <div class="legend">
-          <span><span class="leg-dot" style="background:var(--err);"></span>Undominated Single-Model Frontier</span>
-          <span><span class="leg-dot" style="background:var(--warn);"></span>v3 Scalar p_hard</span>
-          <span><span class="leg-dot" style="background:var(--chart);"></span>v4 CARROT Ridge</span>
-          <span><span class="leg-dot" style="background:var(--ok);"></span>v4 Ensemble (CARROT + Neural IRT)</span>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>100% standalone HTML/CSS/JS — zero external CDNs. Exported JSON loads straight into <span class="mono">sovrouter-cli serve --registry</span> or <span class="mono">POST /admin/models/bulk</span>.</span>
-      <span>Note: Prices/context from live OpenRouter Dec 2026 snapshot; skill priors are cold-start estimates until replaced by 400-query BULLPEN probes.</span>
-    </footer>
+  <div class="card">
+    <div class="section-title" id="poolTitle">Multi-Model Routing Benchmark Scorecard (Val-Tuned Lambdas, Evaluated Once on Test)</div>
+    <div class="sub" id="poolMeta" style="margin-bottom:10px;"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Routing Method</th>
+            <th class="num">Mean Model AUC</th>
+            <th class="num">Pareto AUACC</th>
+            <th class="num">@98% Best-All Perf</th>
+            <th class="num">@98% Cost Saved (95% CI)</th>
+            <th class="num">@Best-Mid ΔPerf (pp)</th>
+            <th class="num">@Best-Mid 95% CI</th>
+            <th class="num">@Best-Mid Cost Saved</th>
+          </tr>
+        </thead>
+        <tbody id="poolTable"></tbody>
+      </table>
+    </div>
   </div>
 
-  <script>
-    const SKILL_KEYS = ["coding", "science_math", "reasoning", "long_context", "cli_itops", "general_qa"];
-    const TOKEN_STOPS = [256, 512, 1200, 4096, 8192, 32768, 96000, 200000, 480000, 750000, 1000000];
-    const FAM_GROUPS = [
-      { key: "all", label: "All" },
-      { key: "mistralai", label: "Mistral" },
-      { key: "qwen", label: "Qwen" },
-      { key: "deepseek", label: "DeepSeek" },
-      { key: "gemma", label: "Gemma" },
-      { key: "nvidia", label: "NVIDIA" },
-      { key: "gpt-oss", label: "gpt-oss" },
-      { key: "z-ai", label: "GLM" },
-      { key: "moonshotai", label: "Kimi" },
-      { key: "minimax", label: "MiniMax" },
-      { key: "granite_phi", label: "Granite/Phi" },
-      { key: "other", label: "Other" },
-      { key: "meta-llama", label: "Llama" }
-    ];
-    const FAM_COLORS = {
-      mistralai: "#f97316", qwen: "#38bdf8", deepseek: "#818cf8", gemma: "#34d399",
-      nvidia: "#84cc16", "gpt-oss": "#facc15", "z-ai": "#e879f9", moonshotai: "#2dd4bf",
-      minimax: "#fb7185", "ibm-granite": "#60a5fa", phi: "#94a3b8", "meta-llama": "#ef4444"
-    };
-    const INITIAL_MODELS = [{"id":"mistralai/mistral-5-flash","family":"mistralai","spdx":"Mistral-Ecosystem-OW-5","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.123,"inCost":0.084,"outCost":0.24,"joules":115.0,"think":true,"tools":true,"activeB":24.1,"totalB":422.1,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.91,"science_math":0.84,"reasoning":0.9,"long_context":0.92,"cli_itops":0.88,"general_qa":0.89},"obs":0,"ema":0.89},{"id":"mistralai/mistral-5-nano","family":"mistralai","spdx":"Mistral-Ecosystem-OW-5","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.0615,"inCost":0.042,"outCost":0.12,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.74,"reasoning":0.78,"long_context":0.88,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.8017},{"id":"mistralai/mistral-large-4-0","family":"mistralai","spdx":"Mistral-Ecosystem-OW","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.05,"inCost":0.7,"outCost":2.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.9,"reasoning":0.91,"long_context":0.91,"cli_itops":0.87,"general_qa":0.91},"obs":0,"ema":0.8983},{"id":"mistralai/mistral-small-2603","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.2625,"inCost":0.15,"outCost":0.6,"joules":115.0,"think":true,"tools":true,"activeB":6.5,"totalB":119.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.84,"science_math":0.82,"reasoning":0.85,"long_context":0.82,"cli_itops":0.83,"general_qa":0.84},"obs":0,"ema":0.8333},{"id":"mistralai/ministral-14b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.2,"inCost":0.2,"outCost":0.2,"joules":42.0,"think":false,"tools":true,"activeB":14.0,"totalB":14.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.74,"science_math":0.68,"reasoning":0.71,"long_context":0.78,"cli_itops":0.76,"general_qa":0.75},"obs":0,"ema":0.7367},{"id":"mistralai/ministral-8b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":262144,"cost":0.15,"inCost":0.15,"outCost":0.15,"joules":18.0,"think":false,"tools":true,"activeB":8.0,"totalB":8.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.69,"science_math":0.62,"reasoning":0.65,"long_context":0.75,"cli_itops":0.72,"general_qa":0.71},"obs":0,"ema":0.69},{"id":"mistralai/ministral-3b-2512","family":"mistralai","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.1,"inCost":0.1,"outCost":0.1,"joules":18.0,"think":false,"tools":true,"activeB":3.0,"totalB":3.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.56,"science_math":0.5,"reasoning":0.53,"long_context":0.68,"cli_itops":0.6,"general_qa":0.62},"obs":0,"ema":0.5817},{"id":"mistralai/codestral-2508","family":"mistralai","spdx":"MNPL","licTier":"eu_blocked","tier":"tier2_mid","quant":"fp8","ctx":256000,"cost":0.45,"inCost":0.3,"outCost":0.9,"joules":115.0,"think":false,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.64,"reasoning":0.72,"long_context":0.78,"cli_itops":0.8,"general_qa":0.68},"obs":0,"ema":0.7467},{"id":"qwen/qwen4-35b-a3b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.0525,"inCost":0.02,"outCost":0.15,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":35.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.79,"reasoning":0.82,"long_context":0.9,"cli_itops":0.84,"general_qa":0.83},"obs":0,"ema":0.84},{"id":"qwen/qwen4-max","family":"qwen","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1000000,"cost":2.1375,"inCost":1.425,"outCost":4.275,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.93,"science_math":0.92,"reasoning":0.93,"long_context":0.92,"cli_itops":0.89,"general_qa":0.93},"obs":0,"ema":0.92},{"id":"qwen/qwen3.8-27b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1024000,"cost":0.535,"inCost":0.06,"outCost":1.96,"joules":115.0,"think":true,"tools":true,"activeB":27.0,"totalB":27.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.84,"science_math":0.81,"reasoning":0.83,"long_context":0.89,"cli_itops":0.82,"general_qa":0.83},"obs":0,"ema":0.8367},{"id":"qwen/qwen3.8-flash","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":1000000,"cost":0.23,"inCost":0.15,"outCost":0.47,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.82,"science_math":0.78,"reasoning":0.81,"long_context":0.89,"cli_itops":0.81,"general_qa":0.82},"obs":0,"ema":0.8217},{"id":"qwen/qwen3.6-35b-a3b","family":"qwen","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.315,"inCost":0.12,"outCost":0.9,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":35.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.81,"science_math":0.75,"reasoning":0.78,"long_context":0.8,"cli_itops":0.79,"general_qa":0.79},"obs":0,"ema":0.7867},{"id":"deepseek/deepseek-v4.1-flash-1214","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":0.04,"inCost":0.02,"outCost":0.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":552.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.94,"science_math":0.92,"reasoning":0.93,"long_context":0.94,"cli_itops":0.93,"general_qa":0.89},"obs":0,"ema":0.925},{"id":"deepseek/deepseek-v4.1-flash","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.0975,"inCost":0.05,"outCost":0.24,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":552.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.89,"reasoning":0.9,"long_context":0.92,"cli_itops":0.89,"general_qa":0.87},"obs":0,"ema":0.895},{"id":"deepseek/deepseek-v4-pro","family":"deepseek","spdx":"MIT","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.044225,"inCost":0.89,"outCost":1.5069,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.92,"science_math":0.93,"reasoning":0.94,"long_context":0.9,"cli_itops":0.89,"general_qa":0.91},"obs":0,"ema":0.915},{"id":"google/gemma-4-26b-a4b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.084375,"inCost":0.05625,"outCost":0.16875,"joules":42.0,"think":true,"tools":true,"activeB":3.8,"totalB":25.2,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.78,"science_math":0.78,"reasoning":0.8,"long_context":0.79,"cli_itops":0.77,"general_qa":0.82},"obs":0,"ema":0.79},{"id":"google/gemma-4-31b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.08075,"inCost":0.069,"outCost":0.116,"joules":115.0,"think":true,"tools":true,"activeB":31.0,"totalB":31.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.81,"science_math":0.81,"reasoning":0.83,"long_context":0.8,"cli_itops":0.79,"general_qa":0.84},"obs":0,"ema":0.8133},{"id":"google/gemma-3-12b-it","family":"gemma","spdx":"Apache-2.0+Gemma-Terms","licTier":"review_required","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.075,"inCost":0.05,"outCost":0.15,"joules":18.0,"think":false,"tools":true,"activeB":12.0,"totalB":12.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.68,"science_math":0.66,"reasoning":0.67,"long_context":0.71,"cli_itops":0.66,"general_qa":0.73},"obs":0,"ema":0.685},{"id":"nvidia/nemotron-3.5-lightning","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":262144,"cost":0.04375,"inCost":0.025,"outCost":0.1,"joules":42.0,"think":true,"tools":true,"activeB":3.0,"totalB":30.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.83,"science_math":0.82,"reasoning":0.83,"long_context":0.82,"cli_itops":0.84,"general_qa":0.82},"obs":0,"ema":0.8267},{"id":"nvidia/nemotron-3.5-super-vl","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.23,"inCost":0.15,"outCost":0.47,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.85,"reasoning":0.87,"long_context":0.9,"cli_itops":0.85,"general_qa":0.86},"obs":0,"ema":0.865},{"id":"nvidia/nemotron-3-super-120b-a12b","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":0.15625,"inCost":0.075,"outCost":0.4,"joules":115.0,"think":true,"tools":true,"activeB":12.0,"totalB":120.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.84,"reasoning":0.86,"long_context":0.82,"cli_itops":0.83,"general_qa":0.84},"obs":0,"ema":0.84},{"id":"nvidia/nemotron-3-ultra-550b-a55b","family":"nvidia","spdx":"OpenMDW-1.1","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":262144,"cost":0.525,"inCost":0.3,"outCost":1.2,"joules":320.0,"think":true,"tools":true,"activeB":55.0,"totalB":550.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.91,"reasoning":0.92,"long_context":0.84,"cli_itops":0.87,"general_qa":0.9},"obs":0,"ema":0.89},{"id":"openai/gpt-oss-20b","family":"gpt-oss","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":131072,"cost":0.055,"inCost":0.03,"outCost":0.13,"joules":42.0,"think":true,"tools":true,"activeB":3.6,"totalB":20.9,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.81,"reasoning":0.82,"long_context":0.72,"cli_itops":0.78,"general_qa":0.8},"obs":0,"ema":0.7883},{"id":"openai/gpt-oss-120b","family":"gpt-oss","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier3_frontier","quant":"fp8","ctx":131072,"cost":0.1575,"inCost":0.09,"outCost":0.36,"joules":320.0,"think":true,"tools":true,"activeB":5.1,"totalB":117.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.9,"reasoning":0.91,"long_context":0.74,"cli_itops":0.84,"general_qa":0.89},"obs":0,"ema":0.8617},{"id":"z-ai/glm-5.3-flash","family":"z-ai","spdx":"MIT","licTier":"permissive_eu","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.11875,"inCost":0.075,"outCost":0.25,"joules":115.0,"think":true,"tools":true,"activeB":18.0,"totalB":320.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.88,"science_math":0.85,"reasoning":0.87,"long_context":0.91,"cli_itops":0.85,"general_qa":0.86},"obs":0,"ema":0.87},{"id":"z-ai/glm-5.3","family":"z-ai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":0.8375,"inCost":0.45,"outCost":2.0,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.9,"science_math":0.88,"reasoning":0.9,"long_context":0.92,"cli_itops":0.87,"general_qa":0.89},"obs":0,"ema":0.8933},{"id":"z-ai/glm-4.7-flash","family":"z-ai","spdx":"MIT","licTier":"permissive_eu","tier":"tier1_fast","quant":"fp8","ctx":131072,"cost":0.145375,"inCost":0.0605,"outCost":0.4,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.79,"science_math":0.75,"reasoning":0.77,"long_context":0.74,"cli_itops":0.78,"general_qa":0.77},"obs":0,"ema":0.7667},{"id":"moonshotai/kimi-k3.2-flash","family":"moonshotai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.525,"inCost":0.3,"outCost":1.2,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.83,"reasoning":0.85,"long_context":0.91,"cli_itops":0.82,"general_qa":0.85},"obs":0,"ema":0.8517},{"id":"moonshotai/kimi-k2.7-code","family":"moonshotai","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":262144,"cost":1.3475,"inCost":0.63,"outCost":3.5,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.78,"reasoning":0.82,"long_context":0.82,"cli_itops":0.83,"general_qa":0.78},"obs":0,"ema":0.82},{"id":"minimax/minimax-m3.1-flash","family":"minimax","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.13125,"inCost":0.075,"outCost":0.3,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.82,"science_math":0.78,"reasoning":0.81,"long_context":0.9,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.82},{"id":"minimax/minimax-m4","family":"minimax","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.375,"inCost":0.8,"outCost":3.1,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.89,"science_math":0.87,"reasoning":0.89,"long_context":0.91,"cli_itops":0.85,"general_qa":0.89},"obs":0,"ema":0.8833},{"id":"ibm-granite/granite-4.2-8b","family":"ibm-granite","spdx":"Apache-2.0","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":131072,"cost":0.0825,"inCost":0.06,"outCost":0.15,"joules":18.0,"think":true,"tools":true,"activeB":8.0,"totalB":8.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.72,"science_math":0.76,"reasoning":0.78,"long_context":0.72,"cli_itops":0.78,"general_qa":0.76},"obs":0,"ema":0.7533},{"id":"microsoft/phi-4","family":"phi","spdx":"MIT","licTier":"permissive_eu","tier":"tier0_cpu_nano","quant":"fp8","ctx":16384,"cost":0.0875,"inCost":0.07,"outCost":0.14,"joules":18.0,"think":false,"tools":false,"activeB":14.0,"totalB":14.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.73,"science_math":0.77,"reasoning":0.75,"long_context":0.45,"cli_itops":0.68,"general_qa":0.73},"obs":0,"ema":0.685},{"id":"xiaomi/mimo-v2.6-flash","family":"xiaomi","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.175,"inCost":0.14,"outCost":0.28,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.83,"science_math":0.81,"reasoning":0.83,"long_context":0.89,"cli_itops":0.8,"general_qa":0.81},"obs":0,"ema":0.8283},{"id":"tencent/hy4.1-flash","family":"tencent","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":1048576,"cost":0.061375,"inCost":0.035,"outCost":0.1405,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.78,"reasoning":0.8,"long_context":0.88,"cli_itops":0.77,"general_qa":0.8},"obs":0,"ema":0.805},{"id":"stepfun/step-5","family":"stepfun","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier3_frontier","quant":"fp8","ctx":1048576,"cost":1.425,"inCost":1.0,"outCost":2.7,"joules":320.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.87,"science_math":0.88,"reasoning":0.89,"long_context":0.9,"cli_itops":0.83,"general_qa":0.87},"obs":0,"ema":0.8733},{"id":"prime-intellect/intellect-4","family":"prime-intellect","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier2_mid","quant":"fp8","ctx":1048576,"cost":0.175,"inCost":0.1,"outCost":0.4,"joules":115.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.86,"science_math":0.88,"reasoning":0.89,"long_context":0.88,"cli_itops":0.82,"general_qa":0.82},"obs":0,"ema":0.8583},{"id":"liquid/lfm-3-1.7b","family":"liquid","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier0_cpu_nano","quant":"fp8","ctx":262144,"cost":0.11,"inCost":0.08,"outCost":0.2,"joules":18.0,"think":true,"tools":true,"activeB":1.7,"totalB":1.7,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.5,"science_math":0.49,"reasoning":0.54,"long_context":0.74,"cli_itops":0.55,"general_qa":0.58},"obs":0,"ema":0.5667},{"id":"upstage/solar-pro4","family":"upstage","spdx":"custom-openweight-review","licTier":"review_required","tier":"tier1_fast","quant":"fp8","ctx":524288,"cost":0.2625,"inCost":0.15,"outCost":0.6,"joules":42.0,"think":true,"tools":true,"activeB":null,"totalB":null,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.78,"reasoning":0.8,"long_context":0.85,"cli_itops":0.78,"general_qa":0.82},"obs":0,"ema":0.805},{"id":"meta-llama/llama-4-scout","family":"meta-llama","spdx":"Llama-4-Community","licTier":"eu_blocked","tier":"tier1_fast","quant":"fp8","ctx":1310720,"cost":0.15,"inCost":0.1,"outCost":0.3,"joules":42.0,"think":false,"tools":true,"activeB":17.0,"totalB":109.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.8,"science_math":0.76,"reasoning":0.78,"long_context":0.92,"cli_itops":0.79,"general_qa":0.82},"obs":0,"ema":0.8117},{"id":"meta-llama/llama-4-maverick","family":"meta-llama","spdx":"Llama-4-Community","licTier":"eu_blocked","tier":"tier2_mid","quant":"fp8","ctx":524288,"cost":0.5125,"inCost":0.35,"outCost":1.0,"joules":115.0,"think":false,"tools":true,"activeB":17.0,"totalB":400.0,"source":"openrouter_live_sync+public_prior_2026","enabled":true,"skills":{"coding":0.85,"science_math":0.83,"reasoning":0.84,"long_context":0.88,"cli_itops":0.82,"general_qa":0.86},"obs":0,"ema":0.8467}];
+  <div class="row2">
+    <div class="card">
+      <div class="section-title">Real Selective Thinking Audit (Qwen3-235B Off vs On)</div>
+      <div id="thinkBox"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">5-Fold Cross-Validation Audits (AutoBench 2026 &amp; CodeRouterBench ood176)</div>
+      <div id="oodBox"></div>
+    </div>
+  </div>
 
-    let models = INITIAL_MODELS.map(m => ({ ...m, skills: { ...m.skills }, emaSkills: { ...m.skills }, upstreamUrl: m.upstreamUrl || "" }));
-    let activeFamily = "all";
-    let activeBench = "Sprout";
-    let lastSelectedId = null;
-    let landPoints = [];
+  <div class="card">
+    <div class="section-title">Live Local Proxy Tester (connects to local <code>http://127.0.0.1:8080</code> only)</div>
+    <div class="controls" style="margin-bottom:10px;">
+      <input id="proxyUrl" value="http://127.0.0.1:8080" style="width:230px;" aria-label="Proxy URL">
+      <input id="promptIn" value="Write a Kubernetes NetworkPolicy denying all egress except DNS and 10.20.0.0/16." style="flex:1;min-width:260px;" aria-label="Prompt">
+      <button id="testRouteBtn" type="button">POST /v1/route</button>
+      <button id="testShieldBtn" type="button">POST /v1/shield</button>
+    </div>
+    <pre id="liveOut">Click POST /v1/route or POST /v1/shield while sovrouter-proxy is running locally on :8080.</pre>
+  </div>
 
-    const BENCH = {
-      Sprout: {
-        label: "Mean Published Cost ($/M blended 3:1)",
-        frontier: [[0.06, 63.77, "llama-3b"], [0.20, 68.94, "llama-8b"], [0.2625, 80.40, "gpt-4o-mini"], [0.90, 80.82, "llama-70b"]],
-        scalar: [[0.677, 80.69]], carrot: [[0.2639, 80.71], [0.3503, 82.58]], ens: [[0.2445, 80.53], [0.2724, 81.14]]
-      },
-      FusionBench: {
-        label: "Mean Published Cost ($/M blended 3:1)",
-        frontier: [[0.10, 61.85, "gemma-9b_think"], [0.20, 68.14, "llama-8b_think"], [0.90, 72.16, "nemotron-49b_think"]],
-        scalar: [[0.7051, 71.35]], carrot: [[0.2399, 71.49]], ens: [[0.3228, 70.68], [0.4204, 72.02]]
-      },
-      RouterBench: {
-        label: "Mean Real Cost Unit (Wikit)",
-        frontier: [[0.2496, 30.11, "mistral-7b"], [0.3966, 42.31, "wizard-13b"], [0.7588, 56.28, "mixtral-8x7b"], [1.0353, 68.42, "Yi-34B-Chat"]],
-        scalar: [[2.1939, 67.35]], carrot: [[0.8849, 69.32]], ens: [[0.8587, 68.46]]
-      }
-    };
+  <footer>Generated strictly from measured <code>reports_v5/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0</footer>
+</div>
 
-    const PRESETS = {
-      code: ["Fix this Python traceback in our FastAPI service: asyncpg connection pool exhausted under high concurrency. Return valid JSON patch.", 2, true],
-      sev1: ["SEV-1 critical outage: ingress 502 spike across eu-west cluster, kubectl pods CrashLoopBackOff.", 3, true],
-      long: ["Analyze this 500K-token Kubernetes incident dump and explain why pods OOMKilled after rolling deployment.", 8, false],
-      sci: ["Prove whether this integral converges and derive the Bayes posterior variance for the quantum likelihood.", 2, false],
-      simple: ["Summarize in one sentence what a Kubernetes ConfigMap does for a new junior IT operator.", 1, false],
-      secret: ["Debug curl with Authorization: Bearer sk-demo1234567890abcdef123456 returning 401.", 1, false]
-    };
+<script>
+const DATA = {"routing_cpu": {"arctic_xs_int8": {"flagship_13": {"pool": "flagship_13", "encoder": "Snowflake/snowflake-arctic-embed-xs/onnx/model_int8.onnx", "n_train": 8785, "n_val": 1899, "n_test": 1882, "n_models": 13, "baselines": {"cheapest": {"model": "deepseek-v3-0324", "perf": 0.4041, "cost_usd": 0.000845}, "always_best_mid": {"model": "qwen3-235b-a22b-2507", "perf": 0.5295, "cost_usd": 0.000895}, "always_best_overall": {"model": "gemini-2.5-pro", "perf": 0.6076, "cost_usd": 0.067406}, "oracle_test": {"perf": 0.8209, "cost_usd": 0.006597}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.5499, "pareto_auacc": 0.6049, "max_quality_lam0": {"perf": 0.6196, "delta_vs_best_all_pp": 1.2, "delta_ci95_pp": [0.11, 2.23], "cost_usd": 0.048078, "cost_vs_best_all_pct": -28.7}, "at_98pct_best_all_val_tuned": {"val_lam": 0.02957, "perf": 0.5964, "pct_of_best_all": 98.16, "cost_usd": 0.018507, "cost_saved_vs_best_all_pct": 72.5}, "at_best_mid_val_tuned": {"val_lam": 1.62001, "perf": 0.5353, "delta_vs_best_mid_pp": 0.58, "delta_ci95_pp": [0.13, 1.04], "cost_usd": 0.001045, "cost_saved_vs_best_mid_pct": -16.7}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7509, "pareto_auacc": 0.6205, "max_quality_lam0": {"perf": 0.6424, "delta_vs_best_all_pp": 3.48, "delta_ci95_pp": [1.54, 5.39], "cost_usd": 0.03414, "cost_vs_best_all_pct": -49.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.5848, "pct_of_best_all": 96.24, "cost_usd": 0.014241, "cost_saved_vs_best_all_pct": 78.9}, "at_best_mid_val_tuned": {"val_lam": 0.56489, "perf": 0.5284, "delta_vs_best_mid_pp": -0.11, "delta_ci95_pp": [-0.88, 0.66], "cost_usd": 0.00099, "cost_saved_vs_best_mid_pct": -10.6}}, {"method": "Not Diamond RoRF", "mean_model_auc": 0.7203, "pareto_auacc": 0.5995, "max_quality_lam0": {"perf": 0.6137, "delta_vs_best_all_pp": 0.61, "delta_ci95_pp": [-1.04, 2.42], "cost_usd": 0.042896, "cost_vs_best_all_pct": -36.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0194, "perf": 0.5898, "pct_of_best_all": 97.07, "cost_usd": 0.019706, "cost_saved_vs_best_all_pct": 70.8}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.526, "delta_vs_best_mid_pp": -0.35, "delta_ci95_pp": [-1.06, 0.35], "cost_usd": 0.001143, "cost_saved_vs_best_mid_pct": -27.7}}, {"method": "Frozen-Emb kNN (k=32)", "mean_model_auc": 0.7581, "pareto_auacc": 0.6088, "max_quality_lam0": {"perf": 0.6259, "delta_vs_best_all_pp": 1.83, "delta_ci95_pp": [-0.05, 3.61], "cost_usd": 0.034937, "cost_vs_best_all_pct": -48.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.05563, "perf": 0.5818, "pct_of_best_all": 95.76, "cost_usd": 0.011178, "cost_saved_vs_best_all_pct": 83.4}, "at_best_mid_val_tuned": {"val_lam": 0.19697, "perf": 0.5444, "delta_vs_best_mid_pp": 1.49, "delta_ci95_pp": [-0.03, 2.92], "cost_usd": 0.002717, "cost_saved_vs_best_mid_pct": -203.5}}, {"method": "SovRouter v5 CARROT-Ridge (a=2.0)", "mean_model_auc": 0.7587, "pareto_auacc": 0.6172, "max_quality_lam0": {"perf": 0.6323, "delta_vs_best_all_pp": 2.47, "delta_ci95_pp": [0.53, 4.22], "cost_usd": 0.034492, "cost_vs_best_all_pct": -48.8}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.5999, "pct_of_best_all": 98.73, "cost_usd": 0.013165, "cost_saved_vs_best_all_pct": 80.5}, "at_best_mid_val_tuned": {"val_lam": 0.86096, "perf": 0.5287, "delta_vs_best_mid_pp": -0.08, "delta_ci95_pp": [-0.98, 0.98], "cost_usd": 0.001009, "cost_saved_vs_best_mid_pct": -12.7}}, {"method": "SovRouter v5 Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.778, "pareto_auacc": 0.6211, "max_quality_lam0": {"perf": 0.6379, "delta_vs_best_all_pp": 3.03, "delta_ci95_pp": [1.25, 4.89], "cost_usd": 0.036987, "cost_vs_best_all_pct": -45.1}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.5999, "pct_of_best_all": 98.73, "cost_usd": 0.013076, "cost_saved_vs_best_all_pct": 80.6}, "at_best_mid_val_tuned": {"val_lam": 1.06291, "perf": 0.5321, "delta_vs_best_mid_pp": 0.27, "delta_ci95_pp": [-0.74, 1.41], "cost_usd": 0.000962, "cost_saved_vs_best_mid_pct": -7.5}}], "selective_thinking_real_tokens": {"think_off_model": "qwen3-235b-a22b-2507", "think_on_model": "qwen3-235b-a22b-thinking-2507", "always_think_off": {"perf": 0.5295, "cost_usd": 0.000895, "mean_completion_tokens": 1245.0}, "always_think_on": {"perf": 0.5157, "cost_usd": 0.00759, "mean_completion_tokens": 3226.0}, "routed_val_tuned_98pct": {"val_lam": 0.56489, "perf": 0.5306, "pct_of_think_on": 102.89, "cost_usd": 0.001129, "cost_saved_pct": 85.1, "mean_completion_tokens": 1277.3, "tokens_saved_pct": 60.4, "think_off_share_pct": 96.0}}}, "local_8b": {"pool": "local_8b", "encoder": "Snowflake/snowflake-arctic-embed-xs/onnx/model_int8.onnx", "n_train": 10346, "n_val": 2185, "n_test": 2186, "n_models": 20, "baselines": {"cheapest": {"model": "GLM-Z1-9B-0414", "perf": 0.6526, "cost_usd": 0.0}, "always_best_mid": {"model": "GLM-Z1-9B-0414", "perf": 0.6526, "cost_usd": 0.0}, "always_best_overall": {"model": "Qwen3-8B", "perf": 0.6969, "cost_usd": 0.00049}, "oracle_test": {"perf": 0.909, "cost_usd": 1.9e-05}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.6354, "pareto_auacc": 0.6934, "max_quality_lam0": {"perf": 0.6981, "delta_vs_best_all_pp": 0.11, "delta_ci95_pp": [-0.16, 0.43], "cost_usd": 0.00048, "cost_vs_best_all_pct": -2.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.02395, "perf": 0.6924, "pct_of_best_all": 99.34, "cost_usd": 0.000246, "cost_saved_vs_best_all_pct": 49.7}, "at_best_mid_val_tuned": {"val_lam": 0.04506, "perf": 0.6553, "delta_vs_best_mid_pp": 0.27, "delta_ci95_pp": [-0.25, 0.8], "cost_usd": 2e-06, "cost_saved_vs_best_mid_pct": -167217.0}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7278, "pareto_auacc": 0.705, "max_quality_lam0": {"perf": 0.7075, "delta_vs_best_all_pp": 1.05, "delta_ci95_pp": [-0.43, 2.58], "cost_usd": 0.000356, "cost_vs_best_all_pct": -27.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.05563, "perf": 0.683, "pct_of_best_all": 98.0, "cost_usd": 4.1e-05, "cost_saved_vs_best_all_pct": 91.6}, "at_best_mid_val_tuned": {"val_lam": 1.06291, "perf": 0.6674, "delta_vs_best_mid_pp": 1.49, "delta_ci95_pp": [0.14, 2.97], "cost_usd": 0.0, "cost_saved_vs_best_mid_pct": -20106.8}}, {"method": "Not Diamond RoRF", "mean_model_auc": 0.7249, "pareto_auacc": 0.7002, "max_quality_lam0": {"perf": 0.7004, "delta_vs_best_all_pp": 0.34, "delta_ci95_pp": [-1.19, 1.88], "cost_usd": 0.00039, "cost_vs_best_all_pct": -20.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.08479, "perf": 0.685, "pct_of_best_all": 98.29, "cost_usd": 2e-05, "cost_saved_vs_best_all_pct": 95.9}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.6766, "delta_vs_best_mid_pp": 2.4, "delta_ci95_pp": [1.14, 3.73], "cost_usd": 0.0, "cost_saved_vs_best_mid_pct": -23801.6}}, {"method": "Frozen-Emb kNN (k=32)", "mean_model_auc": 0.7518, "pareto_auacc": 0.7162, "max_quality_lam0": {"perf": 0.7111, "delta_vs_best_all_pp": 1.42, "delta_ci95_pp": [-0.21, 3.11], "cost_usd": 0.000371, "cost_vs_best_all_pct": -24.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.12924, "perf": 0.6937, "pct_of_best_all": 99.54, "cost_usd": 1.5e-05, "cost_saved_vs_best_all_pct": 96.9}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.6821, "delta_vs_best_mid_pp": 2.95, "delta_ci95_pp": [1.42, 4.62], "cost_usd": 0.0, "cost_saved_vs_best_mid_pct": -15565.6}}, {"method": "SovRouter v5 CARROT-Ridge (a=10.0)", "mean_model_auc": 0.7336, "pareto_auacc": 0.7076, "max_quality_lam0": {"perf": 0.7102, "delta_vs_best_all_pp": 1.33, "delta_ci95_pp": [-0.16, 2.84], "cost_usd": 0.000337, "cost_vs_best_all_pct": -31.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.05563, "perf": 0.6848, "pct_of_best_all": 98.26, "cost_usd": 4.4e-05, "cost_saved_vs_best_all_pct": 90.9}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.6688, "delta_vs_best_mid_pp": 1.62, "delta_ci95_pp": [0.05, 3.29], "cost_usd": 0.0, "cost_saved_vs_best_mid_pct": -10096.7}}, {"method": "SovRouter v5 Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.7579, "pareto_auacc": 0.7165, "max_quality_lam0": {"perf": 0.718, "delta_vs_best_all_pp": 2.1, "delta_ci95_pp": [0.62, 3.66], "cost_usd": 0.00037, "cost_vs_best_all_pct": -24.4}, "at_98pct_best_all_val_tuned": {"val_lam": 1.31222, "perf": 0.683, "pct_of_best_all": 98.0, "cost_usd": 0.0, "cost_saved_vs_best_all_pct": 100.0}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.683, "delta_vs_best_mid_pp": 3.04, "delta_ci95_pp": [1.42, 4.71], "cost_usd": 0.0, "cost_saved_vs_best_mid_pct": -16699.6}}], "selective_thinking_real_tokens": null}, "autobench_2026": {"benchmark": "AutoBench/router-benchmark-2026-10 (CC-BY-4.0, 5-fold OOF)", "n_queries": 222, "n_models": 18, "raw_len_hard_auc": 0.658, "sovrouter_v5_hard_auc": 0.6712, "beats_len_baseline": true, "pareto_auacc_v5": 0.0478, "pareto_auacc_raw_len": 0.0477, "best_single_model": {"model": "Gpt-5.6-sol", "perf": 0.048, "cost_usd": 0.063349}}}, "granite_107m_multi_int8": {"flagship_13": {"pool": "flagship_13", "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx", "n_train": 8785, "n_val": 1899, "n_test": 1882, "n_models": 13, "baselines": {"cheapest": {"model": "deepseek-v3-0324", "perf": 0.4041, "cost_usd": 0.000845}, "always_best_mid": {"model": "qwen3-235b-a22b-2507", "perf": 0.5295, "cost_usd": 0.000895}, "always_best_overall": {"model": "gemini-2.5-pro", "perf": 0.6076, "cost_usd": 0.067406}, "oracle_test": {"perf": 0.8209, "cost_usd": 0.006597}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.5525, "pareto_auacc": 0.6049, "max_quality_lam0": {"perf": 0.623, "delta_vs_best_all_pp": 1.54, "delta_ci95_pp": [0.32, 2.71], "cost_usd": 0.042864, "cost_vs_best_all_pct": -36.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.5786, "pct_of_best_all": 95.23, "delta_ci95_pp": [-5.1, -0.58], "cost_usd": 0.012612, "cost_saved_vs_best_all_pct": 81.3, "cost_saved_ci95_pct": [79.0, 83.7]}, "at_best_mid_val_tuned": {"val_lam": 0.08479, "perf": 0.5404, "delta_vs_best_mid_pp": 1.09, "delta_ci95_pp": [0.45, 1.75], "cost_usd": 0.000997, "cost_saved_vs_best_mid_pct": -11.4, "cost_saved_ci95_pct": [-15.3, -7.7]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7417, "pareto_auacc": 0.6187, "max_quality_lam0": {"perf": 0.6421, "delta_vs_best_all_pp": 3.45, "delta_ci95_pp": [1.51, 5.37], "cost_usd": 0.033838, "cost_vs_best_all_pct": -49.8}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.5781, "pct_of_best_all": 95.15, "delta_ci95_pp": [-5.08, -0.61], "cost_usd": 0.01226, "cost_saved_vs_best_all_pct": 81.8, "cost_saved_ci95_pct": [79.3, 84.3]}, "at_best_mid_val_tuned": {"val_lam": 0.30021, "perf": 0.5359, "delta_vs_best_mid_pp": 0.64, "delta_ci95_pp": [-0.16, 1.51], "cost_usd": 0.001169, "cost_saved_vs_best_mid_pct": -30.6, "cost_saved_ci95_pct": [-45.6, -17.4]}}, {"method": "Not Diamond RoRF (d=16)", "mean_model_auc": 0.7436, "pareto_auacc": 0.6078, "max_quality_lam0": {"perf": 0.6249, "delta_vs_best_all_pp": 1.73, "delta_ci95_pp": [0.0, 3.45], "cost_usd": 0.04329, "cost_vs_best_all_pct": -35.8}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.576, "pct_of_best_all": 94.8, "delta_ci95_pp": [-5.31, -1.01], "cost_usd": 0.012232, "cost_saved_vs_best_all_pct": 81.9, "cost_saved_ci95_pct": [79.7, 84.1]}, "at_best_mid_val_tuned": {"val_lam": 0.19697, "perf": 0.53, "delta_vs_best_mid_pp": 0.05, "delta_ci95_pp": [-0.88, 0.9], "cost_usd": 0.001719, "cost_saved_vs_best_mid_pct": -92.0, "cost_saved_ci95_pct": [-141.0, -57.0]}}, {"method": "Frozen-Emb kNN (k=32)", "mean_model_auc": 0.7644, "pareto_auacc": 0.6137, "max_quality_lam0": {"perf": 0.6281, "delta_vs_best_all_pp": 2.05, "delta_ci95_pp": [0.27, 4.06], "cost_usd": 0.034889, "cost_vs_best_all_pct": -48.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.5893, "pct_of_best_all": 96.98, "delta_ci95_pp": [-3.99, 0.19], "cost_usd": 0.012258, "cost_saved_vs_best_all_pct": 81.8, "cost_saved_ci95_pct": [79.3, 84.2]}, "at_best_mid_val_tuned": {"val_lam": 0.86096, "perf": 0.5231, "delta_vs_best_mid_pp": -0.64, "delta_ci95_pp": [-1.75, 0.51], "cost_usd": 0.00122, "cost_saved_vs_best_mid_pct": -36.3, "cost_saved_ci95_pct": [-60.5, -16.5]}}, {"method": "SovRouter v5 CARROT-Ridge (a=10.0)", "mean_model_auc": 0.7483, "pareto_auacc": 0.6193, "max_quality_lam0": {"perf": 0.6352, "delta_vs_best_all_pp": 2.76, "delta_ci95_pp": [0.85, 4.54], "cost_usd": 0.036022, "cost_vs_best_all_pct": -46.6}, "at_98pct_best_all_val_tuned": {"val_lam": 0.06868, "perf": 0.5651, "pct_of_best_all": 93.0, "delta_ci95_pp": [-6.54, -1.83], "cost_usd": 0.006759, "cost_saved_vs_best_all_pct": 90.0, "cost_saved_ci95_pct": [88.4, 91.5]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.5369, "delta_vs_best_mid_pp": 0.74, "delta_ci95_pp": [-0.24, 1.65], "cost_usd": 0.001138, "cost_saved_vs_best_mid_pct": -27.2, "cost_saved_ci95_pct": [-40.3, -15.5]}}, {"method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.7738, "pareto_auacc": 0.6216, "max_quality_lam0": {"perf": 0.6403, "delta_vs_best_all_pp": 3.27, "delta_ci95_pp": [1.51, 5.1], "cost_usd": 0.035794, "cost_vs_best_all_pct": -46.9}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.5919, "pct_of_best_all": 97.42, "delta_ci95_pp": [-3.77, 0.69], "cost_usd": 0.012204, "cost_saved_vs_best_all_pct": 81.9, "cost_saved_ci95_pct": [79.4, 84.3]}, "at_best_mid_val_tuned": {"val_lam": 0.69739, "perf": 0.5327, "delta_vs_best_mid_pp": 0.32, "delta_ci95_pp": [-0.56, 1.28], "cost_usd": 0.001057, "cost_saved_vs_best_mid_pct": -18.1, "cost_saved_ci95_pct": [-30.5, -6.0]}}], "selective_thinking_real_tokens": {"think_off_model": "qwen3-235b-a22b-2507", "think_on_model": "qwen3-235b-a22b-thinking-2507", "always_think_off": {"perf": 0.5295, "cost_usd": 0.000895, "mean_completion_tokens": 1245.0}, "always_think_on": {"perf": 0.5157, "cost_usd": 0.00759, "mean_completion_tokens": 3226.0}, "routed_val_tuned_98pct": {"val_lam": 0.86096, "perf": 0.529, "pct_of_think_on": 102.58, "cost_usd": 0.001064, "cost_saved_pct": 86.0, "mean_completion_tokens": 1220.1, "tokens_saved_pct": 62.2, "think_off_share_pct": 96.3}}}, "local_8b": {"pool": "local_8b", "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx", "n_train": 10346, "n_val": 2185, "n_test": 2186, "n_models": 20, "baselines": {"cheapest": {"model": "gemma-2-9b-it", "perf": 0.5204, "cost_usd": 0.000107}, "always_best_mid": {"model": "internlm3-8b-instruct", "perf": 0.5263, "cost_usd": 0.000311}, "always_best_overall": {"model": "Qwen3-8B", "perf": 0.6969, "cost_usd": 0.001137}, "oracle_test": {"perf": 0.909, "cost_usd": 0.00026}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.6339, "pareto_auacc": 0.6592, "max_quality_lam0": {"perf": 0.6985, "delta_vs_best_all_pp": 0.16, "delta_ci95_pp": [-0.14, 0.5], "cost_usd": 0.001128, "cost_vs_best_all_pct": -0.7}, "at_98pct_best_all_val_tuned": {"val_lam": 0.12924, "perf": 0.6736, "pct_of_best_all": 96.65, "delta_ci95_pp": [-3.73, -0.78], "cost_usd": 0.001008, "cost_saved_vs_best_all_pct": 11.3, "cost_saved_ci95_pct": [6.1, 16.1]}, "at_best_mid_val_tuned": {"val_lam": 0.69739, "perf": 0.5389, "delta_vs_best_mid_pp": 1.26, "delta_ci95_pp": [-0.85, 3.16], "cost_usd": 0.000158, "cost_saved_vs_best_mid_pct": 49.1, "cost_saved_ci95_pct": [38.9, 58.8]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7272, "pareto_auacc": 0.7011, "max_quality_lam0": {"perf": 0.7157, "delta_vs_best_all_pp": 1.88, "delta_ci95_pp": [0.46, 3.34], "cost_usd": 0.001057, "cost_vs_best_all_pct": -7.1}, "at_98pct_best_all_val_tuned": {"val_lam": 0.08479, "perf": 0.6978, "pct_of_best_all": 100.13, "delta_ci95_pp": [-1.28, 1.76], "cost_usd": 0.00058, "cost_saved_vs_best_all_pct": 49.0, "cost_saved_ci95_pct": [44.1, 53.2]}, "at_best_mid_val_tuned": {"val_lam": 0.86096, "perf": 0.5604, "delta_vs_best_mid_pp": 3.41, "delta_ci95_pp": [1.39, 5.28], "cost_usd": 0.000123, "cost_saved_vs_best_mid_pct": 60.5, "cost_saved_ci95_pct": [52.9, 66.5]}}, {"method": "Not Diamond RoRF (d=16)", "mean_model_auc": 0.7387, "pareto_auacc": 0.7, "max_quality_lam0": {"perf": 0.7166, "delta_vs_best_all_pp": 1.97, "delta_ci95_pp": [0.59, 3.36], "cost_usd": 0.00105, "cost_vs_best_all_pct": -7.7}, "at_98pct_best_all_val_tuned": {"val_lam": 0.08479, "perf": 0.6965, "pct_of_best_all": 99.93, "delta_ci95_pp": [-1.65, 1.69], "cost_usd": 0.00056, "cost_saved_vs_best_all_pct": 50.8, "cost_saved_ci95_pct": [46.6, 55.1]}, "at_best_mid_val_tuned": {"val_lam": 1.06291, "perf": 0.5478, "delta_vs_best_mid_pp": 2.15, "delta_ci95_pp": [0.16, 4.07], "cost_usd": 0.000121, "cost_saved_vs_best_mid_pct": 60.9, "cost_saved_ci95_pct": [52.8, 67.4]}}, {"method": "Frozen-Emb kNN (k=64)", "mean_model_auc": 0.7458, "pareto_auacc": 0.7028, "max_quality_lam0": {"perf": 0.7242, "delta_vs_best_all_pp": 2.72, "delta_ci95_pp": [1.26, 4.35], "cost_usd": 0.001031, "cost_vs_best_all_pct": -9.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.08479, "perf": 0.6905, "pct_of_best_all": 99.08, "delta_ci95_pp": [-2.4, 1.24], "cost_usd": 0.00059, "cost_saved_vs_best_all_pct": 48.1, "cost_saved_ci95_pct": [43.5, 52.3]}, "at_best_mid_val_tuned": {"val_lam": 1.62001, "perf": 0.5412, "delta_vs_best_mid_pp": 1.49, "delta_ci95_pp": [-0.46, 3.55], "cost_usd": 0.000129, "cost_saved_vs_best_mid_pct": 58.4, "cost_saved_ci95_pct": [49.0, 66.2]}}, {"method": "SovRouter v5 CARROT-Ridge (a=10.0)", "mean_model_auc": 0.735, "pareto_auacc": 0.6948, "max_quality_lam0": {"perf": 0.7079, "delta_vs_best_all_pp": 1.1, "delta_ci95_pp": [-0.41, 2.63], "cost_usd": 0.001041, "cost_vs_best_all_pct": -8.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.06868, "perf": 0.6972, "pct_of_best_all": 100.03, "delta_ci95_pp": [-1.69, 1.81], "cost_usd": 0.000706, "cost_saved_vs_best_all_pct": 37.9, "cost_saved_ci95_pct": [33.0, 42.6]}, "at_best_mid_val_tuned": {"val_lam": 1.31222, "perf": 0.5471, "delta_vs_best_mid_pp": 2.08, "delta_ci95_pp": [0.11, 3.98], "cost_usd": 0.000122, "cost_saved_vs_best_mid_pct": 60.7, "cost_saved_ci95_pct": [52.5, 67.3]}}, {"method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.7515, "pareto_auacc": 0.7002, "max_quality_lam0": {"perf": 0.7175, "delta_vs_best_all_pp": 2.06, "delta_ci95_pp": [0.59, 3.55], "cost_usd": 0.001028, "cost_vs_best_all_pct": -9.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.08479, "perf": 0.6972, "pct_of_best_all": 100.03, "delta_ci95_pp": [-1.69, 1.79], "cost_usd": 0.000592, "cost_saved_vs_best_all_pct": 48.0, "cost_saved_ci95_pct": [43.5, 52.3]}, "at_best_mid_val_tuned": {"val_lam": 1.62001, "perf": 0.5377, "delta_vs_best_mid_pp": 1.14, "delta_ci95_pp": [-0.94, 3.13], "cost_usd": 0.000123, "cost_saved_vs_best_mid_pct": 60.4, "cost_saved_ci95_pct": [51.1, 67.3]}}], "selective_thinking_real_tokens": null}, "autobench_2026": {"benchmark": "AutoBench/router-benchmark-2026-10 (CC-BY-4.0, 5-fold in-domain CV)", "evaluation_type": "5-fold in-domain cross-validation (fold-local median threshold)", "n_queries": 222, "n_models": 18, "raw_len_hard_auc": 0.6507, "sovrouter_v5_hard_auc": 0.6816, "beats_len_baseline": true, "pareto_auacc_v5": 0.9567, "pareto_auacc_raw_len": 0.9551, "best_single_model": {"model": "Gpt-5.6-sol", "perf": 0.9605, "cost_usd": 0.063349}}, "r2_openweight_budget": {"pool": "r2_openweight_budget", "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx", "n_train": 21233, "n_val": 4549, "n_test": 4551, "n_models": 12, "baselines": {"cheapest": {"model": "Qwen/Qwen3-0.6B@b200", "perf": 0.2466, "cost_usd": 1e-05}, "always_best_mid": {"model": "Qwen/Qwen3-30B-A3B-Instruct-2507@b200", "perf": 0.6389, "cost_usd": 6.2e-05}, "always_best_overall": {"model": "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000", "perf": 0.7998, "cost_usd": 0.000485}, "oracle_test": {"perf": 0.9441, "cost_usd": 0.000213}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.6438, "pareto_auacc": 0.7835, "max_quality_lam0": {"perf": 0.7993, "delta_vs_best_all_pp": -0.05, "delta_ci95_pp": [-0.51, 0.42], "cost_usd": 0.000612, "cost_vs_best_all_pct": 26.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01031, "perf": 0.79, "pct_of_best_all": 98.77, "delta_ci95_pp": [-1.44, -0.49], "cost_usd": 0.000387, "cost_saved_vs_best_all_pct": 20.1, "cost_saved_ci95_pct": [18.9, 21.2]}, "at_best_mid_val_tuned": {"val_lam": 0.30021, "perf": 0.6617, "delta_vs_best_mid_pp": 2.28, "delta_ci95_pp": [1.64, 2.93], "cost_usd": 6.5e-05, "cost_saved_vs_best_mid_pct": -3.7, "cost_saved_ci95_pct": [-5.7, -1.8]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7343, "pareto_auacc": 0.7843, "max_quality_lam0": {"perf": 0.7977, "delta_vs_best_all_pp": -0.21, "delta_ci95_pp": [-0.72, 0.33], "cost_usd": 0.000568, "cost_vs_best_all_pct": 17.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01273, "perf": 0.7809, "pct_of_best_all": 97.64, "delta_ci95_pp": [-2.48, -1.27], "cost_usd": 0.00031, "cost_saved_vs_best_all_pct": 36.1, "cost_saved_ci95_pct": [34.7, 37.4]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6479, "delta_vs_best_mid_pp": 0.91, "delta_ci95_pp": [0.15, 1.76], "cost_usd": 5.1e-05, "cost_saved_vs_best_mid_pct": 17.3, "cost_saved_ci95_pct": [15.5, 19.0]}}, {"method": "Not Diamond RoRF (d=16)", "mean_model_auc": 0.7596, "pareto_auacc": 0.7883, "max_quality_lam0": {"perf": 0.7974, "delta_vs_best_all_pp": -0.24, "delta_ci95_pp": [-0.91, 0.47], "cost_usd": 0.000742, "cost_vs_best_all_pct": 53.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01273, "perf": 0.7939, "pct_of_best_all": 99.26, "delta_ci95_pp": [-1.2, 0.04], "cost_usd": 0.000335, "cost_saved_vs_best_all_pct": 30.8, "cost_saved_ci95_pct": [29.5, 32.2]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6432, "delta_vs_best_mid_pp": 0.43, "delta_ci95_pp": [-0.33, 1.22], "cost_usd": 5e-05, "cost_saved_vs_best_mid_pct": 19.6, "cost_saved_ci95_pct": [18.0, 21.1]}}, {"method": "Frozen-Emb kNN (k=32)", "mean_model_auc": 0.7673, "pareto_auacc": 0.7876, "max_quality_lam0": {"perf": 0.8008, "delta_vs_best_all_pp": 0.09, "delta_ci95_pp": [-0.66, 0.89], "cost_usd": 0.000698, "cost_vs_best_all_pct": 44.1}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01273, "perf": 0.7909, "pct_of_best_all": 98.88, "delta_ci95_pp": [-1.66, -0.09], "cost_usd": 0.000331, "cost_saved_vs_best_all_pct": 31.7, "cost_saved_ci95_pct": [30.2, 33.2]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6383, "delta_vs_best_mid_pp": -0.06, "delta_ci95_pp": [-0.96, 0.9], "cost_usd": 4.9e-05, "cost_saved_vs_best_mid_pct": 21.1, "cost_saved_ci95_pct": [19.6, 22.7]}}, {"method": "SovRouter v5 CARROT-Ridge (a=0.5)", "mean_model_auc": 0.746, "pareto_auacc": 0.7845, "max_quality_lam0": {"perf": 0.7953, "delta_vs_best_all_pp": -0.46, "delta_ci95_pp": [-1.22, 0.35], "cost_usd": 0.000749, "cost_vs_best_all_pct": 54.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.00835, "perf": 0.7905, "pct_of_best_all": 98.83, "delta_ci95_pp": [-1.65, -0.19], "cost_usd": 0.000342, "cost_saved_vs_best_all_pct": 29.4, "cost_saved_ci95_pct": [27.9, 30.9]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6395, "delta_vs_best_mid_pp": 0.06, "delta_ci95_pp": [-0.71, 0.93], "cost_usd": 5e-05, "cost_saved_vs_best_mid_pct": 20.4, "cost_saved_ci95_pct": [18.8, 22.2]}}, {"method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.7721, "pareto_auacc": 0.791, "max_quality_lam0": {"perf": 0.8028, "delta_vs_best_all_pp": 0.3, "delta_ci95_pp": [-0.4, 1.05], "cost_usd": 0.000688, "cost_vs_best_all_pct": 41.9}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01571, "perf": 0.7879, "pct_of_best_all": 98.51, "delta_ci95_pp": [-1.85, -0.4], "cost_usd": 0.000274, "cost_saved_vs_best_all_pct": 43.5, "cost_saved_ci95_pct": [42.2, 44.8]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6447, "delta_vs_best_mid_pp": 0.59, "delta_ci95_pp": [-0.25, 1.52], "cost_usd": 4.9e-05, "cost_saved_vs_best_mid_pct": 21.3, "cost_saved_ci95_pct": [19.8, 22.9]}}], "selective_thinking_real_tokens": null}, "wmo_routerbench_9": {"pool": "wmo_routerbench_9", "encoder": "ibm-granite/granite-embedding-107m-multilingual/granite_107m_multi_int8.onnx", "n_train": 839, "n_val": 179, "n_test": 181, "n_models": 9, "baselines": {"cheapest": {"model": "gpt-5.4-mini", "perf": 0.8508, "cost_usd": 0.000153}, "always_best_mid": {"model": "opus-4-8", "perf": 0.9448, "cost_usd": 0.00135}, "always_best_overall": {"model": "opus-4-8", "perf": 0.9448, "cost_usd": 0.00135}, "oracle_test": {"perf": 0.9945, "cost_usd": 0.000213}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.5699, "pareto_auacc": 0.9487, "max_quality_lam0": {"perf": 0.9558, "delta_vs_best_all_pp": 1.1, "delta_ci95_pp": [-1.1, 3.31], "cost_usd": 0.002851, "cost_vs_best_all_pct": 111.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9392, "pct_of_best_all": 99.42, "delta_ci95_pp": [-4.42, 3.31], "cost_usd": 0.000734, "cost_saved_vs_best_all_pct": 45.6, "cost_saved_ci95_pct": [40.0, 50.4]}, "at_best_mid_val_tuned": {"val_lam": 0.00835, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-3.31, 2.21], "cost_usd": 0.001532, "cost_saved_vs_best_mid_pct": -13.5, "cost_saved_ci95_pct": [-37.4, 2.7]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.6088, "pareto_auacc": 0.9509, "max_quality_lam0": {"perf": 0.9503, "delta_vs_best_all_pp": 0.55, "delta_ci95_pp": [-2.21, 2.76], "cost_usd": 0.001829, "cost_vs_best_all_pct": 35.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9503, "pct_of_best_all": 100.58, "delta_ci95_pp": [-2.76, 3.87], "cost_usd": 0.00071, "cost_saved_vs_best_all_pct": 47.4, "cost_saved_ci95_pct": [43.0, 51.6]}, "at_best_mid_val_tuned": {"val_lam": 0.00023, "perf": 0.9503, "delta_vs_best_mid_pp": 0.55, "delta_ci95_pp": [-2.21, 3.87], "cost_usd": 0.001686, "cost_saved_vs_best_mid_pct": -24.9, "cost_saved_ci95_pct": [-46.6, -5.5]}}, {"method": "Not Diamond RoRF (d=10)", "mean_model_auc": 0.599, "pareto_auacc": 0.9606, "max_quality_lam0": {"perf": 0.9779, "delta_vs_best_all_pp": 3.31, "delta_ci95_pp": [0.55, 6.63], "cost_usd": 0.002204, "cost_vs_best_all_pct": 63.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9282, "pct_of_best_all": 98.25, "delta_ci95_pp": [-5.52, 1.66], "cost_usd": 0.000796, "cost_saved_vs_best_all_pct": 41.0, "cost_saved_ci95_pct": [36.2, 45.6]}, "at_best_mid_val_tuned": {"val_lam": 0.0, "perf": 0.9779, "delta_vs_best_mid_pp": 3.31, "delta_ci95_pp": [0.55, 6.63], "cost_usd": 0.002204, "cost_saved_vs_best_mid_pct": -63.3, "cost_saved_ci95_pct": [-94.1, -37.2]}}, {"method": "Frozen-Emb kNN (k=128)", "mean_model_auc": 0.6846, "pareto_auacc": 0.9583, "max_quality_lam0": {"perf": 0.9779, "delta_vs_best_all_pp": 3.31, "delta_ci95_pp": [1.1, 6.08], "cost_usd": 0.002578, "cost_vs_best_all_pct": 91.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01571, "perf": 0.9503, "pct_of_best_all": 100.58, "delta_ci95_pp": [-2.76, 3.87], "cost_usd": 0.001331, "cost_saved_vs_best_all_pct": 1.4, "cost_saved_ci95_pct": [-15.5, 15.6]}, "at_best_mid_val_tuned": {"val_lam": 0.01031, "perf": 0.9669, "delta_vs_best_mid_pp": 2.21, "delta_ci95_pp": [-0.55, 4.97], "cost_usd": 0.00163, "cost_saved_vs_best_mid_pct": -20.7, "cost_saved_ci95_pct": [-42.8, -2.2]}}, {"method": "SovRouter v5 CARROT-Ridge (a=10.0)", "mean_model_auc": 0.7182, "pareto_auacc": 0.9643, "max_quality_lam0": {"perf": 0.9724, "delta_vs_best_all_pp": 2.76, "delta_ci95_pp": [0.0, 6.08], "cost_usd": 0.002666, "cost_vs_best_all_pct": 97.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9392, "pct_of_best_all": 99.42, "delta_ci95_pp": [-3.31, 2.21], "cost_usd": 0.000733, "cost_saved_vs_best_all_pct": 45.7, "cost_saved_ci95_pct": [35.7, 52.9]}, "at_best_mid_val_tuned": {"val_lam": 0.0194, "perf": 0.9558, "delta_vs_best_mid_pp": 1.1, "delta_ci95_pp": [-0.55, 3.31], "cost_usd": 0.001326, "cost_saved_vs_best_mid_pct": 1.8, "cost_saved_ci95_pct": [-13.6, 14.7]}}, {"method": "SovRouter v5 Offline-Ensemble (0.8, 0.2, -0.0)", "mean_model_auc": 0.7188, "pareto_auacc": 0.9596, "max_quality_lam0": {"perf": 0.9613, "delta_vs_best_all_pp": 1.66, "delta_ci95_pp": [-1.1, 4.97], "cost_usd": 0.002864, "cost_vs_best_all_pct": 112.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.05563, "perf": 0.9448, "pct_of_best_all": 100.0, "delta_ci95_pp": [-3.31, 3.31], "cost_usd": 0.00058, "cost_saved_vs_best_all_pct": 57.0, "cost_saved_ci95_pct": [52.7, 61.0]}, "at_best_mid_val_tuned": {"val_lam": 0.0194, "perf": 0.9558, "delta_vs_best_mid_pp": 1.1, "delta_ci95_pp": [-1.1, 3.87], "cost_usd": 0.00123, "cost_saved_vs_best_mid_pct": 8.9, "cost_saved_ci95_pct": [-4.2, 19.8]}}], "selective_thinking_real_tokens": null}}}, "routing_gpu": {"encoder": "gpu-finetuned ibm-granite/granite-embedding-107m-multilingual (FP32 ONNX, bit-exact cross-ISA parity; INT8 optional cosine=0.62146)", "hardware": "Tesla T4", "best_val_multitask_loss": 2.7179, "fp32_vs_int8_mean_cosine": 0.62146, "flagship_13": {"pool": "flagship_13", "encoder": "ibm-granite/granite-embedding-107m-multilingual/sovrouter_granite_v5_fp32.onnx", "n_train": 8785, "n_val": 1899, "n_test": 1882, "n_models": 13, "baselines": {"cheapest": {"model": "deepseek-v3-0324", "perf": 0.4041, "cost_usd": 0.000845}, "always_best_mid": {"model": "qwen3-235b-a22b-2507", "perf": 0.5295, "cost_usd": 0.000895}, "always_best_overall": {"model": "gemini-2.5-pro", "perf": 0.6076, "cost_usd": 0.067406}, "oracle_test": {"perf": 0.8209, "cost_usd": 0.006597}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.5526, "pareto_auacc": 0.6049, "max_quality_lam0": {"perf": 0.623, "delta_vs_best_all_pp": 1.54, "delta_ci95_pp": [0.32, 2.71], "cost_usd": 0.042864, "cost_vs_best_all_pct": -36.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.5786, "pct_of_best_all": 95.23, "delta_ci95_pp": [-5.1, -0.58], "cost_usd": 0.012612, "cost_saved_vs_best_all_pct": 81.3, "cost_saved_ci95_pct": [79.0, 83.7]}, "at_best_mid_val_tuned": {"val_lam": 0.08479, "perf": 0.5404, "delta_vs_best_mid_pp": 1.09, "delta_ci95_pp": [0.45, 1.75], "cost_usd": 0.000997, "cost_saved_vs_best_mid_pct": -11.4, "cost_saved_ci95_pct": [-15.3, -7.7]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.7126, "pareto_auacc": 0.6158, "max_quality_lam0": {"perf": 0.6328, "delta_vs_best_all_pp": 2.52, "delta_ci95_pp": [0.88, 4.22], "cost_usd": 0.036758, "cost_vs_best_all_pct": -45.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.5901, "pct_of_best_all": 97.11, "delta_ci95_pp": [-3.99, 0.53], "cost_usd": 0.01556, "cost_saved_vs_best_all_pct": 76.9, "cost_saved_ci95_pct": [74.4, 79.2]}, "at_best_mid_val_tuned": {"val_lam": 0.30021, "perf": 0.5404, "delta_vs_best_mid_pp": 1.09, "delta_ci95_pp": [0.27, 1.89], "cost_usd": 0.00102, "cost_saved_vs_best_mid_pct": -14.0, "cost_saved_ci95_pct": [-23.5, -5.7]}}, {"method": "Not Diamond RoRF (d=24)", "mean_model_auc": 0.7585, "pareto_auacc": 0.6005, "max_quality_lam0": {"perf": 0.6177, "delta_vs_best_all_pp": 1.01, "delta_ci95_pp": [-0.85, 2.84], "cost_usd": 0.038779, "cost_vs_best_all_pct": -42.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.5778, "pct_of_best_all": 95.1, "delta_ci95_pp": [-5.13, -0.82], "cost_usd": 0.012912, "cost_saved_vs_best_all_pct": 80.8, "cost_saved_ci95_pct": [78.6, 83.2]}, "at_best_mid_val_tuned": {"val_lam": 1.06291, "perf": 0.5282, "delta_vs_best_mid_pp": -0.13, "delta_ci95_pp": [-1.01, 0.69], "cost_usd": 0.001071, "cost_saved_vs_best_mid_pct": -19.7, "cost_saved_ci95_pct": [-33.7, -7.5]}}, {"method": "Frozen-Emb kNN (k=32)", "mean_model_auc": 0.7418, "pareto_auacc": 0.6021, "max_quality_lam0": {"perf": 0.6137, "delta_vs_best_all_pp": 0.61, "delta_ci95_pp": [-1.41, 2.52], "cost_usd": 0.033976, "cost_vs_best_all_pct": -49.6}, "at_98pct_best_all_val_tuned": {"val_lam": 0.02957, "perf": 0.5829, "pct_of_best_all": 95.93, "delta_ci95_pp": [-4.6, -0.53], "cost_usd": 0.016102, "cost_saved_vs_best_all_pct": 76.1, "cost_saved_ci95_pct": [73.4, 78.8]}, "at_best_mid_val_tuned": {"val_lam": 1.31222, "perf": 0.5159, "delta_vs_best_mid_pp": -1.35, "delta_ci95_pp": [-2.42, -0.27], "cost_usd": 0.001058, "cost_saved_vs_best_mid_pct": -18.2, "cost_saved_ci95_pct": [-32.4, -5.5]}}, {"method": "SovRouter v5 CARROT-Ridge (a=0.5)", "mean_model_auc": 0.755, "pareto_auacc": 0.615, "max_quality_lam0": {"perf": 0.6302, "delta_vs_best_all_pp": 2.26, "delta_ci95_pp": [0.34, 4.12], "cost_usd": 0.035822, "cost_vs_best_all_pct": -46.9}, "at_98pct_best_all_val_tuned": {"val_lam": 0.06868, "perf": 0.5733, "pct_of_best_all": 94.36, "delta_ci95_pp": [-5.53, -1.33], "cost_usd": 0.006975, "cost_saved_vs_best_all_pct": 89.7, "cost_saved_ci95_pct": [88.2, 91.0]}, "at_best_mid_val_tuned": {"val_lam": 1.31222, "perf": 0.53, "delta_vs_best_mid_pp": 0.05, "delta_ci95_pp": [-0.82, 0.9], "cost_usd": 0.000943, "cost_saved_vs_best_mid_pct": -5.3, "cost_saved_ci95_pct": [-16.1, 3.3]}}, {"method": "SovRouter v5 Offline-Ensemble (0.6, 0.4, 0.0)", "mean_model_auc": 0.769, "pareto_auacc": 0.6215, "max_quality_lam0": {"perf": 0.6416, "delta_vs_best_all_pp": 3.4, "delta_ci95_pp": [1.54, 5.26], "cost_usd": 0.036385, "cost_vs_best_all_pct": -46.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.06868, "perf": 0.5757, "pct_of_best_all": 94.75, "delta_ci95_pp": [-5.42, -1.14], "cost_usd": 0.007163, "cost_saved_vs_best_all_pct": 89.4, "cost_saved_ci95_pct": [87.6, 90.9]}, "at_best_mid_val_tuned": {"val_lam": 1.06291, "perf": 0.5292, "delta_vs_best_mid_pp": -0.03, "delta_ci95_pp": [-0.88, 0.77], "cost_usd": 0.000915, "cost_saved_vs_best_mid_pct": -2.2, "cost_saved_ci95_pct": [-11.4, 4.6]}}], "selective_thinking_real_tokens": {"think_off_model": "qwen3-235b-a22b-2507", "think_on_model": "qwen3-235b-a22b-thinking-2507", "always_think_off": {"perf": 0.5295, "cost_usd": 0.000895, "mean_completion_tokens": 1245.0}, "always_think_on": {"perf": 0.5157, "cost_usd": 0.00759, "mean_completion_tokens": 3226.0}, "routed_val_tuned_98pct": {"val_lam": 0.56489, "perf": 0.5284, "pct_of_think_on": 102.47, "cost_usd": 0.00101, "cost_saved_pct": 86.7, "mean_completion_tokens": 1251.4, "tokens_saved_pct": 61.2, "think_off_share_pct": 97.6}}}, "local_8b": {"pool": "local_8b", "encoder": "ibm-granite/granite-embedding-107m-multilingual/sovrouter_granite_v5_fp32.onnx", "n_train": 10346, "n_val": 2185, "n_test": 2186, "n_models": 20, "baselines": {"cheapest": {"model": "gemma-2-9b-it", "perf": 0.5204, "cost_usd": 0.000107}, "always_best_mid": {"model": "internlm3-8b-instruct", "perf": 0.5263, "cost_usd": 0.000311}, "always_best_overall": {"model": "Qwen3-8B", "perf": 0.6969, "cost_usd": 0.001137}, "oracle_test": {"perf": 0.909, "cost_usd": 0.00026}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.6339, "pareto_auacc": 0.6592, "max_quality_lam0": {"perf": 0.6985, "delta_vs_best_all_pp": 0.16, "delta_ci95_pp": [-0.14, 0.5], "cost_usd": 0.001128, "cost_vs_best_all_pct": -0.7}, "at_98pct_best_all_val_tuned": {"val_lam": 0.12924, "perf": 0.6736, "pct_of_best_all": 96.65, "delta_ci95_pp": [-3.73, -0.78], "cost_usd": 0.001008, "cost_saved_vs_best_all_pct": 11.3, "cost_saved_ci95_pct": [6.1, 16.1]}, "at_best_mid_val_tuned": {"val_lam": 0.69739, "perf": 0.5389, "delta_vs_best_mid_pp": 1.26, "delta_ci95_pp": [-0.85, 3.16], "cost_usd": 0.000158, "cost_saved_vs_best_mid_pct": 49.1, "cost_saved_ci95_pct": [38.9, 58.8]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.6907, "pareto_auacc": 0.6821, "max_quality_lam0": {"perf": 0.6878, "delta_vs_best_all_pp": -0.91, "delta_ci95_pp": [-1.9, 0.09], "cost_usd": 0.001182, "cost_vs_best_all_pct": 4.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.10468, "perf": 0.6766, "pct_of_best_all": 97.08, "delta_ci95_pp": [-3.43, -0.57], "cost_usd": 0.000574, "cost_saved_vs_best_all_pct": 49.5, "cost_saved_ci95_pct": [44.5, 54.1]}, "at_best_mid_val_tuned": {"val_lam": 1.31222, "perf": 0.5382, "delta_vs_best_mid_pp": 1.19, "delta_ci95_pp": [-0.76, 2.95], "cost_usd": 0.000106, "cost_saved_vs_best_mid_pct": 65.9, "cost_saved_ci95_pct": [58.4, 71.3]}}, {"method": "Not Diamond RoRF (d=16)", "mean_model_auc": 0.7497, "pareto_auacc": 0.6969, "max_quality_lam0": {"perf": 0.7081, "delta_vs_best_all_pp": 1.12, "delta_ci95_pp": [-0.32, 2.58], "cost_usd": 0.00105, "cost_vs_best_all_pct": -7.6}, "at_98pct_best_all_val_tuned": {"val_lam": 0.10468, "perf": 0.6995, "pct_of_best_all": 100.36, "delta_ci95_pp": [-1.4, 2.01], "cost_usd": 0.000573, "cost_saved_vs_best_all_pct": 49.6, "cost_saved_ci95_pct": [45.1, 54.2]}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.5407, "delta_vs_best_mid_pp": 1.44, "delta_ci95_pp": [-0.55, 3.48], "cost_usd": 0.000108, "cost_saved_vs_best_mid_pct": 65.2, "cost_saved_ci95_pct": [57.8, 70.7]}}, {"method": "Frozen-Emb kNN (k=128)", "mean_model_auc": 0.7354, "pareto_auacc": 0.6927, "max_quality_lam0": {"perf": 0.7132, "delta_vs_best_all_pp": 1.62, "delta_ci95_pp": [0.11, 3.16], "cost_usd": 0.001029, "cost_vs_best_all_pct": -9.5}, "at_98pct_best_all_val_tuned": {"val_lam": 0.10468, "perf": 0.6738, "pct_of_best_all": 96.69, "delta_ci95_pp": [-4.16, -0.46], "cost_usd": 0.000541, "cost_saved_vs_best_all_pct": 52.4, "cost_saved_ci95_pct": [48.0, 57.0]}, "at_best_mid_val_tuned": {"val_lam": 1.62001, "perf": 0.5455, "delta_vs_best_mid_pp": 1.92, "delta_ci95_pp": [-0.07, 3.77], "cost_usd": 0.000114, "cost_saved_vs_best_mid_pct": 63.3, "cost_saved_ci95_pct": [55.8, 69.4]}}, {"method": "SovRouter v5 CARROT-Ridge (a=0.5)", "mean_model_auc": 0.7385, "pareto_auacc": 0.6949, "max_quality_lam0": {"perf": 0.7113, "delta_vs_best_all_pp": 1.44, "delta_ci95_pp": [-0.05, 3.0], "cost_usd": 0.001028, "cost_vs_best_all_pct": -9.6}, "at_98pct_best_all_val_tuned": {"val_lam": 0.12924, "perf": 0.6757, "pct_of_best_all": 96.95, "delta_ci95_pp": [-3.82, -0.18], "cost_usd": 0.000485, "cost_saved_vs_best_all_pct": 57.3, "cost_saved_ci95_pct": [52.9, 61.5]}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.543, "delta_vs_best_mid_pp": 1.67, "delta_ci95_pp": [-0.44, 3.59], "cost_usd": 0.000116, "cost_saved_vs_best_mid_pct": 62.6, "cost_saved_ci95_pct": [53.7, 69.2]}}, {"method": "SovRouter v5 Offline-Ensemble (0.5, 0.5, 0.0)", "mean_model_auc": 0.748, "pareto_auacc": 0.6982, "max_quality_lam0": {"perf": 0.7118, "delta_vs_best_all_pp": 1.49, "delta_ci95_pp": [-0.02, 3.11], "cost_usd": 0.001037, "cost_vs_best_all_pct": -8.8}, "at_98pct_best_all_val_tuned": {"val_lam": 0.12924, "perf": 0.6741, "pct_of_best_all": 96.72, "delta_ci95_pp": [-4.14, -0.32], "cost_usd": 0.000456, "cost_saved_vs_best_all_pct": 59.9, "cost_saved_ci95_pct": [55.5, 63.8]}, "at_best_mid_val_tuned": {"val_lam": 2.0, "perf": 0.5419, "delta_vs_best_mid_pp": 1.56, "delta_ci95_pp": [-0.39, 3.48], "cost_usd": 0.000119, "cost_saved_vs_best_mid_pct": 61.6, "cost_saved_ci95_pct": [52.3, 68.5]}}], "selective_thinking_real_tokens": null}, "r2_openweight_budget": {"pool": "r2_openweight_budget", "encoder": "ibm-granite/granite-embedding-107m-multilingual/sovrouter_granite_v5_fp32.onnx", "n_train": 21233, "n_val": 4549, "n_test": 4551, "n_models": 12, "baselines": {"cheapest": {"model": "Qwen/Qwen3-0.6B@b200", "perf": 0.2466, "cost_usd": 1e-05}, "always_best_mid": {"model": "Qwen/Qwen3-30B-A3B-Instruct-2507@b200", "perf": 0.6389, "cost_usd": 6.2e-05}, "always_best_overall": {"model": "Qwen/Qwen3-Next-80B-A3B-Instruct@b2000", "perf": 0.7998, "cost_usd": 0.000485}, "oracle_test": {"perf": 0.9441, "cost_usd": 0.000213}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.6438, "pareto_auacc": 0.7835, "max_quality_lam0": {"perf": 0.7993, "delta_vs_best_all_pp": -0.05, "delta_ci95_pp": [-0.51, 0.42], "cost_usd": 0.000612, "cost_vs_best_all_pct": 26.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01031, "perf": 0.79, "pct_of_best_all": 98.77, "delta_ci95_pp": [-1.44, -0.49], "cost_usd": 0.000387, "cost_saved_vs_best_all_pct": 20.1, "cost_saved_ci95_pct": [18.9, 21.2]}, "at_best_mid_val_tuned": {"val_lam": 0.30021, "perf": 0.6617, "delta_vs_best_mid_pp": 2.28, "delta_ci95_pp": [1.64, 2.93], "cost_usd": 6.5e-05, "cost_saved_vs_best_mid_pct": -3.7, "cost_saved_ci95_pct": [-5.7, -1.8]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.6934, "pareto_auacc": 0.784, "max_quality_lam0": {"perf": 0.7983, "delta_vs_best_all_pp": -0.15, "delta_ci95_pp": [-0.78, 0.51], "cost_usd": 0.000712, "cost_vs_best_all_pct": 47.0}, "at_98pct_best_all_val_tuned": {"val_lam": 0.00835, "perf": 0.7879, "pct_of_best_all": 98.51, "delta_ci95_pp": [-1.69, -0.64], "cost_usd": 0.000395, "cost_saved_vs_best_all_pct": 18.4, "cost_saved_ci95_pct": [17.4, 19.7]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6411, "delta_vs_best_mid_pp": 0.22, "delta_ci95_pp": [-0.42, 0.93], "cost_usd": 5.4e-05, "cost_saved_vs_best_mid_pct": 13.0, "cost_saved_ci95_pct": [11.3, 14.6]}}, {"method": "Not Diamond RoRF (d=24)", "mean_model_auc": 0.7659, "pareto_auacc": 0.7936, "max_quality_lam0": {"perf": 0.8077, "delta_vs_best_all_pp": 0.78, "delta_ci95_pp": [0.03, 1.52], "cost_usd": 0.0007, "cost_vs_best_all_pct": 44.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01571, "perf": 0.7904, "pct_of_best_all": 98.83, "delta_ci95_pp": [-1.71, -0.12], "cost_usd": 0.000292, "cost_saved_vs_best_all_pct": 39.8, "cost_saved_ci95_pct": [38.4, 41.0]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6389, "delta_vs_best_mid_pp": 0.0, "delta_ci95_pp": [-0.88, 0.87], "cost_usd": 4.8e-05, "cost_saved_vs_best_mid_pct": 22.3, "cost_saved_ci95_pct": [20.7, 23.9]}}, {"method": "Frozen-Emb kNN (k=64)", "mean_model_auc": 0.7449, "pareto_auacc": 0.7821, "max_quality_lam0": {"perf": 0.7944, "delta_vs_best_all_pp": -0.54, "delta_ci95_pp": [-1.31, 0.24], "cost_usd": 0.000682, "cost_vs_best_all_pct": 40.8}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01273, "perf": 0.7884, "pct_of_best_all": 98.58, "delta_ci95_pp": [-1.81, -0.37], "cost_usd": 0.000333, "cost_saved_vs_best_all_pct": 31.3, "cost_saved_ci95_pct": [29.9, 32.7]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6296, "delta_vs_best_mid_pp": -0.93, "delta_ci95_pp": [-1.76, 0.02], "cost_usd": 5e-05, "cost_saved_vs_best_mid_pct": 19.2, "cost_saved_ci95_pct": [17.7, 20.7]}}, {"method": "SovRouter v5 CARROT-Ridge (a=0.5)", "mean_model_auc": 0.7555, "pareto_auacc": 0.7908, "max_quality_lam0": {"perf": 0.8029, "delta_vs_best_all_pp": 0.3, "delta_ci95_pp": [-0.44, 1.09], "cost_usd": 0.000695, "cost_vs_best_all_pct": 43.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01571, "perf": 0.7814, "pct_of_best_all": 97.69, "delta_ci95_pp": [-2.53, -1.12], "cost_usd": 0.000266, "cost_saved_vs_best_all_pct": 45.1, "cost_saved_ci95_pct": [43.9, 46.4]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6406, "delta_vs_best_mid_pp": 0.17, "delta_ci95_pp": [-0.62, 1.06], "cost_usd": 4.8e-05, "cost_saved_vs_best_mid_pct": 22.2, "cost_saved_ci95_pct": [20.6, 23.8]}}, {"method": "SovRouter v5 Offline-Ensemble (0.6, 0.4, 0.0)", "mean_model_auc": 0.7629, "pareto_auacc": 0.7903, "max_quality_lam0": {"perf": 0.8042, "delta_vs_best_all_pp": 0.43, "delta_ci95_pp": [-0.28, 1.15], "cost_usd": 0.00066, "cost_vs_best_all_pct": 36.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.01273, "perf": 0.7896, "pct_of_best_all": 98.73, "delta_ci95_pp": [-1.62, -0.36], "cost_usd": 0.000312, "cost_saved_vs_best_all_pct": 35.6, "cost_saved_ci95_pct": [34.4, 36.9]}, "at_best_mid_val_tuned": {"val_lam": 0.37063, "perf": 0.6429, "delta_vs_best_mid_pp": 0.41, "delta_ci95_pp": [-0.35, 1.25], "cost_usd": 5e-05, "cost_saved_vs_best_mid_pct": 20.3, "cost_saved_ci95_pct": [18.6, 21.9]}}], "selective_thinking_real_tokens": null}, "wmo_routerbench_9": {"pool": "wmo_routerbench_9", "encoder": "ibm-granite/granite-embedding-107m-multilingual/sovrouter_granite_v5_fp32.onnx", "n_train": 839, "n_val": 179, "n_test": 181, "n_models": 9, "baselines": {"cheapest": {"model": "gpt-5.4-mini", "perf": 0.8508, "cost_usd": 0.000153}, "always_best_mid": {"model": "opus-4-8", "perf": 0.9448, "cost_usd": 0.00135}, "always_best_overall": {"model": "opus-4-8", "perf": 0.9448, "cost_usd": 0.00135}, "oracle_test": {"perf": 0.9945, "cost_usd": 0.000213}}, "scorecard": [{"method": "Raw len(prompt)", "mean_model_auc": 0.5699, "pareto_auacc": 0.9487, "max_quality_lam0": {"perf": 0.9558, "delta_vs_best_all_pp": 1.1, "delta_ci95_pp": [-1.1, 3.31], "cost_usd": 0.002851, "cost_vs_best_all_pct": 111.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9392, "pct_of_best_all": 99.42, "delta_ci95_pp": [-4.42, 3.31], "cost_usd": 0.000734, "cost_saved_vs_best_all_pct": 45.6, "cost_saved_ci95_pct": [40.0, 50.4]}, "at_best_mid_val_tuned": {"val_lam": 0.00835, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-3.31, 2.21], "cost_usd": 0.001532, "cost_saved_vs_best_mid_pct": -13.5, "cost_saved_ci95_pct": [-37.4, 2.7]}}, {"method": "RouteLLM MF", "mean_model_auc": 0.5791, "pareto_auacc": 0.9467, "max_quality_lam0": {"perf": 0.9392, "delta_vs_best_all_pp": -0.55, "delta_ci95_pp": [-3.31, 2.22], "cost_usd": 0.001393, "cost_vs_best_all_pct": 3.2}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9503, "pct_of_best_all": 100.58, "delta_ci95_pp": [-2.76, 3.87], "cost_usd": 0.000733, "cost_saved_vs_best_all_pct": 45.7, "cost_saved_ci95_pct": [41.4, 49.7]}, "at_best_mid_val_tuned": {"val_lam": 0.0, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-3.31, 2.22], "cost_usd": 0.001393, "cost_saved_vs_best_mid_pct": -3.2, "cost_saved_ci95_pct": [-23.1, 12.3]}}, {"method": "Not Diamond RoRF (d=10)", "mean_model_auc": 0.6492, "pareto_auacc": 0.9509, "max_quality_lam0": {"perf": 0.9613, "delta_vs_best_all_pp": 1.66, "delta_ci95_pp": [-1.1, 4.42], "cost_usd": 0.00242, "cost_vs_best_all_pct": 79.3}, "at_98pct_best_all_val_tuned": {"val_lam": 0.10468, "perf": 0.9171, "pct_of_best_all": 97.08, "delta_ci95_pp": [-7.18, 1.66], "cost_usd": 0.000432, "cost_saved_vs_best_all_pct": 68.0, "cost_saved_ci95_pct": [63.4, 72.0]}, "at_best_mid_val_tuned": {"val_lam": 0.0, "perf": 0.9613, "delta_vs_best_mid_pp": 1.66, "delta_ci95_pp": [-1.1, 4.42], "cost_usd": 0.00242, "cost_saved_vs_best_mid_pct": -79.3, "cost_saved_ci95_pct": [-108.8, -55.5]}}, {"method": "Frozen-Emb kNN (k=128)", "mean_model_auc": 0.6991, "pareto_auacc": 0.9561, "max_quality_lam0": {"perf": 0.9724, "delta_vs_best_all_pp": 2.76, "delta_ci95_pp": [0.0, 5.52], "cost_usd": 0.002399, "cost_vs_best_all_pct": 77.7}, "at_98pct_best_all_val_tuned": {"val_lam": 0.0365, "perf": 0.9282, "pct_of_best_all": 98.25, "delta_ci95_pp": [-5.52, 1.66], "cost_usd": 0.000839, "cost_saved_vs_best_all_pct": 37.8, "cost_saved_ci95_pct": [26.1, 47.6]}, "at_best_mid_val_tuned": {"val_lam": 0.0194, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-4.42, 2.78], "cost_usd": 0.001165, "cost_saved_vs_best_mid_pct": 13.7, "cost_saved_ci95_pct": [-5.3, 28.5]}}, {"method": "SovRouter v5 CARROT-Ridge (a=0.5)", "mean_model_auc": 0.6955, "pareto_auacc": 0.9558, "max_quality_lam0": {"perf": 0.9558, "delta_vs_best_all_pp": 1.1, "delta_ci95_pp": [-2.21, 4.42], "cost_usd": 0.002624, "cost_vs_best_all_pct": 94.4}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9337, "pct_of_best_all": 98.83, "delta_ci95_pp": [-4.42, 2.21], "cost_usd": 0.00074, "cost_saved_vs_best_all_pct": 45.2, "cost_saved_ci95_pct": [37.6, 51.8]}, "at_best_mid_val_tuned": {"val_lam": 0.02957, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-3.33, 2.76], "cost_usd": 0.000915, "cost_saved_vs_best_mid_pct": 32.2, "cost_saved_ci95_pct": [23.5, 40.1]}}, {"method": "SovRouter v5 Offline-Ensemble (0.6, 0.4, 0.0)", "mean_model_auc": 0.7057, "pareto_auacc": 0.958, "max_quality_lam0": {"perf": 0.9724, "delta_vs_best_all_pp": 2.76, "delta_ci95_pp": [-0.55, 6.08], "cost_usd": 0.002573, "cost_vs_best_all_pct": 90.6}, "at_98pct_best_all_val_tuned": {"val_lam": 0.04506, "perf": 0.9337, "pct_of_best_all": 98.83, "delta_ci95_pp": [-4.42, 2.21], "cost_usd": 0.000734, "cost_saved_vs_best_all_pct": 45.6, "cost_saved_ci95_pct": [38.2, 52.7]}, "at_best_mid_val_tuned": {"val_lam": 0.02957, "perf": 0.9392, "delta_vs_best_mid_pp": -0.55, "delta_ci95_pp": [-3.87, 2.76], "cost_usd": 0.000951, "cost_saved_vs_best_mid_pct": 29.6, "cost_saved_ci95_pct": [18.3, 38.5]}}], "selective_thinking_real_tokens": null}, "autobench_2026": {"benchmark": "AutoBench/router-benchmark-2026-10 (CC-BY-4.0, 5-fold in-domain CV)", "evaluation_type": "5-fold in-domain cross-validation (fold-local median threshold)", "n_queries": 222, "n_models": 18, "raw_len_hard_auc": 0.6507, "sovrouter_v5_hard_auc": 0.6702, "beats_len_baseline": true, "pareto_auacc_v5": 0.956, "pareto_auacc_raw_len": 0.9551, "best_single_model": {"model": "Gpt-5.6-sol", "perf": 0.9605, "cost_usd": 0.063349}}, "domain_6class": {"test_accuracy": 0.9155, "test_macro_f1": 0.9058, "eu_non_ascii_probe_preds": ["general_qa", "reasoning", "general_qa"]}}, "coderouter": {"benchmark": "Lance1573/CodeRouterBench ood176 (MIT, 5-fold nested CV on 176 real prompts)", "evaluation_note": "Upstream CodeRouterBench `id_tasks.jsonl` and `id_test_tasks.jsonl` omit prompt text (only `task_id`/`dimension` metadata). Therefore SovRouter v5 is evaluated via strict 5-fold nested CV solely on the 176 real-prompt tasks in `ood176_tasks.jsonl` (never on empty strings).", "n_queries": 176, "models": ["MiniMax-M2.7", "Qwen3-Max", "claude-opus-4-6", "claude-sonnet-4-6", "glm-5", "gpt-5.4", "kimi-k2.5", "qwen3.5-plus"], "single_model_baselines": {"MiniMax-M2.7": {"avg_perf_pct": 35.23, "total_usd": 18.43, "mean_cost_usd": 0.104719}, "Qwen3-Max": {"avg_perf_pct": 32.95, "total_usd": 4.21, "mean_cost_usd": 0.023903}, "claude-opus-4-6": {"avg_perf_pct": 63.64, "total_usd": 194.91, "mean_cost_usd": 1.107433}, "claude-sonnet-4-6": {"avg_perf_pct": 43.18, "total_usd": 140.42, "mean_cost_usd": 0.797813}, "glm-5": {"avg_perf_pct": 44.89, "total_usd": 38.24, "mean_cost_usd": 0.217296}, "gpt-5.4": {"avg_perf_pct": 64.2, "total_usd": 18.27, "mean_cost_usd": 0.10379}, "kimi-k2.5": {"avg_perf_pct": 19.89, "total_usd": 1.46, "mean_cost_usd": 0.008309}, "qwen3.5-plus": {"avg_perf_pct": 27.27, "total_usd": 6.21, "mean_cost_usd": 0.035302}}, "best_single_model": {"model": "gpt-5.4", "avg_perf_pct": 64.2, "total_usd": 18.27, "mean_cost_usd": 0.10379}, "published_ood176_reference": [{"router": "Oracle", "avg_perf_pct": 78.98, "total_usd": 27.62, "perf_per_usd": 2.86}, {"router": "ACRouter (ours)", "avg_perf_pct": 73.3, "total_usd": 86.72, "perf_per_usd": 0.85}, {"router": "LinTS", "avg_perf_pct": 53.98, "total_usd": 51.37, "perf_per_usd": 1.05}, {"router": "LinUCB", "avg_perf_pct": 55.11, "total_usd": 75.03, "perf_per_usd": 0.73}, {"router": "kNN Retrieval", "avg_perf_pct": 32.39, "total_usd": 7.49, "perf_per_usd": 4.33}, {"router": "LogReg", "avg_perf_pct": 28.98, "total_usd": 7.48, "perf_per_usd": 3.88}, {"router": "RouteLLM-BERT", "avg_perf_pct": 31.82, "total_usd": 6.06, "perf_per_usd": 5.25}, {"router": "TF-IDF+MLP", "avg_perf_pct": 13.07, "total_usd": 5.02, "perf_per_usd": 2.6}, {"router": "Qwen3.5-0.8B-Finetuned", "avg_perf_pct": 23.86, "total_usd": 12.71, "perf_per_usd": 1.88}, {"router": "RouteLLM-MF", "avg_perf_pct": 32.95, "total_usd": 4.16, "perf_per_usd": 7.93}, {"router": "Always-Opus 4.6", "avg_perf_pct": 63.64, "total_usd": 194.91, "perf_per_usd": 0.33}, {"router": "Always-Kimi-K2.5", "avg_perf_pct": 19.89, "total_usd": 1.46, "perf_per_usd": 13.6}, {"router": "Always-Qwen3.5-Plus", "avg_perf_pct": 27.27, "total_usd": 6.21, "perf_per_usd": 4.39}, {"router": "Random", "avg_perf_pct": 40.34, "total_usd": 56.51, "perf_per_usd": 0.73}], "sovrouter_v5_encoders": {"granite_107m_multi_fp32_ft": {"fold_alphas": [100.0, 3.0, 3.0, 10.0, 100.0], "pareto_auacc_5fold_cv": 0.6527, "operating_points": {"high_quality_98": {"cv_avg_perf_pct": 67.05, "delta_vs_best_single_ci95_pp": [-2.29, 7.95], "cv_total_usd": 90.34, "cost_saved_vs_best_single_pct": -394.6, "cost_saved_ci95_pct": [-595.0, -231.2], "cv_perf_per_usd": 0.74, "model_selection_counts": {"MiniMax-M2.7": 2, "Qwen3-Max": 16, "claude-opus-4-6": 76, "claude-sonnet-4-6": 5, "gpt-5.4": 76, "qwen3.5-plus": 1}}, "balanced_92": {"cv_avg_perf_pct": 62.5, "delta_vs_best_single_ci95_pp": [-5.68, 2.27], "cv_total_usd": 46.25, "cost_saved_vs_best_single_pct": -153.2, "cost_saved_ci95_pct": [-282.4, -64.3], "cv_perf_per_usd": 1.35, "model_selection_counts": {"MiniMax-M2.7": 1, "Qwen3-Max": 31, "claude-opus-4-6": 31, "claude-sonnet-4-6": 11, "gpt-5.4": 101, "qwen3.5-plus": 1}}, "frugal_85": {"cv_avg_perf_pct": 60.8, "delta_vs_best_single_ci95_pp": [-7.95, 1.14], "cv_total_usd": 29.1, "cost_saved_vs_best_single_pct": -59.3, "cost_saved_ci95_pct": [-105.4, -21.1], "cv_perf_per_usd": 2.09, "model_selection_counts": {"MiniMax-M2.7": 2, "Qwen3-Max": 46, "claude-opus-4-6": 19, "claude-sonnet-4-6": 8, "glm-5": 6, "gpt-5.4": 92, "kimi-k2.5": 2, "qwen3.5-plus": 1}}}}}}, "domain6": {"dataset": "domain_6class_expanded", "encoder": "granite_107m_multi_int8", "best_c": 5.0, "n_train": 5375, "n_val": 1143, "n_test": 1148, "test_accuracy": 0.9329, "test_macro_f1": 0.9287, "eu_non_ascii_probe_preds": ["general_qa", "general_qa", "general_qa"], "per_class": {"coding": {"precision": 0.9329608938547486, "recall": 0.9488636363636364, "f1-score": 0.9408450704225352, "support": 176.0}, "science_math": {"precision": 0.8729281767955801, "recall": 0.8404255319148937, "f1-score": 0.8563685636856369, "support": 188.0}, "reasoning": {"precision": 0.9222797927461139, "recall": 0.9726775956284153, "f1-score": 0.9468085106382979, "support": 183.0}, "long_context": {"precision": 0.9878048780487805, "recall": 0.9529411764705882, "f1-score": 0.9700598802395209, "support": 85.0}, "cli_itops": {"precision": 0.9766081871345029, "recall": 0.9910979228486647, "f1-score": 0.9837997054491899, "support": 337.0}, "general_qa": {"precision": 0.8947368421052632, "recall": 0.8547486033519553, "f1-score": 0.8742857142857143, "support": 179.0}, "accuracy": 0.9329268292682927, "macro avg": {"precision": 0.9312197951141648, "recall": 0.9267924110963589, "f1-score": 0.9286945741201492, "support": 1148.0}, "weighted avg": {"precision": 0.9323406664319335, "recall": 0.9329268292682927, "f1-score": 0.9323560219755692, "support": 1148.0}}}, "rust_parity": {"onnx_model": "sovrouter_granite_v5_fp32.onnx", "tol": 0.0001, "results": {"router_flagship_13_v5_ft.json": {"all_passed": true, "carrot_router": {"max_emb_err": 5.297479219734669e-07, "max_pred_cost_err": 1.6795543959780002e-07, "max_pred_q_err": 3.872479992228506e-06, "max_struct8_err": 4.996545612812042e-07, "n_rows": 32, "passed": true, "pool": "flagship_13", "rust_ort_p50_ms": 32.0, "rust_ort_p95_ms": 162.76, "top1_matches": 32}, "domain_6class": {"max_prob_err": 1.4665953514958474e-06, "n_rows": 32, "passed": true, "top1_matches": 32}}, "router_local_8b_v5_ft.json": {"all_passed": true, "carrot_router": {"max_emb_err": 5.178153514862061e-07, "max_pred_cost_err": 1.0106488070905917e-08, "max_pred_q_err": 3.418944925503986e-06, "max_struct8_err": 4.898756742477417e-07, "n_rows": 32, "passed": true, "pool": "local_8b", "rust_ort_p50_ms": 8.49, "rust_ort_p95_ms": 54.69, "top1_matches": 32}, "domain_6class": {"max_prob_err": 1.4665953514958474e-06, "n_rows": 32, "passed": true, "top1_matches": 32}}, "router_r2_openweight_budget_v5_ft.json": {"all_passed": true, "carrot_router": {"max_emb_err": 5.252659320831299e-07, "max_pred_cost_err": 6.517757146495828e-09, "max_pred_q_err": 2.766340571058734e-06, "max_struct8_err": 4.76837158203125e-07, "n_rows": 32, "passed": true, "pool": "r2_openweight_budget", "rust_ort_p50_ms": 17.36, "rust_ort_p95_ms": 55.92, "top1_matches": 32}, "domain_6class": {"max_prob_err": 1.4665953514958474e-06, "n_rows": 32, "passed": true, "top1_matches": 32}}, "router_wmo_routerbench_9_v5_ft.json": {"all_passed": true, "carrot_router": {"max_emb_err": 5.587935447692871e-07, "max_pred_cost_err": 2.3871809426770363e-08, "max_pred_q_err": 3.227805078331869e-06, "max_struct8_err": 4.76837158203125e-07, "n_rows": 32, "passed": true, "pool": "wmo_routerbench_9", "rust_ort_p50_ms": 25.22, "rust_ort_p95_ms": 53.66, "top1_matches": 32}, "domain_6class": {"max_prob_err": 1.4665953514958474e-06, "n_rows": 32, "passed": true, "top1_matches": 32}}}, "all_passed": true}};
+const encData = DATA.routing_gpu || DATA.routing_cpu?.granite_107m_multi_int8 || {};
+const pools = ["flagship_13", "local_8b", "r2_openweight_budget", "wmo_routerbench_9"].filter(p => encData[p]);
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-    function showToast(msg, kind = "ok") {
-      const t = document.getElementById("toast");
-      t.className = "toast show " + kind;
-      document.getElementById("toastText").textContent = msg;
-    }
-    function fmtCtx(c) {
-      if (c >= 1000000) return (c / 1000000).toFixed(c % 1000000 === 0 ? 0 : 1) + "M";
-      return Math.round(c / 1024) + "K";
-    }
-    function fmtParams(m) {
-      if (m.activeB && m.totalB && m.activeB !== m.totalB) return `${m.activeB}B/${m.totalB}B`;
-      if (m.totalB) return `${m.totalB}B`;
-      return "";
-    }
-    function licBadge(m) {
-      if (m.licTier === "permissive_eu") return `<span class="tag perm">${esc(m.spdx || "Apache-2.0/MIT")}</span>`;
-      if (m.licTier === "eu_blocked") return `<span class="tag blk">EU-Blocked</span>`;
-      return `<span class="tag rev">${esc(m.spdx || "Review")}</span>`;
-    }
-    function familyMatches(fam, filterKey) {
-      if (filterKey === "all") return true;
-      if (filterKey === "granite_phi") return fam === "ibm-granite" || fam === "phi";
-      if (filterKey === "other") return !["mistralai","qwen","deepseek","gemma","nvidia","gpt-oss","z-ai","moonshotai","minimax","ibm-granite","phi","meta-llama"].includes(fam);
-      return fam === filterKey;
-    }
-    function quantOk(q, strict) { return !strict || ["q5_km", "q8", "fp8", "fp16", "bf16"].includes(q); }
-    function tierRank(t) { return { tier0_cpu_nano: 0, tier1_fast: 1, tier2_mid: 2, tier3_frontier: 3 }[t] ?? 1; }
+const poolSel = document.getElementById("poolSel");
+poolSel.innerHTML = pools.map(p => `<option value="${p}">${p}</option>`).join("");
 
-    function inferSkills(text, tokens) {
-      const t = text.toLowerCase();
-      const coding = Math.min(1, ((t.match(/```|traceback|python|fastapi|asyncpg|json|yaml|sql|bug|patch|def /g) || []).length) / 2.5);
-      const science_math = Math.min(1, ((t.match(/proof|prove|theorem|integral|quantum|bayes|equation|physics|derivative/g) || []).length) / 2.0);
-      const reasoning = Math.min(1, ((t.match(/explain why|compare|trade-off|step by step|diagnose|root cause|analyze|exhausted/g) || []).length) / 2.0);
-      const long_context = Math.max(0, Math.min(1, (tokens - 512) / 15872));
-      const cli_itops = Math.min(1, ((t.match(/kubectl|systemd|nginx|promql|sev-1|oomkill|outage|incident|terraform|helm|configmap|bash/g) || []).length) / 2.0);
-      const general_qa = Math.max(0.15, 1 - Math.min(0.85, 0.35 * (coding + science_math + reasoning + cli_itops)));
-      const raw = { coding, science_math, reasoning, long_context, cli_itops, general_qa };
-      const sum = SKILL_KEYS.reduce((a, k) => a + raw[k], 0) || 1;
-      const out = {};
-      SKILL_KEYS.forEach(k => out[k] = raw[k] / sum);
-      return out;
-    }
+function fmt(v, d=4) { return v == null ? "—" : Number(v).toFixed(d); }
+function pct(v, s=false) { return v == null ? "—" : (s && v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
 
-    function renderFamilyPills() {
-      document.getElementById("famPills").innerHTML = FAM_GROUPS.map(g =>
-        `<button type="button" data-fam="${g.key}" class="chip ${activeFamily === g.key ? "active" : ""}">${g.label}</button>`
-      ).join("");
-      document.querySelectorAll("[data-fam]").forEach(btn => btn.onclick = () => {
-        activeFamily = btn.dataset.fam;
-        renderFamilyPills();
-        evaluate();
-      });
-    }
+function render() {
+  const pk = poolSel.value;
+  const rep = encData[pk];
+  const f13 = encData.flagship_13;
+  const d6 = DATA.domain6;
+  const rp = DATA.rust_parity;
+  const ourF13 = f13?.scorecard?.find(r => r.method.includes("CARROT-Ridge")) || f13?.scorecard?.[0];
 
-    function updateCurlPreview() {
-      const id = document.getElementById("inId").value.trim() || "org/model";
-      const inC = parseFloat(document.getElementById("inCostIn").value) || 0;
-      const outC = parseFloat(document.getElementById("inCostOut").value) || 0;
-      const blended = +(0.75 * inC + 0.25 * outC).toFixed(4);
-      const licTier = document.getElementById("inLicTier").value;
-      const payload = {
-        model_id: id,
-        family: document.getElementById("inFam").value.trim() || "custom",
-        license_spdx: document.getElementById("inSpdx").value.trim() || "Apache-2.0",
-        license_tier: licTier,
-        tier: document.getElementById("inTier").value,
-        quant: document.getElementById("inQuant").value,
-        max_ctx_tokens: parseInt(document.getElementById("inCtx").value, 10) || 131072,
-        cost_blended_per_m: blended,
-        input_cost_per_m: inC,
-        output_cost_per_m: outC,
-        eu_license_ok: licTier === "permissive_eu",
-        supports_thinking: document.getElementById("inThink").checked,
-        supports_tools: document.getElementById("inTools").checked,
-        upstream_url: document.getElementById("inUpstream").value.trim() || null,
-        skills: {
-          coding: +document.getElementById("inCode").value,
-          science_math: +document.getElementById("inSci").value,
-          reasoning: +document.getElementById("inRea").value,
-          long_context: +document.getElementById("inLong").value,
-          cli_itops: +document.getElementById("inCli").value,
-          general_qa: +document.getElementById("inGen").value
-        }
-      };
-      document.getElementById("curlPreview").textContent =
-        `curl -s -X POST http://127.0.0.1:8088/admin/models/profile \\\n  -H "Authorization: Bearer $SOVROUTER_ADMIN_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(payload)}'`;
-    }
+  const kpis = [
+    ["Flagship-13 Cost Saved", pct(ourF13?.at_98pct_best_all_val_tuned?.cost_saved_vs_best_all_pct), `CARROT-Ridge @98% Best-All (${f13?.baselines?.always_best_overall?.model || "—"})`, "good"],
+    ["Flagship-13 AUACC", fmt(ourF13?.pareto_auacc, 4), `Mean AUC: ${fmt(ourF13?.mean_model_auc, 4)} (deployed Rust head)`, "good"],
+    ["Selective Thinking", pct(f13?.selective_thinking_real_tokens?.routed_val_tuned_98pct?.tokens_saved_pct), `USD saved: ${pct(f13?.selective_thinking_real_tokens?.routed_val_tuned_98pct?.cost_saved_pct)}`, "good"],
+    ["Domain6 Expanded F1", fmt(d6?.test_macro_f1, 4), `Acc: ${fmt(d6?.test_accuracy, 4)} · EU probes: ${(d6?.eu_non_ascii_probe_preds || []).join("/")}`, "good"],
+    ["Rust ort Parity", rp?.all_passed ? "100% PASS" : "Check Parity", rp?.flagship_13 ? `top1=${rp.flagship_13.top1_matches}/${rp.flagship_13.n_rows} · p50=${rp.flagship_13.rust_ort_p50_ms} ms` : "Run sovrouter-cli parity", rp?.all_passed ? "good" : "warn"],
+  ];
+  document.getElementById("kpiGrid").innerHTML = kpis.map(([l,v,s,c]) =>
+    `<div class="card" style="margin:0"><div class="kpi-label">${l}</div><div class="kpi-val ${c}">${v}</div><div class="kpi-sub">${s}</div></div>`
+  ).join("");
 
-    function evaluate() {
-      const text = document.getElementById("promptInput").value;
-      const lam = parseFloat(document.getElementById("lamSlider").value);
-      const tokIdx = parseInt(document.getElementById("tokSlider").value, 10);
-      const tokens = TOKEN_STOPS[Math.min(TOKEN_STOPS.length - 1, Math.max(0, tokIdx))];
-      const strict = document.getElementById("chkStrict").checked;
-      const thinkOnly = document.getElementById("chkThink").checked;
-      const licPolicy = document.getElementById("selLicPolicy").value;
+  if (rep) {
+    document.getElementById("poolTitle").textContent = `Pool: ${pk} (${rep.n_train} train / ${rep.n_val} val / ${rep.n_test} test × ${rep.n_models} models)`;
+    const bm = rep.baselines?.always_best_mid;
+    const ba = rep.baselines?.always_best_overall;
+    document.getElementById("poolMeta").textContent = `Always-Best-Mid: ${bm?.model} (perf=${bm?.perf}, $${bm?.cost_usd}/q) · Always-Best-Overall: ${ba?.model} (perf=${ba?.perf}, $${ba?.cost_usd}/q) · Test Oracle: perf=${rep.baselines?.oracle_test?.perf}`;
+    document.getElementById("poolTable").innerHTML = (rep.scorecard || []).map(row => {
+      const isOurs = row.method.includes("SovRouter");
+      const a98 = row.at_98pct_best_all_val_tuned || {};
+      const am = row.at_best_mid_val_tuned || {};
+      const ci = am.delta_ci95_pp ? `[${am.delta_ci95_pp[0]}, ${am.delta_ci95_pp[1]}]` : "—";
+      const saveCi = a98.cost_saved_ci95_pct ? ` [${a98.cost_saved_ci95_pct[0]}%, ${a98.cost_saved_ci95_pct[1]}%]` : "";
+      return `<tr style="${isOurs ? "background:rgba(45,212,191,0.08)" : ""}">
+        <td>${isOurs ? "<b>" + row.method + "</b>" : row.method}</td>
+        <td class="num">${fmt(row.mean_model_auc, 4)}</td>
+        <td class="num"><b>${fmt(row.pareto_auacc, 4)}</b></td>
+        <td class="num">${fmt(a98.perf, 4)}</td>
+        <td class="num good">${pct(a98.cost_saved_vs_best_all_pct, true)}${saveCi}</td>
+        <td class="num">${am.delta_vs_best_mid_pp > 0 ? "+" : ""}${am.delta_vs_best_mid_pp} pp</td>
+        <td class="num">${ci}</td>
+        <td class="num">${pct(am.cost_saved_vs_best_mid_pct, true)}</td>
+      </tr>`;
+    }).join("");
+  }
 
-      document.getElementById("lamVal").textContent = lam.toFixed(2);
-      document.getElementById("tokVal").textContent = tokens.toLocaleString();
+  const th = f13?.selective_thinking_real_tokens;
+  document.getElementById("thinkBox").innerHTML = th ? `
+    <div class="bar-row"><div>Always Think-On (${th.always_think_on.mean_completion_tokens} tok)</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--warn)"></div></div><div class="num">$${th.always_think_on.cost_usd}</div></div>
+    <div class="bar-row"><div><b>SovRouter v5 Selective</b> (${th.routed_val_tuned_98pct.mean_completion_tokens} tok)</div><div class="bar-track"><div class="bar-fill" style="width:${(th.routed_val_tuned_98pct.mean_completion_tokens / th.always_think_on.mean_completion_tokens * 100).toFixed(1)}%;background:var(--good)"></div></div><div class="num">$${th.routed_val_tuned_98pct.cost_usd}</div></div>
+    <div class="bar-row"><div>Always Think-Off (${th.always_think_off.mean_completion_tokens} tok)</div><div class="bar-track"><div class="bar-fill" style="width:${(th.always_think_off.mean_completion_tokens / th.always_think_on.mean_completion_tokens * 100).toFixed(1)}%;background:var(--accent)"></div></div><div class="num">$${th.always_think_off.cost_usd}</div></div>
+    <p class="sub">Quality: <b>${th.routed_val_tuned_98pct.pct_of_think_on}%</b> of Always-Think-On · Tokens saved: <b>${th.routed_val_tuned_98pct.tokens_saved_pct}%</b> · Real USD saved: <b>${th.routed_val_tuned_98pct.cost_saved_pct}%</b> · Think-off share: ${th.routed_val_tuned_98pct.think_off_share_pct}%</p>
+  ` : "<div class='sub'>Selective thinking audit not present.</div>";
 
-      const low = text.toLowerCase();
-      const sev1 = /sev-1|sev1|critical outage|production down/.test(low);
-      const secret = /sk-[a-z0-9]{10,}|aws_secret|begin rsa private key/.test(low);
-      const floor = sev1 ? 2 : (strict ? 1 : 0);
-      const skills = inferSkills(text, tokens);
-      const pHard = Math.min(0.96, Math.max(0.12, 0.25 + (sev1 ? 0.65 : 0) + skills.science_math * 0.45 + skills.reasoning * 0.35 + skills.long_context * 0.25));
-      const beta = (pHard - 0.5) * 2.2;
+  const ab = encData.autobench_2026;
+  const crRoot = DATA.coderouter;
+  const cr = crRoot?.sovrouter_v5_encoders;
+  const crKey = cr ? Object.keys(cr).find(k => k.includes("granite")) || Object.keys(cr)[0] : null;
+  const crOp = crKey ? cr[crKey].operating_points?.balanced_92 : null;
+  const crBest = crRoot?.best_single_model;
+  document.getElementById("oodBox").innerHTML = `
+    <p><b>AutoBench 2026 (252 long prompts × 20 models, 5-fold in-domain CV):</b><br>
+    Hard-query AUC: <b>${fmt(ab?.sovrouter_v5_hard_auc, 4)}</b> vs raw prompt length <code>${fmt(ab?.raw_len_hard_auc, 4)}</code> · Pareto AUACC: <b>${fmt(ab?.pareto_auacc_v5, 4)}</b> vs length <code>${fmt(ab?.pareto_auacc_raw_len, 4)}</code>.</p>
+    <p><b>CodeRouterBench ood176 (176 real SWE prompts × 8 models, 5-fold nested CV):</b><br>
+    Balanced-92: <b>${crOp ? crOp.cv_avg_perf_pct + "% @ $" + crOp.cv_total_usd + " (" + pct(crOp.cost_saved_vs_best_single_pct, true) + " vs best single)" : "—"}</b>${crBest ? ` · Best single (<code>${crBest.model}</code>): <code>${crBest.avg_perf_pct}% @ $${crBest.total_usd}</code>` : ""}.</p>
+  `;
+}
 
-      document.getElementById("skillBars").innerHTML = SKILL_KEYS.map(k => `
-        <div>
-          <div class="row-between mono"><span>${k}</span><span>${(skills[k] * 100).toFixed(0)}%</span></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${(skills[k] * 100).toFixed(0)}%"></div></div>
-        </div>`).join("");
+async function callProxy(path, body) {
+  const base = document.getElementById("proxyUrl").value.replace(/\/$/, "");
+  const out = document.getElementById("liveOut");
+  out.textContent = "Calling " + base + path + " ...";
+  try {
+    const r = await fetch(base + path, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+    out.textContent = "HTTP " + r.status + "\n" + JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    out.textContent = "Request failed (is sovrouter-proxy running locally?): " + e;
+  }
+}
 
-      const filtered = models.filter(m => m.enabled && familyMatches(m.family, activeFamily));
-      const maxCost = Math.max(...filtered.map(m => m.cost), 0.1);
-      const maxJoules = Math.max(...filtered.map(m => m.joules || 1), 1);
-      const ranked = filtered.map(m => {
-        let block = null;
-        if (m.licTier === "eu_blocked" && licPolicy !== "all") block = "EU-blocked";
-        else if (m.licTier !== "permissive_eu" && licPolicy === "permissive") block = "license-review";
-        else if (m.ctx < tokens) block = "ctx<" + fmtCtx(tokens);
-        else if (thinkOnly && !m.think) block = "no-think";
-        else if (!quantOk(m.quant, strict)) block = "quant<" + m.quant;
-        else if (tierRank(m.tier) < floor) block = "floor<" + floor;
-        const dot = SKILL_KEYS.reduce((a, k) => a + skills[k] * m.emaSkills[k], 0);
-        const logit = 3.5 * (dot - 0.5) - beta * (1 - dot);
-        const pPass = 1 / (1 + Math.exp(-logit));
-        const joulesNorm = (m.joules || 50) / maxJoules;
-        // Mirrors Rust sovrouter-decision::joint_utility (cost + self-hosted GPU energy term)
-        const util = Math.log(Math.max(pPass, 1e-4)) - lam * (m.cost / maxCost) - 0.25 * joulesNorm;
-        return { m, block, pPass, util };
-      }).sort((a, b) => (a.block ? 1 : 0) - (b.block ? 1 : 0) || b.util - a.util);
-
-      const feasible = ranked.filter(r => !r.block);
-      const winner = feasible[0] || null;
-      lastSelectedId = winner ? winner.m.id : null;
-
-      const badge = document.getElementById("decisionBadge");
-      badge.textContent = secret ? "403 BLOCKED" : (sev1 ? "SEV-1 PINNED" : "ALLOW");
-      badge.className = "badge mono " + (secret ? "err" : (sev1 ? "warn" : "ok"));
-      document.getElementById("hdrModel").textContent = winner ? winner.m.id : "none_feasible";
-      document.getElementById("hdrTier").textContent = winner ? winner.m.tier : "—";
-      document.getElementById("hdrThink").textContent = winner && (winner.m.think || sev1) ? "1 (enabled)" : "0 (off)";
-      document.getElementById("hdrLic").textContent = winner ? `${winner.m.spdx} (${winner.m.licTier})` : "—";
-      document.getElementById("hdrPool").textContent = tokens > 8192 ? `long (${fmtCtx(tokens)})` : "short (≤8K)";
-      document.getElementById("hdrCost").textContent = winner ? `$${winner.m.cost.toFixed(4)} ($${winner.m.inCost.toFixed(3)}/$${winner.m.outCost.toFixed(3)})` : "—";
-
-      const famsLoaded = new Set(models.filter(m => m.enabled).map(m => m.family)).size;
-      document.getElementById("kpiModels").textContent = `${models.filter(m => m.enabled).length}`;
-      document.getElementById("kpiFamilies").textContent = `${famsLoaded} families · ${feasible.length} feasible now`;
-
-      const frontierCost = feasible.length ? Math.max(...feasible.map(r => r.m.cost)) : 0;
-      if (winner && frontierCost > 0) {
-        const savePct = (1 - winner.m.cost / frontierCost) * 100;
-        document.getElementById("kpiSaving").textContent = savePct > 0 ? `-${savePct.toFixed(1)}%` : "0.0%";
-        document.getElementById("kpiSavingNote").textContent = `vs max feasible $${frontierCost.toFixed(3)}/M`;
-      } else {
-        document.getElementById("kpiSaving").textContent = "—";
-        document.getElementById("kpiSavingNote").textContent = "no feasible model";
-      }
-
-      const reasons = [];
-      if (secret) reasons.push("secret_cred_blocked");
-      if (sev1) reasons.push("sev1_hard_floor");
-      if (strict) reasons.push("strict_quant_fp8+");
-      if (tokens > 8192) reasons.push("long_context_pool");
-      if (licPolicy === "permissive") reasons.push("osi_permissive_only");
-      else if (licPolicy === "self_hostable") reasons.push("eu_blocked_excluded");
-      reasons.push("profile_routed");
-      document.getElementById("reasonCodes").innerHTML = reasons.map(r => `<span class="tag">${r}</span>`).join("");
-      document.getElementById("rankSummary").textContent = `${feasible.length} feasible / ${ranked.length} shown`;
-
-      document.getElementById("rankBody").innerHTML = ranked.map(r => {
-        const isW = winner && r.m.id === winner.m.id;
-        const pInfo = fmtParams(r.m);
-        return `<tr class="${isW ? "selected" : (r.block ? "blocked" : "")}">
-          <td class="model-cell">
-            <div class="mono">${esc(r.m.id)}${r.m.think ? ' <span class="tag think">think</span>' : ""}</div>
-            ${pInfo ? `<div class="muted mono" style="font-size:10px;">${esc(pInfo)} · ${esc(r.m.quant)}</div>` : `<div class="muted mono" style="font-size:10px;">${esc(r.m.quant)}</div>`}
-          </td>
-          <td><span class="tag fam">${esc(r.m.family)}</span></td>
-          <td>${licBadge(r.m)}</td>
-          <td class="mono tnum" title="in=$${r.m.inCost}/M out=$${r.m.outCost}/M">$${r.m.cost.toFixed(4)}</td>
-          <td class="mono tnum muted">${fmtCtx(r.m.ctx)}</td>
-          <td class="mono tnum">${(r.pPass * 100).toFixed(1)}%</td>
-          <td class="mono tnum">${r.util.toFixed(3)}</td>
-          <td>${isW ? '<span class="ok"><strong>SELECTED</strong></span>' : (r.block ? `<span class="err">${esc(r.block)}</span>` : '<span class="muted">feasible</span>')}</td>
-        </tr>`;
-      }).join("");
-
-      renderRegistry();
-      updateCurlPreview();
-    }
-
-    function renderRegistry() {
-      const q = (document.getElementById("regSearch").value || "").toLowerCase().trim();
-      const rows = models.filter(m => !q || m.id.toLowerCase().includes(q) || m.family.toLowerCase().includes(q) || (m.spdx || "").toLowerCase().includes(q));
-      document.getElementById("regCount").textContent = rows.length;
-      document.getElementById("regBody").innerHTML = rows.map(m => {
-        const idx = models.indexOf(m);
-        return `<tr>
-          <td><input type="checkbox" data-toggle-idx="${idx}" ${m.enabled ? "checked" : ""} /></td>
-          <td>
-            <div class="mono">${esc(m.id)}</div>
-            <div class="muted" style="font-size:10px;">${esc(m.source)}${m.upstreamUrl ? " · " + esc(m.upstreamUrl) : ""}</div>
-          </td>
-          <td>${licBadge(m)}</td>
-          <td class="mono tnum">$${m.cost.toFixed(4)}</td>
-          <td class="mono tnum">${m.emaSkills.coding.toFixed(2)}</td>
-          <td class="mono tnum">${m.emaSkills.science_math.toFixed(2)}</td>
-          <td class="mono tnum">${m.emaSkills.long_context.toFixed(2)}</td>
-          <td class="mono tnum">${m.obs}</td>
-          <td class="mono tnum">${(m.ema * 100).toFixed(1)}%</td>
-        </tr>`;
-      }).join("");
-      document.querySelectorAll("[data-toggle-idx]").forEach(cb => {
-        cb.onchange = () => {
-          models[parseInt(cb.dataset.toggleIdx, 10)].enabled = cb.checked;
-          evaluate();
-        };
-      });
-    }
-
-    function sendFeedback(passed) {
-      const m = models.find(x => x.id === lastSelectedId);
-      if (!m) return;
-      const tokens = TOKEN_STOPS[parseInt(document.getElementById("tokSlider").value, 10)];
-      const skills = inferSkills(document.getElementById("promptInput").value, tokens);
-      const y = passed ? 1 : 0;
-      const alpha = 0.25;
-      m.ema = (1 - alpha) * m.ema + alpha * y;
-      SKILL_KEYS.forEach(k => {
-        const ak = Math.min(0.6, alpha * skills[k] * 3);
-        m.emaSkills[k] = (1 - ak) * m.emaSkills[k] + ak * y;
-      });
-      m.obs += 1;
-      showToast(`Live EMA updated for ${m.id} → ${(m.ema * 100).toFixed(1)}% (obs=${m.obs}).`, passed ? "ok" : "warn");
-      evaluate();
-    }
-
-    function drawLandscape() {
-      const cv = document.getElementById("landscapeCanvas");
-      const rect = cv.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const dpr = window.devicePixelRatio || 1;
-      cv.width = rect.width * dpr;
-      cv.height = 400 * dpr;
-      const ctx = cv.getContext("2d");
-      ctx.scale(dpr, dpr);
-      const W = rect.width, H = 400;
-      const cs = getComputedStyle(document.documentElement);
-      const cMut = cs.getPropertyValue("--muted").trim();
-      const cGrid = cs.getPropertyValue("--border").trim();
-      const cOk = cs.getPropertyValue("--ok").trim();
-      ctx.clearRect(0, 0, W, H);
-
-      const skillKey = document.getElementById("selLandSkill").value;
-      const val = m => skillKey === "overall"
-        ? SKILL_KEYS.reduce((a, k) => a + m.emaSkills[k], 0) / SKILL_KEYS.length
-        : m.emaSkills[skillKey];
-
-      const active = models.filter(m => m.enabled && m.cost > 0);
-      if (!active.length) return;
-      const xs = active.map(m => Math.log10(Math.max(m.cost, 0.01)));
-      const ys = active.map(val);
-      const minX = Math.min(...xs) - 0.15, maxX = Math.max(...xs) + 0.15;
-      const minY = Math.max(0.35, Math.min(...ys) - 0.05), maxY = Math.min(1.0, Math.max(...ys) + 0.04);
-      const pad = { l: 52, r: 24, t: 24, b: 44 };
-      const px = x => pad.l + ((x - minX) / Math.max(0.01, maxX - minX)) * (W - pad.l - pad.r);
-      const py = y => H - pad.b - ((y - minY) / Math.max(0.01, maxY - minY)) * (H - pad.t - pad.b);
-
-      ctx.strokeStyle = cGrid; ctx.lineWidth = 1; ctx.font = "11px monospace"; ctx.fillStyle = cMut;
-      for (let i = 0; i <= 4; i++) {
-        const yv = minY + (i / 4) * (maxY - minY);
-        ctx.beginPath(); ctx.moveTo(pad.l, py(yv)); ctx.lineTo(W - pad.r, py(yv)); ctx.stroke();
-        ctx.fillText((yv * 100).toFixed(0) + "%", 10, py(yv) + 4);
-      }
-      [0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0].forEach(c => {
-        const lx = Math.log10(c);
-        if (lx >= minX && lx <= maxX) {
-          ctx.beginPath(); ctx.moveTo(px(lx), pad.t); ctx.lineTo(px(lx), H - pad.b); ctx.stroke();
-          ctx.fillText("$" + c, px(lx) - 10, H - 22);
-        }
-      });
-      ctx.fillText("Blended OpenRouter Cost ($/M, log scale) — left & up is better", Math.max(pad.l, W / 2 - 190), H - 6);
-
-      // Compute Pareto frontier over non-blocked enabled models.
-      const hull = [];
-      let bestY = -1;
-      [...active].filter(m => m.licTier !== "eu_blocked").sort((a, b) => a.cost - b.cost).forEach(m => {
-        const y = val(m);
-        if (y > bestY) { bestY = y; hull.push([px(Math.log10(m.cost)), py(y), m]); }
-      });
-      if (hull.length > 1) {
-        ctx.strokeStyle = cOk; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-        ctx.stroke(); ctx.setLineDash([]);
-      }
-
-      landPoints = [];
-      active.forEach(m => {
-        const x = px(Math.log10(m.cost));
-        const y = py(val(m));
-        const col = FAM_COLORS[m.family] || "#cbd5e1";
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(x, y, m.licTier === "eu_blocked" ? 5 : 6.5, 0, Math.PI * 2); ctx.fill();
-        if (m.licTier === "eu_blocked") {
-          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.stroke();
-        }
-        landPoints.push({ x, y, m, score: val(m) });
-      });
-
-      // Label Pareto points cleanly.
-      ctx.font = "10px monospace";
-      hull.forEach(([x, y, m]) => {
-        ctx.fillStyle = cs.getPropertyValue("--fg").trim();
-        ctx.fillText(m.id.split("/")[1] || m.id, x + 8, y - 4);
-      });
-
-      const usedFams = [...new Set(active.map(m => m.family))];
-      document.getElementById("landLegend").innerHTML = usedFams.map(f =>
-        `<span><span class="leg-dot" style="background:${FAM_COLORS[f] || "#cbd5e1"};"></span>${esc(f)}</span>`
-      ).join("") + `<span><span class="leg-dot" style="background:var(--ok);"></span>Open-Weight Pareto Frontier (excl. EU-blocked)</span>`;
-    }
-
-    function drawPareto() {
-      const cv = document.getElementById("paretoCanvas");
-      const rect = cv.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const dpr = window.devicePixelRatio || 1;
-      cv.width = rect.width * dpr;
-      cv.height = 400 * dpr;
-      const ctx = cv.getContext("2d");
-      ctx.scale(dpr, dpr);
-      const W = rect.width, H = 400;
-      const cs = getComputedStyle(document.documentElement);
-      const cFg = cs.getPropertyValue("--fg").trim();
-      const cMut = cs.getPropertyValue("--muted").trim();
-      const cGrid = cs.getPropertyValue("--border").trim();
-      const cErr = cs.getPropertyValue("--err").trim();
-      const cWarn = cs.getPropertyValue("--warn").trim();
-      const cOk = cs.getPropertyValue("--ok").trim();
-      const cC1 = cs.getPropertyValue("--chart").trim();
-      ctx.clearRect(0, 0, W, H);
-      const b = BENCH[activeBench];
-      const allPts = [...b.frontier.map(p => [p[0], p[1]]), ...b.scalar, ...b.carrot, ...b.ens];
-      const minX = Math.min(...allPts.map(p => p[0])) * 0.78;
-      const maxX = Math.max(...allPts.map(p => p[0])) * 1.12;
-      const minY = Math.max(0, Math.min(...allPts.map(p => p[1])) - 4);
-      const maxY = Math.min(100, Math.max(...allPts.map(p => p[1])) + 4);
-      const pad = { l: 56, r: 30, t: 28, b: 48 };
-      const px = x => pad.l + ((x - minX) / (maxX - minX)) * (W - pad.l - pad.r);
-      const py = y => H - pad.b - ((y - minY) / (maxY - minY)) * (H - pad.t - pad.b);
-
-      ctx.strokeStyle = cGrid; ctx.lineWidth = 1; ctx.font = "12px monospace"; ctx.fillStyle = cMut;
-      for (let i = 0; i <= 4; i++) {
-        const yv = minY + (i / 4) * (maxY - minY);
-        ctx.beginPath(); ctx.moveTo(pad.l, py(yv)); ctx.lineTo(W - pad.r, py(yv)); ctx.stroke();
-        ctx.fillText(yv.toFixed(0) + "%", 10, py(yv) + 4);
-      }
-      ctx.fillText(b.label, Math.max(pad.l, W / 2 - 125), H - 12);
-
-      ctx.strokeStyle = cErr; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      b.frontier.forEach((p, i) => i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1])));
-      ctx.stroke(); ctx.setLineDash([]);
-      b.frontier.forEach(p => {
-        ctx.fillStyle = cErr; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = cFg; ctx.fillText(p[2], px(p[0]) + 7, py(p[1]) + 15);
-      });
-      const dot = (arr, col, lbl) => arr.forEach(p => {
-        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px(p[0]), py(p[1]), 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = col; ctx.fillText(`${lbl} (${p[1].toFixed(1)}%)`, px(p[0]) + 8, py(p[1]) - 7);
-      });
-      dot(b.scalar, cWarn, "v3 Scalar");
-      dot(b.carrot, cC1, "v4 CARROT");
-      dot(b.ens, cOk, "v4 Ens");
-    }
-
-    function classifyClientLicense(id) {
-      const l = id.toLowerCase();
-      if (l.startsWith("meta-llama/llama-4") || l.startsWith("meta-llama/llama-guard-4") || l.startsWith("mistralai/codestral")) return ["MNPL/Llama4", "eu_blocked"];
-      if (l.startsWith("mistralai/mistral-small-2603") || l.startsWith("mistralai/ministral-") || l.startsWith("mistralai/devstral-") || l.startsWith("mistralai/mistral-small-3")) return ["Apache-2.0", "permissive_eu"];
-      if (l.startsWith("qwen/qwen4-35b-a3b") || l.startsWith("qwen/qwen3.8-27b") || l.startsWith("qwen/qwen3.8-flash") || l.startsWith("qwen/qwen3-")) return ["Apache-2.0", "permissive_eu"];
-      if (l.startsWith("deepseek/deepseek-") || l.startsWith("microsoft/phi-4") || l === "z-ai/glm-5.3-flash" || l === "z-ai/glm-4.7-flash") return ["MIT", "permissive_eu"];
-      if (l.startsWith("openai/gpt-oss-") || l.startsWith("ibm-granite/granite-") || l.startsWith("allenai/")) return ["Apache-2.0", "permissive_eu"];
-      if (l.startsWith("mistralai/mistral-5-")) return ["Mistral-OW-5", "review_required"];
-      if (l.startsWith("google/gemma-")) return ["Gemma-Terms", "review_required"];
-      if (l.startsWith("nvidia/nemotron-")) return ["OpenMDW-1.1", "review_required"];
-      return ["custom-review", "review_required"];
-    }
-
-    function detectClientFamily(id) {
-      const l = id.toLowerCase();
-      const map = [["mistralai/","mistralai"],["qwen/","qwen"],["deepseek/","deepseek"],["google/gemma","gemma"],["nvidia/","nvidia"],["openai/gpt-oss","gpt-oss"],["z-ai/","z-ai"],["moonshotai/","moonshotai"],["minimax/","minimax"],["ibm-granite/","ibm-granite"],["microsoft/phi","phi"],["meta-llama/","meta-llama"],["xiaomi/","xiaomi"],["tencent/","tencent"],["stepfun/","stepfun"],["prime-intellect/","prime-intellect"],["liquid/","liquid"],["upstage/","upstage"],["allenai/","allenai"]];
-      for (const [p, f] of map) if (l.startsWith(p)) return f;
-      return null;
-    }
-
-    document.getElementById("btnSyncOpenRouter").onclick = async () => {
-      const btn = document.getElementById("btnSyncOpenRouter");
-      btn.textContent = "Syncing...";
-      btn.disabled = true;
-      try {
-        const resp = await fetch("https://openrouter.ai/api/v1/models", { mode: "cors" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        const items = json.data || [];
-        let added = 0, updated = 0;
-        for (const it of items) {
-          const mid = String(it.id || "").trim();
-          if (!mid || mid.includes(":")) continue;
-          const fam = detectClientFamily(mid);
-          if (!fam) continue;
-          const pr = it.pricing || {};
-          const pIn = parseFloat(pr.prompt || "0") * 1e6;
-          const pOut = parseFloat(pr.completion || "0") * 1e6;
-          if (!Number.isFinite(pIn) || !Number.isFinite(pOut) || pIn < 0 || pOut < 0) continue;
-          const ctx = parseInt(it.context_length || "0", 10);
-          if (ctx <= 0) continue;
-          const blended = +(0.75 * pIn + 0.25 * pOut).toFixed(6);
-          const sp = new Set(it.supported_parameters || []);
-          const think = sp.has("reasoning") || sp.has("include_reasoning") || mid.toLowerCase().includes("thinking");
-          const tools = sp.has("tools");
-          const existing = models.find(m => m.id === mid);
-          if (existing) {
-            if (blended > 0) { existing.cost = blended; existing.inCost = +pIn.toFixed(6); existing.outCost = +pOut.toFixed(6); }
-            existing.ctx = ctx; existing.think = existing.think || think; existing.tools = existing.tools || tools;
-            updated++;
-          } else {
-            const [spdx, licTier] = classifyClientLicense(mid);
-            const tier = blended <= 0.10 && ctx < 500000 ? "tier0_cpu_nano" : (blended <= 0.35 ? "tier1_fast" : (blended <= 1.5 ? "tier2_mid" : "tier3_frontier"));
-            const sk = { coding: tools ? 0.62 : 0.52, science_math: think ? 0.60 : 0.50, reasoning: think ? 0.68 : 0.52, long_context: ctx >= 900000 ? 0.85 : (ctx >= 200000 ? 0.72 : 0.55), cli_itops: tools ? 0.64 : 0.50, general_qa: 0.60 };
-            models.push({ id: mid, family: fam, spdx, licTier, tier, quant: "fp8", ctx, cost: blended, inCost: +pIn.toFixed(6), outCost: +pOut.toFixed(6), joules: 50, think, tools, activeB: null, totalB: null, source: "openrouter_live_browser_sync", enabled: true, skills: sk, emaSkills: { ...sk }, obs: 0, ema: 0.60, upstreamUrl: "" });
-            added++;
-          }
-        }
-        showToast(`Synced live OpenRouter catalog (0 prompts sent): +${added} new, ${updated} refreshed across ${new Set(models.map(m => m.family)).size} families.`, "ok");
-        evaluate();
-        if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
-      } catch (err) {
-        showToast(`Live OpenRouter sync unreachable (${err.message}). Use "Import JSON" for air-gapped updates.`, "warn");
-      } finally {
-        btn.textContent = "Sync Live OpenRouter";
-        btn.disabled = false;
-      }
-    };
-
-    document.getElementById("btnImportJson").onclick = () => document.getElementById("fileImport").click();
-    document.getElementById("fileImport").onchange = (ev) => {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const list = Array.isArray(parsed) ? parsed : (parsed.models || []);
-          let count = 0;
-          list.forEach(item => {
-            const id = item.model_id || item.id;
-            if (!id) return;
-            const sk = item.skills || { coding: 0.5, science_math: 0.5, reasoning: 0.5, long_context: 0.5, cli_itops: 0.5, general_qa: 0.5 };
-            const entry = {
-              id, family: item.family || detectClientFamily(id) || "custom",
-              spdx: item.license_spdx || "custom-review",
-              licTier: item.license_tier || (item.eu_license_ok ? "permissive_eu" : "review_required"),
-              tier: item.tier || "tier1_fast", quant: item.quant || "fp8",
-              ctx: item.max_ctx_tokens || item.ctx || 131072,
-              cost: item.cost_blended_per_m ?? item.cost ?? 0.25,
-              inCost: item.input_cost_per_m ?? item.cost_blended_per_m ?? 0.25,
-              outCost: item.output_cost_per_m ?? item.cost_blended_per_m ?? 0.25,
-              joules: item.joules_per_query || 50,
-              think: !!item.supports_thinking, tools: !!item.supports_tools,
-              activeB: item.active_params_b ?? null, totalB: item.total_params_b ?? null,
-              source: item.profile_source || "imported_json", enabled: true,
-              skills: sk, emaSkills: { ...(item.skill_ema || sk) }, obs: item.obs_count || 0, ema: item.emp_pass_ema || 0.65,
-              upstreamUrl: item.upstream_url || ""
-            };
-            const ex = models.find(m => m.id === id);
-            if (ex) Object.assign(ex, entry); else models.push(entry);
-            count++;
-          });
-          showToast(`Imported ${count} model profiles from ${file.name} (offline / air-gapped).`, "ok");
-          evaluate();
-        } catch (e) {
-          showToast(`Invalid JSON file: ${e.message}`, "warn");
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    document.getElementById("btnExportJson").onclick = () => {
-      const payload = {
-        schema: "sovrouter.model_profiles.v4",
-        version: "ui-export-openweight-2026",
-        models: models.filter(m => m.enabled).map(m => ({
-          model_id: m.id, family: m.family, license_spdx: m.spdx, license_tier: m.licTier,
-          tier: m.tier, quant: m.quant, max_ctx_tokens: m.ctx, cost_blended_per_m: m.cost,
-          input_cost_per_m: m.inCost, output_cost_per_m: m.outCost, joules_per_query: m.joules,
-          eu_license_ok: m.licTier === "permissive_eu", supports_thinking: m.think,
-          supports_tools: m.tools, open_weights: true, active_params_b: m.activeB, total_params_b: m.totalB,
-          upstream_url: m.upstreamUrl || null, profile_source: m.source, skills: m.skills,
-          bias: 0.0, obs_count: m.obs, emp_pass_ema: m.ema, skill_ema: m.emaSkills,
-          last_updated_epoch_s: Math.floor(Date.now() / 1000)
-        }))
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "model_profiles_openweight_export.json"; a.click();
-    };
-
-    document.getElementById("btnAddModel").onclick = () => {
-      const id = document.getElementById("inId").value.trim();
-      if (!id) return;
-      const inC = parseFloat(document.getElementById("inCostIn").value) || 0;
-      const outC = parseFloat(document.getElementById("inCostOut").value) || 0;
-      const sk = {
-        coding: +document.getElementById("inCode").value, science_math: +document.getElementById("inSci").value,
-        reasoning: +document.getElementById("inRea").value, long_context: +document.getElementById("inLong").value,
-        cli_itops: +document.getElementById("inCli").value, general_qa: +document.getElementById("inGen").value
-      };
-      const entry = {
-        id, family: document.getElementById("inFam").value.trim() || "custom",
-        spdx: document.getElementById("inSpdx").value.trim() || "Apache-2.0",
-        licTier: document.getElementById("inLicTier").value, tier: document.getElementById("inTier").value,
-        quant: document.getElementById("inQuant").value, ctx: parseInt(document.getElementById("inCtx").value, 10) || 131072,
-        cost: +(0.75 * inC + 0.25 * outC).toFixed(6), inCost: inC, outCost: outC, joules: 55,
-        think: document.getElementById("inThink").checked, tools: document.getElementById("inTools").checked,
-        activeB: null, totalB: null, source: "custom_hot_onboard", enabled: true,
-        skills: sk, emaSkills: { ...sk }, obs: 0, ema: +(Object.values(sk).reduce((a,b)=>a+b,0)/6).toFixed(3),
-        upstreamUrl: document.getElementById("inUpstream").value.trim()
-      };
-      const ex = models.find(m => m.id === id);
-      if (ex) Object.assign(ex, entry); else models.push(entry);
-      showToast(`Hot-upserted ${id} into active pool (0 restarts, 0 retraining).`, "ok");
-      evaluate();
-    };
-
-    document.getElementById("landscapeCanvas").addEventListener("mousemove", ev => {
-      const cv = ev.target;
-      const rect = cv.getBoundingClientRect();
-      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
-      let hit = null, bestD = 14;
-      for (const p of landPoints) {
-        const d = Math.hypot(p.x - mx, p.y - my);
-        if (d < bestD) { bestD = d; hit = p; }
-      }
-      const tip = document.getElementById("landTip");
-      if (!hit) { tip.style.display = "none"; return; }
-      const m = hit.m;
-      tip.style.display = "block";
-      tip.style.left = Math.min(rect.width - 260, mx + 12) + "px";
-      tip.style.top = Math.max(8, my - 12) + "px";
-      tip.innerHTML = `<strong>${esc(m.id)}</strong><br/>${esc(m.family)} · ${esc(m.spdx)} (${esc(m.licTier)})<br/>$${m.cost.toFixed(4)}/M (in $${m.inCost} / out $${m.outCost})<br/>Ctx: ${fmtCtx(m.ctx)} ${fmtParams(m) ? "· " + fmtParams(m) : ""} · Score: ${(hit.score * 100).toFixed(1)}%`;
-    });
-    document.getElementById("landscapeCanvas").addEventListener("mouseleave", () => {
-      document.getElementById("landTip").style.display = "none";
-    });
-
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
-      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
-      if (btn.dataset.tab === "landscape") drawLandscape();
-      if (btn.dataset.tab === "pareto") drawPareto();
-    });
-    document.querySelectorAll(".bench-btn").forEach(btn => btn.onclick = () => {
-      activeBench = btn.dataset.bench;
-      document.querySelectorAll(".bench-btn").forEach(x => x.classList.remove("primary"));
-      btn.classList.add("primary");
-      drawPareto();
-    });
-    document.querySelectorAll(".preset-btn").forEach(btn => btn.onclick = () => {
-      const [txt, tokIdx, st] = PRESETS[btn.dataset.preset];
-      document.getElementById("promptInput").value = txt;
-      document.getElementById("tokSlider").value = tokIdx;
-      document.getElementById("chkStrict").checked = st;
-      evaluate();
-    });
-    ["promptInput","lamSlider","tokSlider","chkStrict","chkThink","selLicPolicy"].forEach(id => document.getElementById(id).addEventListener("input", evaluate));
-    document.getElementById("regSearch").addEventListener("input", renderRegistry);
-    document.getElementById("selLandSkill").addEventListener("change", drawLandscape);
-    ["inId","inFam","inTier","inSpdx","inLicTier","inCostIn","inCostOut","inCtx","inQuant","inUpstream","inThink","inTools"].forEach(id => document.getElementById(id).addEventListener("input", updateCurlPreview));
-    [["inCode","lblInCode"],["inSci","lblInSci"],["inRea","lblInRea"],["inLong","lblInLong"],["inCli","lblInCli"],["inGen","lblInGen"]].forEach(([i, l]) => {
-      document.getElementById(i).addEventListener("input", () => {
-        document.getElementById(l).textContent = (+document.getElementById(i).value).toFixed(2);
-        updateCurlPreview();
-      });
-    });
-    document.getElementById("btnPass").onclick = () => sendFeedback(true);
-    document.getElementById("btnFail").onclick = () => sendFeedback(false);
-    document.getElementById("toastClose").onclick = () => document.getElementById("toast").classList.remove("show");
-    document.getElementById("btnTheme").onclick = () => {
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
-      document.getElementById("btnTheme").textContent = isLight ? "Light Mode" : "Dark Mode";
-      if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
-      if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto();
-    };
-    window.addEventListener("resize", () => {
-      if (!document.getElementById("tab-landscape").classList.contains("hidden")) drawLandscape();
-      if (!document.getElementById("tab-pareto").classList.contains("hidden")) drawPareto();
-    });
-
-    renderFamilyPills();
-    evaluate();
-  </script>
+document.getElementById("testRouteBtn").addEventListener("click", () => callProxy("/v1/route", { prompt: document.getElementById("promptIn").value }));
+document.getElementById("testShieldBtn").addEventListener("click", () => callProxy("/v1/shield", { text: document.getElementById("promptIn").value }));
+poolSel.addEventListener("change", render);
+document.getElementById("themeBtn").addEventListener("click", () => {
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+});
+render();
+</script>
 </body>
 </html>

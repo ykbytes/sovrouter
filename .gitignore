@@ -12,6 +12,8 @@
 # Local model/dataset scratch downloads
 /work/
 /data/
+/data_v5/
+*.tar.gz
 *.onnx
 *.pt
 *.safetensors

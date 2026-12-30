@@ -1,43 +1,24 @@
-# EU AI Act, CRA, NIS2 & ISO 27001/SOC 2 Compliance Mapping
+# EU Sovereignty, GDPR & License Compliance
 
-> Engineering compliance reference — **not legal advice**. Final classification requires counsel sign-off.
+This document lists only the concrete technical controls implemented in SovRouter v5 and MCPShield-Bench v2.5. It is engineering documentation, not legal advice.
 
-## 1. Regulatory Timeline — Reg. `(EU) 2026/1744` (Digital Omnibus on AI)
+## 1. Data Residency & Air-Gapped Operation
 
-Adopted `16 Jun 2026`, Council `29 Jun 2026`. Adjusted the EU AI Act (Reg. `(EU) 2024/1689`) high-risk timelines:
+- **Zero mandatory cloud calls at runtime:** Once model binaries (`.onnx`, `tokenizer.json`, `.json` head weights) are mounted at `/models`, `sovrouter-proxy` requires zero outbound internet access.
+- **No external telemetry or CDN assets:** Standalone HTML dashboards (`ui/index.html`, `mcpshield-bench/ui/scorecard.html`) contain zero external scripts, fonts, or tracking pixels.
+- **Egress isolation:** [networkpolicy-egress-deny.yaml](../deploy/networkpolicy-egress-deny.yaml) denies all pod egress except cluster DNS (UDP + TCP 53) and explicitly configured local inference namespaces.
 
-| Obligation | Date | Scope |
-|---|---|---|
-| GPAI rules applicable | `2 Aug 2025` | Already in force |
-| Art. 50 transparency + AI Office enforcement | `2026` (`2 Aug` / `2 Dec 2026`) | Live now |
-| **Annex III high-risk obligations** | **`2 Dec 2027`** | Deferred |
-| **Annex I product-embedded high-risk** | **`2 Aug 2028`** | Deferred |
-| Legacy pre-deadline systems grandfathered | until `2 Aug 2030` | Unless substantially modified |
+## 2. GDPR Technical Controls Implemented
 
-## 2. Engineering Hooks (Sovereign Router)
-- Immutable decision audit log — **no raw prompts** (HMAC-16 digests only).
-- Model/system card with calibration + exchangeability caveat (CRC, CORAL).
-- Human-oversight `abstain` path (K8 gate) on every decision.
-- Versioned GitOps `policy/` YAML with lint + last-known-good rollback.
+- **Data minimization in logs:** `AuditLog` (`sovrouter-core/src/audit.rs`) uses a bounded ring buffer (`VecDeque`) and stores salted SHA-256 prompt digests + metadata rather than raw prompt text.
+- **Cryptographic erasure (`POST /admin/tenant/rotate-salt`):** `TenantSaltStore` keeps per-tenant 32-byte random salts wrapped in `Zeroizing`. Rotating a tenant's salt irreversibly breaks linkability to previously hashed audit entries.
+- **Validated PII detection:** `sovrouter-shield/src/rules.rs` detects Luhn-validated payment card numbers, ISO 7064 mod-97 validated EU IBANs, RFC-like email addresses, and typed credential tokens before forwarding.
 
-## 3. Cyber Resilience Act (CRA)
-- **Art. 14** vulnerability & severe-incident reporting live **`11 Sep 2026`**.
-- Engineering hooks: fail-closed safety floors, signed OCI/model manifests (`sha256`/cosign), SBOM, hash-pinned/vendored deps, no runtime downloads, pure-Rust `tract-onnx` audit SKU.
+## 3. Fail-Closed SPDX License Compliance
 
-## 4. GDPR
-- HMAC-16 audit digests (never raw prompt/response text).
-- Per-tenant salt-rotation erasure (crypto-shredding).
-- EU-only / air-gapped replica residency; no cross-border transfer of telemetry.
-- Pre-route PII/secret scanner; zero cross-tenant semantic cache for `sensitive > none`.
+Every training corpus, model weight, and Rust/Python runtime dependency is gated by fail-closed SPDX checks (`scripts/check_licenses.py` and `mcpshield/license_gate.py`):
+- **Allowed for training & production distribution:** `Apache-2.0`, `MIT`, `BSD-2/3-Clause`, `CC-BY-4.0`, `CC0-1.0`.
+- **Evaluation-only (strictly zero training rows):** `RouterArena-ToS` (0 overlap verified), `CC-BY-SA-4.0`.
+- **Hard-blocked from training & runtime bundles:** `GPL-*`, `AGPL-*`, `SSPL`, `CC-BY-NC-*`, `MNPL`, `Llama Community`, and `unknown`/unverified SPDX tags.
 
-## 5. NIS2, ISO 27001, SOC 2
-- Circuit breakers, fail-safe degradation (6-row matrix).
-- GitOps change control over `policy/` & `models/`.
-- Per-tenant budget isolation; auditable `K1..K8` gate evidence.
-- Signed artifacts, SBOM, hash-pinned deps (supply-chain hardening).
-
-## 6. Fail-Closed License Allow-List (CI Enforced)
-- Allowed code/weights: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Unlicense.
-- Datasets: above + CC-BY-4.0 (attribution).
-- Eval-only: CC-BY-NC-4.0, CC-BY-NC-SA-4.0, RouterArena (ToS bans training), ITBench-AA (40 public / 19 private).
-- Hard-blocked: GPL-*, AGPL-* (exclude trufflehog), SSPL, MNPL (exclude Codestral), Llama Community (EU multimodal), Jina v3 (CC BY-NC), unknown.
+See [datasets-and-licenses.md](datasets-and-licenses.md) for the exact per-dataset SPDX ledger.

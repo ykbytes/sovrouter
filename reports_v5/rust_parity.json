@@ -1,0 +1,91 @@
+{
+  "onnx_model": "sovrouter_granite_v5_fp32.onnx",
+  "tol": 0.0001,
+  "results": {
+    "router_flagship_13_v5_ft.json": {
+      "all_passed": true,
+      "carrot_router": {
+        "max_emb_err": 5.297479219734669e-07,
+        "max_pred_cost_err": 1.6795543959780002e-07,
+        "max_pred_q_err": 3.872479992228506e-06,
+        "max_struct8_err": 4.996545612812042e-07,
+        "n_rows": 32,
+        "passed": true,
+        "pool": "flagship_13",
+        "rust_ort_p50_ms": 32.0,
+        "rust_ort_p95_ms": 162.76,
+        "top1_matches": 32
+      },
+      "domain_6class": {
+        "max_prob_err": 1.4665953514958474e-06,
+        "n_rows": 32,
+        "passed": true,
+        "top1_matches": 32
+      }
+    },
+    "router_local_8b_v5_ft.json": {
+      "all_passed": true,
+      "carrot_router": {
+        "max_emb_err": 5.178153514862061e-07,
+        "max_pred_cost_err": 1.0106488070905917e-08,
+        "max_pred_q_err": 3.418944925503986e-06,
+        "max_struct8_err": 4.898756742477417e-07,
+        "n_rows": 32,
+        "passed": true,
+        "pool": "local_8b",
+        "rust_ort_p50_ms": 8.49,
+        "rust_ort_p95_ms": 54.69,
+        "top1_matches": 32
+      },
+      "domain_6class": {
+        "max_prob_err": 1.4665953514958474e-06,
+        "n_rows": 32,
+        "passed": true,
+        "top1_matches": 32
+      }
+    },
+    "router_r2_openweight_budget_v5_ft.json": {
+      "all_passed": true,
+      "carrot_router": {
+        "max_emb_err": 5.252659320831299e-07,
+        "max_pred_cost_err": 6.517757146495828e-09,
+        "max_pred_q_err": 2.766340571058734e-06,
+        "max_struct8_err": 4.76837158203125e-07,
+        "n_rows": 32,
+        "passed": true,
+        "pool": "r2_openweight_budget",
+        "rust_ort_p50_ms": 17.36,
+        "rust_ort_p95_ms": 55.92,
+        "top1_matches": 32
+      },
+      "domain_6class": {
+        "max_prob_err": 1.4665953514958474e-06,
+        "n_rows": 32,
+        "passed": true,
+        "top1_matches": 32
+      }
+    },
+    "router_wmo_routerbench_9_v5_ft.json": {
+      "all_passed": true,
+      "carrot_router": {
+        "max_emb_err": 5.587935447692871e-07,
+        "max_pred_cost_err": 2.3871809426770363e-08,
+        "max_pred_q_err": 3.227805078331869e-06,
+        "max_struct8_err": 4.76837158203125e-07,
+        "n_rows": 32,
+        "passed": true,
+        "pool": "wmo_routerbench_9",
+        "rust_ort_p50_ms": 25.22,
+        "rust_ort_p95_ms": 53.66,
+        "top1_matches": 32
+      },
+      "domain_6class": {
+        "max_prob_err": 1.4665953514958474e-06,
+        "n_rows": 32,
+        "passed": true,
+        "top1_matches": 32
+      }
+    }
+  },
+  "all_passed": true
+}

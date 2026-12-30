@@ -1,0 +1,231 @@
+{
+  "benchmark": "Lance1573/CodeRouterBench ood176 (MIT, 5-fold nested CV on 176 real prompts)",
+  "evaluation_note": "Upstream CodeRouterBench `id_tasks.jsonl` and `id_test_tasks.jsonl` omit prompt text (only `task_id`/`dimension` metadata). Therefore SovRouter v5 is evaluated via strict 5-fold nested CV solely on the 176 real-prompt tasks in `ood176_tasks.jsonl` (never on empty strings).",
+  "n_queries": 176,
+  "models": [
+    "MiniMax-M2.7",
+    "Qwen3-Max",
+    "claude-opus-4-6",
+    "claude-sonnet-4-6",
+    "glm-5",
+    "gpt-5.4",
+    "kimi-k2.5",
+    "qwen3.5-plus"
+  ],
+  "single_model_baselines": {
+    "MiniMax-M2.7": {
+      "avg_perf_pct": 35.23,
+      "total_usd": 18.43,
+      "mean_cost_usd": 0.104719
+    },
+    "Qwen3-Max": {
+      "avg_perf_pct": 32.95,
+      "total_usd": 4.21,
+      "mean_cost_usd": 0.023903
+    },
+    "claude-opus-4-6": {
+      "avg_perf_pct": 63.64,
+      "total_usd": 194.91,
+      "mean_cost_usd": 1.107433
+    },
+    "claude-sonnet-4-6": {
+      "avg_perf_pct": 43.18,
+      "total_usd": 140.42,
+      "mean_cost_usd": 0.797813
+    },
+    "glm-5": {
+      "avg_perf_pct": 44.89,
+      "total_usd": 38.24,
+      "mean_cost_usd": 0.217296
+    },
+    "gpt-5.4": {
+      "avg_perf_pct": 64.2,
+      "total_usd": 18.27,
+      "mean_cost_usd": 0.10379
+    },
+    "kimi-k2.5": {
+      "avg_perf_pct": 19.89,
+      "total_usd": 1.46,
+      "mean_cost_usd": 0.008309
+    },
+    "qwen3.5-plus": {
+      "avg_perf_pct": 27.27,
+      "total_usd": 6.21,
+      "mean_cost_usd": 0.035302
+    }
+  },
+  "best_single_model": {
+    "model": "gpt-5.4",
+    "avg_perf_pct": 64.2,
+    "total_usd": 18.27,
+    "mean_cost_usd": 0.10379
+  },
+  "published_ood176_reference": [
+    {
+      "router": "Oracle",
+      "avg_perf_pct": 78.98,
+      "total_usd": 27.62,
+      "perf_per_usd": 2.86
+    },
+    {
+      "router": "ACRouter (ours)",
+      "avg_perf_pct": 73.3,
+      "total_usd": 86.72,
+      "perf_per_usd": 0.85
+    },
+    {
+      "router": "LinTS",
+      "avg_perf_pct": 53.98,
+      "total_usd": 51.37,
+      "perf_per_usd": 1.05
+    },
+    {
+      "router": "LinUCB",
+      "avg_perf_pct": 55.11,
+      "total_usd": 75.03,
+      "perf_per_usd": 0.73
+    },
+    {
+      "router": "kNN Retrieval",
+      "avg_perf_pct": 32.39,
+      "total_usd": 7.49,
+      "perf_per_usd": 4.33
+    },
+    {
+      "router": "LogReg",
+      "avg_perf_pct": 28.98,
+      "total_usd": 7.48,
+      "perf_per_usd": 3.88
+    },
+    {
+      "router": "RouteLLM-BERT",
+      "avg_perf_pct": 31.82,
+      "total_usd": 6.06,
+      "perf_per_usd": 5.25
+    },
+    {
+      "router": "TF-IDF+MLP",
+      "avg_perf_pct": 13.07,
+      "total_usd": 5.02,
+      "perf_per_usd": 2.6
+    },
+    {
+      "router": "Qwen3.5-0.8B-Finetuned",
+      "avg_perf_pct": 23.86,
+      "total_usd": 12.71,
+      "perf_per_usd": 1.88
+    },
+    {
+      "router": "RouteLLM-MF",
+      "avg_perf_pct": 32.95,
+      "total_usd": 4.16,
+      "perf_per_usd": 7.93
+    },
+    {
+      "router": "Always-Opus 4.6",
+      "avg_perf_pct": 63.64,
+      "total_usd": 194.91,
+      "perf_per_usd": 0.33
+    },
+    {
+      "router": "Always-Kimi-K2.5",
+      "avg_perf_pct": 19.89,
+      "total_usd": 1.46,
+      "perf_per_usd": 13.6
+    },
+    {
+      "router": "Always-Qwen3.5-Plus",
+      "avg_perf_pct": 27.27,
+      "total_usd": 6.21,
+      "perf_per_usd": 4.39
+    },
+    {
+      "router": "Random",
+      "avg_perf_pct": 40.34,
+      "total_usd": 56.51,
+      "perf_per_usd": 0.73
+    }
+  ],
+  "sovrouter_v5_encoders": {
+    "granite_107m_multi_fp32_ft": {
+      "fold_alphas": [
+        100.0,
+        3.0,
+        3.0,
+        10.0,
+        100.0
+      ],
+      "pareto_auacc_5fold_cv": 0.6527,
+      "operating_points": {
+        "high_quality_98": {
+          "cv_avg_perf_pct": 67.05,
+          "delta_vs_best_single_ci95_pp": [
+            -2.29,
+            7.95
+          ],
+          "cv_total_usd": 90.34,
+          "cost_saved_vs_best_single_pct": -394.6,
+          "cost_saved_ci95_pct": [
+            -595.0,
+            -231.2
+          ],
+          "cv_perf_per_usd": 0.74,
+          "model_selection_counts": {
+            "MiniMax-M2.7": 2,
+            "Qwen3-Max": 16,
+            "claude-opus-4-6": 76,
+            "claude-sonnet-4-6": 5,
+            "gpt-5.4": 76,
+            "qwen3.5-plus": 1
+          }
+        },
+        "balanced_92": {
+          "cv_avg_perf_pct": 62.5,
+          "delta_vs_best_single_ci95_pp": [
+            -5.68,
+            2.27
+          ],
+          "cv_total_usd": 46.25,
+          "cost_saved_vs_best_single_pct": -153.2,
+          "cost_saved_ci95_pct": [
+            -282.4,
+            -64.3
+          ],
+          "cv_perf_per_usd": 1.35,
+          "model_selection_counts": {
+            "MiniMax-M2.7": 1,
+            "Qwen3-Max": 31,
+            "claude-opus-4-6": 31,
+            "claude-sonnet-4-6": 11,
+            "gpt-5.4": 101,
+            "qwen3.5-plus": 1
+          }
+        },
+        "frugal_85": {
+          "cv_avg_perf_pct": 60.8,
+          "delta_vs_best_single_ci95_pp": [
+            -7.95,
+            1.14
+          ],
+          "cv_total_usd": 29.1,
+          "cost_saved_vs_best_single_pct": -59.3,
+          "cost_saved_ci95_pct": [
+            -105.4,
+            -21.1
+          ],
+          "cv_perf_per_usd": 2.09,
+          "model_selection_counts": {
+            "MiniMax-M2.7": 2,
+            "Qwen3-Max": 46,
+            "claude-opus-4-6": 19,
+            "claude-sonnet-4-6": 8,
+            "glm-5": 6,
+            "gpt-5.4": 92,
+            "kimi-k2.5": 2,
+            "qwen3.5-plus": 1
+          }
+        }
+      }
+    }
+  }
+}

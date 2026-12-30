@@ -1,31 +1,96 @@
 #![forbid(unsafe_code)]
 
-use sovrouter_proxy::{app, AppState, ProxyConfig};
-use sovrouter_stage0::TfidfLogregArtifact;
+use sovrouter_ml::{CarrotRidgeRouter, Domain6Classifier, McpShieldGuardV2, OnnxEncoder};
+use sovrouter_proxy::{AppState, MlBundle, ProxyConfig, serve};
 use std::sync::Arc;
+
+fn load_ml_from_env() -> Result<MlBundle, Box<dyn std::error::Error>> {
+    let threads: usize = std::env::var("SOVROUTER_ORT_THREADS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(4);
+
+    let carrot_router = match std::env::var("SOVROUTER_ROUTER_ARTIFACT") {
+        Ok(p) if !p.trim().is_empty() => Some(Arc::new(CarrotRidgeRouter::load(&p)?)),
+        _ => None,
+    };
+    let domain_clf = match std::env::var("SOVROUTER_DOMAIN_ARTIFACT") {
+        Ok(p) if !p.trim().is_empty() => Some(Arc::new(Domain6Classifier::load(&p)?)),
+        _ => None,
+    };
+    let guard_v2 = match std::env::var("SOVROUTER_GUARD_ARTIFACT") {
+        Ok(p) if !p.trim().is_empty() => Some(Arc::new(McpShieldGuardV2::load(&p)?)),
+        _ => None,
+    };
+
+    let router_prefix = carrot_router
+        .as_ref()
+        .map(|r| r.encoder_prefix.clone())
+        .unwrap_or_default();
+    let router_max_len = carrot_router
+        .as_ref()
+        .map(|r| r.encoder_max_len)
+        .unwrap_or(512);
+    let guard_max_len = guard_v2.as_ref().map(|g| g.max_len).unwrap_or(512);
+
+    let router_encoder = match (
+        std::env::var("SOVROUTER_ONNX_MODEL")
+            .ok()
+            .filter(|s| !s.trim().is_empty()),
+        std::env::var("SOVROUTER_TOKENIZER")
+            .ok()
+            .filter(|s| !s.trim().is_empty()),
+    ) {
+        (Some(m), Some(t)) => Some(Arc::new(OnnxEncoder::load(
+            m,
+            t,
+            router_prefix,
+            router_max_len,
+            threads,
+        )?)),
+        _ => None,
+    };
+
+    let guard_encoder = match (
+        std::env::var("SOVROUTER_GUARD_ONNX_MODEL")
+            .ok()
+            .filter(|s| !s.trim().is_empty()),
+        std::env::var("SOVROUTER_GUARD_TOKENIZER")
+            .ok()
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| {
+                std::env::var("SOVROUTER_TOKENIZER")
+                    .ok()
+                    .filter(|s| !s.trim().is_empty())
+            }),
+    ) {
+        (Some(m), Some(t)) => Some(Arc::new(OnnxEncoder::load(m, t, "", guard_max_len, threads)?)),
+        _ => None,
+    };
+
+    Ok(MlBundle {
+        router_encoder,
+        guard_encoder,
+        carrot_router,
+        domain_clf,
+        guard_v2,
+    })
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt::init();
-    let cfg = if let Ok(p) = std::env::var("SOVROUTER_CONFIG") {
-        let raw = std::fs::read_to_string(&p)?;
+    let mut cfg = if let Ok(path) = std::env::var("SOVROUTER_CONFIG")
+        && !path.trim().is_empty()
+    {
+        let raw = std::fs::read_to_string(&path)?;
         serde_json::from_str::<ProxyConfig>(&raw)?
     } else {
-        ProxyConfig {
-            listen_addr: std::env::var("SOVROUTER_LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:8088".into()),
-            default_upstream_url: std::env::var("SOVROUTER_UPSTREAM_URL").unwrap_or_else(|_| "http://127.0.0.1:8000".into()),
-            ..Default::default()
-        }
+        ProxyConfig::default()
     };
-    let b2 = if let Ok(b2_path) = std::env::var("SOVROUTER_B2_PATH") {
-        Some(Arc::new(TfidfLogregArtifact::load_verified(&b2_path)?))
-    } else {
-        None
-    };
-    let listen = cfg.listen_addr.clone();
-    let state = Arc::new(AppState::new(cfg, b2));
-    tracing::info!(addr = %listen, b2_loaded = state.b2_model.is_some(), "sovrouter-proxy listening");
-    let listener = tokio::net::TcpListener::bind(&listen).await?;
-    axum::serve(listener, app(state)).await?;
-    Ok(())
+    // Always apply environment overrides on top of file config (e.g., K8s Secret SOVROUTER_ADMIN_TOKEN).
+    cfg.apply_env_overrides();
+    let ml = load_ml_from_env()?;
+    let state = Arc::new(AppState::new(cfg, ml)?);
+    serve(state).await
 }

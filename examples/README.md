@@ -1,47 +1,26 @@
-# SovRouter Modern Open-Weight Examples (December 2026)
+# SovRouter v5 Examples
 
-All examples work with the **live December 2026 open-weight catalog** (`models/model_profiles_openweight_2026.json`: 80 canonical models across 19 families — Mistral, Qwen4, DeepSeek V4.1, Gemma 4, NVIDIA Nemotron 3.5, OpenAI `gpt-oss`, Z.ai GLM-5.3, Kimi K3.2, MiniMax M3.1/M4, IBM Granite 4.2, Microsoft Phi-4, Xiaomi MiMo-V2.6, Tencent HY4.1, StepFun Step-5, Prime Intellect INTELLECT-4, LiquidAI LFM3, Upstage Solar Pro 4, plus explicit `eu_blocked` flags for Llama 4 & Codestral).
+- `proxy_config_openweight_vllm.json`: Self-hosted multi-model vLLM/SGLang pool configuration using real Apache-2.0 / MIT local models (`Qwen3-8B`, `Qwen2.5-Coder-7B-Instruct`, `DeepSeek-R1-0528-Qwen3-8B`), multi-replica KV prefix affinity, provider-aware thinking styles, and fail-closed admin settings (`admin_token: null` disables `/admin/*` with `403 Forbidden`).
+- `hot_onboard_custom_model.sh`: Demonstrates authenticated `/admin/models` registration (enforcing `SOVROUTER_ALLOWED_UPSTREAM_HOSTS` SSRF protection), `/admin/tools/pin` SHA-256 MCP tool pinning, and `/v1/route` dry-run inspection.
 
-## 1. Zero-Dependency Offline Routing Demo
-
-Runs anywhere in `<1s` without starting the Rust binary or calling any API:
-
-```bash
-python3 examples/route_openweight_demo.py --mode offline
-```
-
-Compare strict OSI Apache-2.0/MIT mode vs self-hostable open-weight mode (blocks `eu_blocked`):
+## Quickstart
 
 ```bash
-python3 examples/route_openweight_demo.py --mode offline --license-policy permissive
-python3 examples/route_openweight_demo.py --mode offline --license-policy self_hostable
+# 1. Start the unified proxy (port 8080) with compiled ONNX Runtime
+SOVROUTER_CONFIG=examples/proxy_config_openweight_vllm.json \
+SOVROUTER_ONNX_MODEL=models_v5/granite_107m_multi_fp32.onnx \
+SOVROUTER_TOKENIZER=models_v5/tokenizer.json \
+SOVROUTER_ROUTER_ARTIFACT=models_v5/router_local8b_granite_107m_multi_fp32.json \
+SOVROUTER_DOMAIN_ARTIFACT=models_v5/domain_6class_granite_107m_multi_fp32.json \
+SOVROUTER_GUARD_ARTIFACT=../mcpshield-bench/models_v2/mcpshield_guard_v2.json \
+./target/release/sovrouter-proxy
+
+# 2. Verify live readiness (reports onnx_neural mode, models, circuits)
+curl -s http://127.0.0.1:8080/readyz | jq .
+
+# 3. Profile a newly deployed OpenAI-compatible local model via live BULLPEN probing
+./target/release/sovrouter-cli probe \
+  --endpoint http://127.0.0.1:8000 \
+  --model Qwen/Qwen3-8B \
+  --out /tmp/qwen3_8b_probe.json
 ```
-
-## 2. Run the Rust Proxy Against Your Open-Weight Catalog
-
-```bash
-export SOVROUTER_ADMIN_TOKEN="replace-with-a-strong-secret"
-
-./target/dev-fast/sovrouter-cli serve \
-  --listen 127.0.0.1:8088 \
-  --upstream http://127.0.0.1:8000 \
-  --b2 models/b2_v3_tfidf_logreg.json \
-  --b6 models/b6_v3_lgbm_stack.json \
-  --registry models/model_profiles_openweight_2026.json
-```
-
-Then run the demo live against the proxy (including hot-onboarding a brand-new model with zero restart):
-
-```bash
-python3 examples/route_openweight_demo.py --mode proxy --url http://127.0.0.1:8088
-```
-
-## 3. Sync Brand-New Open-Weight Models Daily (Zero Prompts Sent)
-
-```bash
-bash examples/hot_onboard_custom_model.sh
-```
-
-## 4. Multi-Tier Local vLLM / SGLang Config
-
-See [`proxy_config_openweight_vllm.json`](proxy_config_openweight_vllm.json) for mapping `tier0_cpu_nano`, `tier1_fast`, `tier2_mid`, and `tier3_frontier` to dedicated local vLLM/SGLang ports. Individual models in your registry can also specify an optional `"upstream_url"` field to route straight to a dedicated checkpoint endpoint.

@@ -1,8 +1,0 @@
-[package]
-name = "sovrouter-decision"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-
-[dependencies]
-sovrouter-types = { path = "../sovrouter-types" }

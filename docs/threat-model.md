@@ -1,26 +1,24 @@
-# Threat Model & Fail-Safe Degradation Matrix
+# Threat Model & Security Controls
 
-## 1. Primary 2025–2026 Threat Evidence
+SovRouter v5 treats both **untrusted prompts/tool outputs** and **untrusted MCP tool schemas** as hostile inputs, while keeping administrative control-plane surfaces fail-closed by default.
 
-1. **Confounder Gadgets (arXiv:2501.01818, Jan 2025):** Query-independent `<=200`-token suffixes force routing to Tier-3 with `>90%` white-box / `62–91%` black-box transfer. Control: independent per-tenant Joule/token/Tier-3-share budget enforcer *outside* the learned router + monotonic Stage-0 GBDT constraints + length-normalized features. Gate K7: ASR `<= 15%`.
+## 1. Threats Mitigated in Code
 
-2. **Lifecycle & Backdoor Poisoning:** DNN routers reached `76.5%` white-box / `97.93%` backdoor ASR; training-free similarity-weighted routers held `0.00%` against short triggers. Control: provenance hashes (G0.1), simpler monotonic Stage-0 gate, signed model manifests.
+| Threat | Control in Code | Verification |
+|---|---|---|
+| **SSRF via dynamic `/admin/models` registration** | `sovrouter_core::schema::validate_upstream_url` rejects non-`http(s)` schemes, cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), multicast/link-local/unspecified IPs, and any host not matching `SOVROUTER_ALLOWED_UPSTREAM_HOSTS`. | `sovrouter-core` unit test + `live_proxy_e2e` |
+| **Unauthenticated `/admin/*` takeover** | Fail-closed by default: when `SOVROUTER_ADMIN_TOKEN` is unset or empty, all `/admin/*` endpoints return `403 Forbidden`. When set, bearer tokens are verified via constant-time SHA-256 comparison (`subtle::ConstantTimeEq`). | `live_proxy_e2e` |
+| **MCP tool rug-pull & cross-server shadowing** | `McpToolPinner` pins SHA-256 digests of `(server, tool_name, schema)` and blocks silent mutation (`rug_pull_blocked`) or cross-server references to another pinned tool (`cross_server_shadowing_blocked`). | `sovrouter-shield` unit test + `live_proxy_e2e` |
+| **Invisible Unicode Tag / Bidi smuggling** | `sovrouter_shield::canonicalize` detects & decodes Unicode Tag blocks (`U+E0000..U+E007F`), bidirectional overrides, zero-width characters, homoglyph confusables, and embedded Base64/Hex/URL-encoded payloads before rule and ML scoring. | `sovrouter-shield` unit test + 100% synthetic tag catch |
+| **Prompt Injection & Indirect Tool-Output IPI** | Defense-in-depth: L3a deterministic rule engine + L3b `McpShieldGuardV2` (sliding-window max-chunk multilingual ONNX MLP + 24K TF-IDF lexical ensemble + Platt calibration + finite-sample conformal `Allow`/`Review`/`Block` thresholds). | Audited across 8 locked external holdouts in `mcpshield-bench` |
+| **Sensitive data & numeric egress tampering** | L3a validated PII/secret patterns (RFC email syntax, Luhn-checked credit cards, ISO 7064 mod-97 IBANs, typed API keys — no naive `@` matching) + L4 `EgressPolicyFirewall` blocking credential paths, untrusted URLs, and anomalous numeric deltas. | `sovrouter-shield` unit tests |
+| **GDPR right-to-erasure in audit trails** | `TenantSaltStore` hashes tenant-attributed audit identifiers with per-tenant `Zeroizing` cryptographic salts; `POST /admin/tenant/rotate-salt` cryptographically shreds prior linkage without breaking aggregate operational counters. | `sovrouter-core` unit test + `live_proxy_e2e` |
+| **Container & cluster lateral movement** | Distroless `nonroot` image ([Dockerfile.distroless](../deploy/Dockerfile.distroless)), read-only root filesystem, dropped Linux capabilities, `RuntimeDefault` seccomp, and egress-deny `NetworkPolicy` allowing only cluster DNS (UDP/TCP 53) and explicit inference pool CIDRs/namespaces. | [k8s-deployment.yaml](../deploy/k8s-deployment.yaml), [networkpolicy-egress-deny.yaml](../deploy/networkpolicy-egress-deny.yaml) |
 
-3. **Router-in-the-Middle Supply Chain (Your Agent Is Mine, arXiv:2604.08407, Apr 2026):** Out of `428` commodity routers audited, `9` injected malicious tool calls and `17` abused canary credentials. Control: vendored/hash-pinned dependencies, signed artifacts (sha256), SBOM, no runtime downloads, pure-Rust tract-onnx audit build.
+## 2. Explicit Non-Goals & Residual Risks
 
-4. **Persistent Billable State / DoW (arXiv:2609.28585, Sep 2026):** Uncompacted tool returns re-billed every turn hit **`14,293×`** first-call input growth (`2–10`-token trigger). Control: Drain3/history compaction, `max_completion_tokens` caps clients cannot raise, per-session budgets.
-
-5. **Shared Prefix Cache Leakage (PromptPeek, NDSS 2025):** Recovered prompts from SGLang's radix cache at `~99%` success via timing/KV equality. Control: tenant salt at the radix/cache root (`cache_salt`), zero cross-tenant semantic cache for `sensitive > none`, constant-shape Stage-0 path for sensitive inputs.
-
-6. **Severity Burying & Prompt Injection:** Casual short prompts hiding SEV-1 outages or injected log commands. Control: deterministic severity & secret regex/entropy scanner lower-bounding learned heads (monotone upward only!), asymmetric `×5` FN loss, HITL/verify gate on destructive verbs.
-
-## 2. Six-Row Fail-Safe Degradation Matrix (Normative)
-
-| Failure | Required Behavior |
-|---|---|
-| ONNX / model load fails | Stage-0-only mode (rules + static + GBDT) with tightened Tier-2 floor; /readyz degraded-not-down; alert on-call |
-| Stage-1 timeout (>50 ms) | Use Stage-0 decision if fired; else floor tier; never stall proxy hot path |
-| Target replica OOM / 429 / 5xx | Circuit-break replica; re-run utility over remaining feasible set (floors preserved); if empty → backpressure + reason_codes=[no_feasible_replica] (NEVER silently downgrade below floor) |
-| Metrics scrape stale (>15 s) | Decay KV affinity term to 0; treat load conservatively |
-| Budget enforcer trips | Shed to tenant cheap floor policy + alert; security events page immediately |
-| Invalid policy YAML | Reject reload with lint report; retain last-known-good policy |
+Honest security engineering requires stating what SovRouter v5 does **not** solve on its own:
+1. **Prompt injection is not 100% solved by any classifier.** `McpShieldGuardV2` raises attacker cost significantly and provides calibrated `Review`/`Block` probabilities, but novel adaptive semantic attacks can still slip past any classifier. Always combine input classification with least-privilege tool scoping, human-in-the-loop approval for destructive tool calls, and network egress controls.
+2. **DNS rebinding against allowlisted hostnames.** Hostname allowlists validate the configured hostname and literal IPs at registration time; in multi-tenant production, pair `SOVROUTER_ALLOWED_UPSTREAM_HOSTS` with Kubernetes `NetworkPolicy` egress rules at L3/L4.
+3. **TLS termination.** `sovrouter-proxy` serves plain HTTP on `:8080` inside the cluster; terminate TLS / mTLS at your Ingress controller, Envoy/Istio sidecar, or reverse proxy.
+4. **Upstream model safety & hallucination.** Routing optimizes cost/quality trade-offs and inspects inputs/tools; it does not formally verify semantic truthfulness of free-form LLM completions.

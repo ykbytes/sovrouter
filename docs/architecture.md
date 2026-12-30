@@ -1,68 +1,51 @@
-# Architecture
+# SovRouter v5 Architecture
 
-SovRouter is a single-binary, zero-GIL, pure-Rust OpenAI-compatible routing proxy designed for EU-sovereign and air-gapped LLM deployments. Every crate in the workspace enforces `#![forbid(unsafe_code)]` (Rust edition `2024`).
+SovRouter v5 is a single-binary, zero-unsafe (`#![forbid(unsafe_code)]`) Rust OpenAI-compatible AI gateway combining real compiled ONNX Runtime (`ort`) inference with deterministic multi-layer security (`MCPShield L1–L4` + `Guard v2`).
 
-## Request Lifecycle
+## 1. End-to-End Request Flow
 
 ```mermaid
 sequenceDiagram
-    participant Client as App / SRE Agent
-    participant Proxy as sovrouter-proxy (axum)
-    participant San as sovrouter-sanitize
-    participant Feat as sovrouter-features
-    participant S0 as sovrouter-stage0 (B2+B6)
-    participant Dec as sovrouter-decision
-    participant Pool as Upstream LLM Pool
+    autonumber
+    participant Client as Agent / OpenAI Client
+    participant Proxy as sovrouter-proxy (Axum :8080)
+    participant Shield as sovrouter-shield (L1–L4)
+    participant ML as sovrouter-ml (ort ONNX + tokenizers)
+    participant Core as sovrouter-core (Budget / KV / CB / Bandit)
+    participant Upstream as Local vLLM / SGLang / OpenAI Endpoint
 
-    Client->>Proxy: POST /v1/route or /v1/chat/completions
-    Proxy->>Feat: Full-byte Aho-Corasick scan (100% of bytes)
-    Feat-->>Proxy: SEV-1 / secret / destructive CLI / injection flags
-    alt Secret detected
-        Proxy-->>Client: 403 Forbidden (never forwarded)
-    else Safe to route
-        Proxy->>San: NFKC normalize + Drain3 [xN] log compaction
-        San-->>Proxy: Compacted prompt (anomalies & needles preserved)
-        Proxy->>S0: Compute struct32 + B2_v3 TF-IDF + B6_v3 LightGBM + PAVA
-        S0-->>Proxy: Calibrated p_hard (58.7 µs p50)
-        Proxy->>Dec: Feasibility filter + IRT/CARROT joint_utility()
-        Dec-->>Proxy: Selected model, tier, thinking flag, context pool
-        Proxy->>Pool: Forward stream + x-sovrouter-* headers
-        Pool-->>Client: Response (SSE supported)
+    Client->>Proxy: POST /v1/chat/completions (or /v1/responses, /v1/embeddings)
+    Proxy->>Shield: L1 Canonicalize (Unicode tags, bidi, confusables, base64/hex)
+    Proxy->>Shield: L2 MCP Tool Pinning (SHA-256 rug-pull + cross-server shadowing)
+    Proxy->>Shield: L3a Deterministic Rules + Validated PII/Secret Scanner
+    Proxy->>ML: L3b MCPShield Guard v2 (sliding-window max-chunk ONNX + 24K TF-IDF + Platt + 2-tier conformal)
+    alt Block (L2 / L3a / L3b >= tau_block)
+        Proxy-->>Client: HTTP 403 Forbidden (structured threat report)
+    else Allow / Review
+        Proxy->>Shield: Message-safe Drain3 log compaction (user/tool messages only; system/assistant/tool_calls untouched)
+        Proxy->>ML: Multi-window ONNX encoder (head+tail 512 tok, batch_size=1) + struct8
+        Proxy->>ML: CARROT-Ridge (pred_quality, pred_cost_usd) + Domain6 classifier
+        Proxy->>Core: Effective lambda = base + budget shadow price; KV-prefix affinity; Half-Open CircuitBreaker; UCB1/ε-greedy bandit
+        Proxy->>Core: Provider-aware payload adapter (chat_template_kwargs vs reasoning_effort vs strip)
+        Proxy->>Upstream: Forward JSON or true byte-streamed SSE (validated against SSRF allowlist)
+        Upstream-->>Proxy: Response / SSE byte stream
+        Proxy->>Core: Record real usage/latency/cost, GDPR crypto-shredded audit digest, Prometheus sovrouter_* metrics
+        Proxy-->>Client: Response + X-SovRouter-* telemetry headers
     end
 ```
 
-## 12-Crate Workspace Map
+## 2. Five-Crate Rust Workspace
 
-| Crate | Responsibility |
-| :--- | :--- |
-| `sovrouter-types` | Shared types: `SkillVector`, `ModelProfile`, `ModelProfileRegistry`, `ProfileFeedback`, `PolicyConfig`, `Ord`-ordered `SeverityRisk` & `Strictness` |
-| `sovrouter-features` | Single-pass `O(n)` full-byte safety scanner (`aho-corasick`) and `32`-dim structural feature extractor (exact parity with Python `features.py`) |
-| `sovrouter-sanitize` | Streaming NFKC normalization, UTF-8 head+tail slicing, secret/PII detection, and Drain3 `[xN]` log template compaction |
-| `sovrouter-stage0` | Pure-Rust `B2_v3` (`20K` TF-IDF + LogReg) and `B6_v3` (`395`-tree LightGBM + PAVA isotonic calibrator) |
-| `sovrouter-decision` | Hard safety floors, budget enforcer, `infer_skill_weights()`, `effective_skills()` shrinkage EMA, `select_best_model()`, `joint_utility()`, `apply_feedback()`, `upsert_profile()` |
-| `sovrouter-telemetry` | Compile-time privacy-safe `AuditRecord` storing `prompt_hmac16` only (no raw prompt or response field exists) |
-| `sovrouter-runtime-ort` | Optional ONNX Runtime (`ort`) backend for GPU/CPU Stage-1 neural encoders (`ettin-68m` v4 fused FP32) |
-| `sovrouter-runtime-tract` | Optional pure-Rust `tract-onnx` backend for static `musl` scratch builds |
-| `sovrouter-pool` | Engine-accurate KV prefix hashing (SGLang BE vs vLLM `NONE_HASH`) and 2-pool context-length partitioning (`≤8K` vs `>8K`) |
-| `sovrouter-cache` | Tenant-salted prefix cache roots (mitigates cross-tenant PromptPeek cache probing) |
-| `sovrouter-proxy` | `axum 0.8` + `rustls-tls` HTTP/SSE server, `RwLock<Option<ModelProfileRegistry>>`, auth-before-parse `/admin/*` handlers |
-| `sovrouter-cli` | Unified CLI: `serve`, `parity`, `parity-b6`, `policy-lint`, `replay`, `bench-1m`, `certify` |
+| Crate | Purpose | Key Guarantees |
+|---|---|---|
+| [`sovrouter-core`](../crates/sovrouter-core) | Schemas, SSRF URL validator, 3-state Half-Open `CircuitBreaker`, rolling-window USD `BudgetEnforcer`, UCB1/ε-greedy `OnlineBandit`, `KvPrefixTracker`, `TenantSaltStore` (GDPR crypto-shredding), bounded `VecDeque` `AuditLog`, provider payload adapter, Prometheus `sovrouter_*` metrics | Zero hardcoded `BENCHMARK_PRIORS`; SSRF blocks link-local/cloud metadata (`169.254.169.254`, `metadata.google.internal`, IPv6 link-local/loopback unless allowlisted); `Zeroizing` rotatable tenant salts |
+| [`sovrouter-shield`](../crates/sovrouter-shield) | 1:1 Rust port of `mcpshield-bench` L1 canonicalizer (`struct12`), L2 `McpToolPinner`, L3a `scan_rules` + validated RFC email / Luhn CC / ISO 7064 mod-97 IBAN / typed secrets, L4 `EgressPolicyFirewall`, message-safe Drain3 compactor | Never mutates `system`, `assistant`, or `tool_calls`; exact `struct12` float parity (`< 1e-6`) with Python `canonicalizer.py` |
+| [`sovrouter-ml`](../crates/sovrouter-ml) | Real compiled `ort` (ONNX Runtime) + Hugging Face `tokenizers` (`fancy-regex`), `OnnxEncoder` (`encode_multi_window` + `encode_sliding_windows`), `CarrotRidgeRouter`, `Domain6Classifier`, `McpShieldGuardV2` | Single-window `batch_size=1` execution eliminates `DynamicQuantizeLinear` INT8 batch-coupling drift; graceful lexical fallback when ONNX is omitted |
+| [`sovrouter-proxy`](../crates/sovrouter-proxy) | Unified Axum HTTP server (`0.0.0.0:8080`) shared by both `sovrouter-proxy` and `sovrouter-cli serve` | Fail-closed `/admin/*` (`403` when `SOVROUTER_ADMIN_TOKEN` unset; constant-time SHA-256 comparison); `/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`, `/v1/route`, `/v1/shield`, `/v1/models`, `/v1/models/profiles`, `/healthz`, `/readyz`, `/metrics` |
+| [`sovrouter-cli`](../crates/sovrouter-cli) | Single CLI entrypoint: `serve`, `route`, `shield`, `parity`, `probe` | `parity` proves exact Rust `ort` ↔ Python numerical equivalence on embedded fixtures; `probe` profiles live endpoints empirically |
 
-## HTTP API Surface
+## 3. Dual-Encoder Deployment Support
 
-| Endpoint | Auth | Purpose |
-| :--- | :--- | :--- |
-| `GET /healthz` | None | Liveness probe |
-| `GET /readyz` | None | Readiness probe (reports `registry_models` count & loaded artifacts) |
-| `GET /v1/models/profiles` | None | Inspect live `ModelProfileRegistry` (skills, costs, quant, online EMAs) |
-| `POST /v1/route` | None | Compute routing decision & `x-sovrouter-*` headers without calling upstream |
-| `POST /v1/chat/completions` | None | OpenAI-compatible forwarding proxy with SSE streaming |
-| `POST /admin/models/profile` | `Bearer $SOVROUTER_ADMIN_TOKEN` | Hot-upsert a single model profile (`RwLock`, zero restart) |
-| `POST /admin/feedback` | `Bearer $SOVROUTER_ADMIN_TOKEN` | Stream privacy-safe `{model_id, passed, cost_blended_per_m, skill_weights}` feedback (NO prompt text) |
-
-## Security & Privacy Invariants
-
-1. **Auth-before-parse:** Both `/admin/*` endpoints read raw `axum::body::Bytes`, verify `Authorization: Bearer` first (returning `401 Unauthorized`), and only then deserialize JSON (`422` only for authenticated malformed payloads).
-2. **Monotone upward floors:** Learned scores may escalate a request to a higher tier, never downgrade below deterministic `SEV-1` or strict-schema quantization (`FP8+`) floors.
-3. **Compile-time GDPR hygiene:** `AuditRecord` cannot hold raw prompts or completions.
-4. **Zero-egress runtime:** Default Kubernetes manifests (`deploy/networkpolicy-egress-deny.yaml`) permit egress only to local `vLLM`/`SGLang` pools and cluster DNS.
+Both `sovrouter-proxy` (via `SOVROUTER_ONNX_MODEL` + `SOVROUTER_GUARD_ONNX_MODEL`) and `sovrouter-cli serve` (via `--onnx-model` + `--guard-onnx-model`) support loading:
+- A shared base Apache-2.0 multilingual encoder (`ibm-granite/granite-embedding-107m-multilingual`, INT8 `107.3 MB`) for lightweight single-model deployment, **or**
+- Two task-specialized fine-tuned encoders side-by-side (`sovrouter_granite_v5_int8.onnx` for routing/domain classification and `mcpshield_granite_v2_int8.onnx` for prompt-injection & MCP security).
