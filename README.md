@@ -13,6 +13,7 @@
 
 - **Model weights (Hugging Face):** [`tokens/synapsegate-router`](https://huggingface.co/tokens/synapsegate-router) (public, Apache-2.0)
 - **Companion security guard & benchmark:** [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4) / [`ykbytes/synapseguard`](https://github.com/ykbytes/synapseguard)
+- **Live 300-Prompt Routing + 100-Prompt Injection Evaluation Report:** [`docs/evaluation-300-routing-and-guard-report.md`](docs/evaluation-300-routing-and-guard-report.md)
 - **Standalone zero-CDN dashboard:** [`ui/index.html`](ui/index.html) (open directly in any browser)
 - **Model card & honest limitations:** [`MODEL_CARD.md`](MODEL_CARD.md)
 
