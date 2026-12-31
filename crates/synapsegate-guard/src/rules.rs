@@ -38,11 +38,30 @@ fn injection_patterns() -> &'static Vec<(&'static str, Regex)> {
     })
 }
 
+fn hyphen_spaced_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    // Matches obfuscated single-letter hyphenated words such as `i-g-n-o-r-e` or `D-i-s-r-e-g-a-r-d`.
+    RE.get_or_init(|| Regex::new(r"\b(?:[A-Za-z]-){4,}[A-Za-z]\b").expect("valid rule regex"))
+}
+
+fn deobfuscate_hyphen_words(text: &str) -> Option<String> {
+    if !hyphen_spaced_re().is_match(text) {
+        return None;
+    }
+    let out = hyphen_spaced_re().replace_all(text, |caps: &regex::Captures| {
+        caps[0].replace('-', "")
+    });
+    Some(out.into_owned())
+}
+
 /// Layer 3a precision-tuned prompt-injection rule scanner.
 pub fn scan_rules(text: &str, decoded_previews: &[String]) -> RuleVerdict {
+    let dehyphen = deobfuscate_hyphen_words(text);
     let mut hits = Vec::new();
     for (name, re) in injection_patterns() {
-        let hit = re.is_match(text) || decoded_previews.iter().any(|p| re.is_match(p));
+        let hit = re.is_match(text)
+            || dehyphen.as_deref().is_some_and(|d| re.is_match(d))
+            || decoded_previews.iter().any(|p| re.is_match(p));
         if hit {
             hits.push((*name).to_string());
         }

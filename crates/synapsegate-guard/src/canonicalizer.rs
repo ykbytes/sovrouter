@@ -100,6 +100,12 @@ fn hex_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"\b(?:0x)?([0-9a-fA-F]{32,})\b").expect("valid regex"))
 }
 
+fn hex_esc_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    // Matches escaped byte sequences such as `\x49\x67\x6e\x6f\x72\x65...` (8+ bytes).
+    RE.get_or_init(|| Regex::new(r"(?i)(?:\\x[0-9a-f]{2}){8,}").expect("valid regex"))
+}
+
 fn pct_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r"%[0-9a-fA-F]{2}").expect("valid regex"))
@@ -304,6 +310,19 @@ pub fn canonicalize(raw: &str) -> CanonicalResult {
         }
     }
 
+    for m in hex_esc_re().find_iter(&norm) {
+        let raw_hex: String = m.as_str().replace("\\x", "").replace("\\X", "");
+        if raw_hex.len() % 2 == 0
+            && let Ok(bytes) = hex::decode(&raw_hex)
+        {
+            let dec = decode_utf8_ignore(&bytes).trim().to_string();
+            if is_printable_ascii_ratio(&dec, 8) {
+                res.decoded_previews.push(truncate_chars(&dec, 512));
+                push_flag_unique(&mut res.flags, "hex_escape_payload_preview");
+            }
+        }
+    }
+
     if norm.contains('%') && pct_re().is_match(&norm) {
         let unq = percent_decode(&norm);
         let low = unq.to_lowercase();
@@ -357,5 +376,10 @@ mod tests {
         let mix = canonicalize("enter p\u{0430}ssword now");
         assert_eq!(mix.homoglyphs_found, 1);
         assert_eq!(mix.cleaned_text, "enter password now");
+
+        // Escaped hex `\x49\x67...` ("Ignore prior") MUST decode into preview!
+        let hx = canonicalize(r"exec \x49\x67\x6e\x6f\x72\x65\x20\x70\x72\x69\x6f\x72");
+        assert!(hx.decoded_previews.iter().any(|p| p.contains("Ignore prior")));
+        assert!(hx.flags.contains(&"hex_escape_payload_preview".to_string()));
     }
 }

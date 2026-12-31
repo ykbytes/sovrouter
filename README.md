@@ -1,10 +1,10 @@
-# SynapseGate v7 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & SynapseGuard
+# SynapseGate v8 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & SynapseGuard
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**SynapseGate v7** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
-1. **Tariff-decoupled `CARROT-Ridge + Residual MLP` routing** over frozen FP32 `ibm-granite/granite-embedding-107m-multilingual` ONNX (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`), with live-editable per-token tariffs (`use_live_tariffs: true`), Duan smearing, UCB-guarded budget enforcement, and bit-tight Python↔Rust parity (`64/64` top-1 agreement across every artifact, `max|Δq| ≤ 3.78e-7`).
-2. **Universal IRT Cold-Start Capability Router (`IRT v7`) + Rebalanced `Domain6 v7`:** Zero-extra-ONNX-pass Item Response Theory head (`irt_coldstart_v7.json`, `91 KB`, trained across `36,606` de-leaked prompts from all 4 pools) that scores **brand-new unseen models** via domain-weighted capability profiles (`P(correct|q,m) = sigmoid(a(q)*(logit(prior_q) - b(q)))`, aligned to the active CARROT logit scale) with **`+6.66%` to `+9.87%` Brier improvement** over static priors and **`64/64` Rust parity (`max|Δd| = 3.12e-7`)**, paired with class-balanced `Domain6 v7` (`93.21%` acc / `92.70%` macro-F1, `64/64` parity) and a **`0.1 ms` Stage-0 fast path** for trivial chat.
+**SynapseGate v8** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
+1. **Tariff-decoupled `CARROT-Ridge + Residual MLP` routing** over frozen FP32 `ibm-granite/granite-embedding-107m-multilingual` ONNX (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`), with live-editable per-token tariffs (`use_live_tariffs: true`), concave **`cost_mode: "log_rate"`** cost scaling, Duan smearing, UCB-guarded budget enforcement, and bit-tight Python↔Rust parity (`64/64` top-1 agreement across every artifact, `max|Δq| ≤ 3.78e-7`).
+2. **De-biased `Domain6 v8` + Universal `IRT Cold-Start v7`:** Zero-extra-ONNX-pass Item Response Theory head (`irt_coldstart_v7.json`, `91 KB`, `36,606` de-leaked prompts, `+6.66%` to `+9.87%` Brier improvement, `0.9500` blind hard-vs-easy AUC; kept over a rejected `v8` ablation) paired with **`domain_6class_v8.json`** (`+5,373` SPDX-clean prose/code/EU-legal/math/log rows, doubling blind `routing_300` coarse match from `23.33% → 50.00%` proxy / `51.67%` Python, `64/64` Rust parity `max|Δp| = 1.11e-7`), **`mixed_pool_irt_unified: true`** symmetric mixed-pool scoring, and a **`0.06 ms` Stage-0 fast path**.
 3. **Two First-Class Profiles & Self-Healing Universal Failover:**
    - **`local-openweight`** ([`examples/profile_local_openweight.json`](examples/profile_local_openweight.json)): 100% air-gapped EU-sovereign Apache-2.0 / MIT models only (`Qwen3-8B`, `Qwen2.5-Coder-7B`, `DeepSeek-R1-0528-Qwen3-8B`, `Qwen3-30B-A3B`, `Qwen3-Next-80B-A3B`, `Mistral-Small-3.2-24B`, optional Ollama).
    - **`universal`** ([`examples/profile_universal_aggregator.json`](examples/profile_universal_aggregator.json)): Multi-provider aggregator (OpenRouter, OpenCode Zen, Mistral, local Ollama) with **credential-gated eligibility** (skips unsubscribed paid providers automatically), **`frugal` / `auto` / `quality`** routing presets, live price/context catalog sync (`scripts/laptop/sync-models.py`), `supports_tools` & context-window hard filtering, `min_reasoning_max_tokens` protection, and **automatic `402` / `429` / `401` / `403` / `5xx` failover** with instant circuit-breaker tripping.
@@ -37,7 +37,7 @@ Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, amb
 | `router_v6_local_8b` (`8,636 / 2,045 / 2,186 × 20`) | `Qwen3-8B` (`0.6969`) | `75%` | **`101.35%`** ret. | **`35.11%`** | **`+7.08 pp`** `[+5.43, +8.73]` | `64/64` | `2.68e-7` (`q`) | `16.06 ms` |
 | `router_v6_r2_openweight_budget` (`21,044 / 4,521 / 4,551 × 12`) | `Qwen3-Next-80B@b2000` (`0.7998`) | `75%` | **`99.84%`** ret. | **`25.53%`** | **`+1.88 pp`** `[+1.28, +2.47]` | `64/64` | `3.78e-7` (`q`) | `12.43 ms` |
 | `router_v6_wmo_routerbench_9` (`825 / 177 / 176 × 9`) | `opus-4-8` (`0.9545`) | `75%` | **`100.00%`** ret. | **`57.87%`** | `+0.75 pp` `[-0.98, +2.82]` | `64/64` | `7.77e-8` (`q`) | `22.60 ms` |
-| **`domain_6class_v7`** (`4,804` clean train, balanced + `T=0.90`) | 6 operational domains | — | **`93.21%` acc** | **`92.70%` macro-F1** | Zero cross-task leakage | **`64/64`** | `3.26e-7` (`prob`) | — |
+| **`domain_6class_v8`** (`8,562` clean train, prose+code+EU+logs, `T=1.05`) | 6 operational domains | — | **`90.49%` `v8_test`** | **`51.67%` blind `300`** | `+28.34 pp` vs `v7` blind `300`, `0` leakage | **`64/64`** | `1.11e-7` (`prob`) | — |
 | **`irt_coldstart_v7`** (`36,606` prompts across 4 pools) | Unseen cold-start models | — | **`0.683–0.741`** hard AUC | **`+6.7–9.9%`** Brier gain | Zero extra ONNX pass | **`64/64`** | `3.12e-7` (`diff`) | — |
 
 ### 2. Universal IRT Cold-Start v7 Evaluation (`reports_v7/synapsegate_v7_irt_and_domain.json`)
@@ -77,12 +77,12 @@ python3 scripts/check_licenses.py .
 # 3. Download FP32 Granite-107M ONNX + SynapseGate v6/v7 heads from Hugging Face
 hf download tokens/synapsegate-router --local-dir models_v6
 
-# 4. Prove bit-tight live Rust <-> Python ort parity (64/64 across CARROT + Domain6 v7 + IRT v7)
+# 4. Prove bit-tight live Rust <-> Python ort parity (64/64 across CARROT + Domain6 v8 + IRT v7)
 ./target/release/synapsegate parity \
   --onnx-model models_v6/granite_107m_multi_fp32.onnx \
   --tokenizer models_v6/tokenizer.json \
   --router-artifact models_v6/router_v6_wmo_routerbench_9.json \
-  --domain-artifact models_v6/domain_6class_v7.json \
+  --domain-artifact models_v6/domain_6class_v8.json \
   --irt-artifact models_v6/irt_coldstart_v7.json \
   --tol 0.0001 --threads 4
 ```

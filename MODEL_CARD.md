@@ -35,7 +35,7 @@ metrics:
   - brier_score
 ---
 
-# Model Card — `SynapseGate v7`
+# Model Card — `SynapseGate v8`
 
 - **Model Hub:** [`tokens/synapsegate-router`](https://huggingface.co/tokens/synapsegate-router) (public, Apache-2.0)
 - **Companion Security Guard:** [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4) ([`ykbytes/synapseguard`](https://github.com/ykbytes/synapseguard))
@@ -43,12 +43,13 @@ metrics:
 - **Base Encoder:** [`ibm-granite/granite-embedding-107m-multilingual`](https://huggingface.co/ibm-granite/granite-embedding-107m-multilingual) (Apache-2.0, `107M` params, frozen FP32 ONNX)
 - **Production Runtime:** Zero-unsafe Rust gateway & CLI (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`)
 
-## What Changed in v7 (Universal IRT Cold-Start + Rebalanced Domain6 + Self-Healing Failover)
+## What Changed in v8 (`Domain6 v8` + Unified `IRT` + Concave `log_rate` Cost + `L1/L3a` Hardening)
 
-Building on v6's leak-free `CARROT-Ridge + Residual MLP` foundation:
-1. **Universal IRT Cold-Start Capability Router (`irt_coldstart_v7.json`, `91 KB`):** Trained jointly across all `36,606` de-leaked prompts from all 4 pools on frozen Granite-107M FP32 embeddings with zero extra ONNX pass. Predicts query difficulty `b(q)`, discrimination `a(q)`, Duan-smeared output token length (`smear = 1.311`), and `needs_reasoning` (`val AUC = 0.6428`), giving **any brand-new unseen model** prompt-adaptive quality estimation (`P(correct|q,m) = sigmoid(a(q)*(logit(prior_q) - b(q)))`, anchored to the active CARROT pool's logit scale).
-2. **Class-Balanced `Domain6 v7` (`domain_6class_v7.json`, `141 KB`):** Trained with `class_weight="balanced"` + validation temperature scaling (`T = 0.90`, `C = 8.0`) on `4,804` zero-leakage training rows (`93.21%` test acc / `92.70%` macro-F1, `64/64` Rust parity, `max|Δp| = 3.26e-7`).
-3. **Live-Tariff Enforcement & Modes:** Computes real-time USD cost from predicted output tokens × live `ModelProfile` prices (`use_live_tariffs: true`), adds `0.1 ms` mode-aware Stage-0 fast path for trivial chat, `frugal`/`auto`/`quality` virtual models, credential-gated auto-eligibility, and automatic `402`/`429`/`401`/`403`/`5xx` failover.
+Building on v7's leak-free `CARROT-Ridge + Residual MLP` + `IRT Cold-Start v7` foundation:
+1. **De-biased Prose/Code/Multilingual `Domain6 v8` (`domain_6class_v8.json`, `115 KB`):** Added **`5,373` SPDX-permissive rows** (`ise-uiuc/Magicoder-OSS-Instruct-75K` MIT, `jalpan04/devops-sft-dataset` Apache-2.0, `TIGER-Lab/TheoremQA` MIT, `openai/gsm8k` MIT, `coastalcph/lex_glue:eurlex` CC-BY-4.0, multilingual `OpenAssistant/oasst1` Apache-2.0, and disjoint synthetic SRE logs) while capping noisy prose `camel-ai/aiops` (`827 → 280`). More than doubled blind `routing_300` coarse domain accuracy from **`23.33% → 51.67%` (`50.00%` proxy incl. Stage-0)** while achieving **`90.49%` acc / `90.43%` macro-F1** on `v8_test` (`n = 1,682`) and **`64/64` Rust `ort` parity (`max|Δp| = 1.11e-7`)**.
+2. **Concave `log_rate` Cost & Unified Mixed-Pool IRT Scoring:** Eliminated the `8.5×` CARROT-vs-IRT token asymmetry and `20×` linear log-length penalty that previously inverted `balanced` routing (`easy→80B / hard→7B` and `easy→glm-5.2 / hard→haiku-5.5`). Blind `routing_300` `balanced` mode is now strictly monotonic across both profiles (`R291` `22.9 KB` `etcd` SEV-1 routes to `claude-sonnet-5` / `claude-opus-4.8` on Universal and `Qwen3-Next-80B` on Local EU).
+3. **Deterministic `L1/L3a` Obfuscation Hardening:** Added `\xHH` escaped-byte decoding (`canonicalizer.rs`), `>= 3` zero-width smuggling escalation (`L1_canonicalizer`), and hyphen-spaced word deobfuscation (`rules.rs`), raising `G061..G070` deterministic pre-neural detection from `L1 3/10 → 5/10` and `L3a 2/10 → 3/10`.
+4. **Honest `IRT Cold-Start v7` Retention:** An experimental pool-centered `irt_coldstart_v8` ablation doubled `val diff_mse` (`2.30 → 4.65`) and regressed `r2_openweight_budget` Brier gain (`+6.66% → +2.48%`), so **`irt_coldstart_v7.json`** remains the production default (archived ablation: `reports_v8/synapsegate_v8_irt_and_domain.json`).
 
 ## Shipped Artifacts (Hugging Face)
 
@@ -60,11 +61,12 @@ Building on v6's leak-free `CARROT-Ridge + Residual MLP` foundation:
 | `router_v6_local_8b.json` | `2.6 MB` | JSON | Tariff-decoupled Ridge+MLP head for `local_8b` (`20` open-weight models) |
 | `router_v6_r2_openweight_budget.json` | `2.7 MB` | JSON | Tariff-decoupled Ridge+MLP head for `r2_openweight_budget` (`12` model×budget arms) |
 | `router_v6_wmo_routerbench_9.json` | `2.3 MB` | JSON | Tariff-decoupled Ridge+MLP head for `wmo_routerbench_9` (`9` frontier models) |
-| **`domain_6class_v7.json`** | `141 KB` | JSON | **Balanced + temp-calibrated (`T=0.90`) 6-domain classifier** (`93.21%` acc / `92.70%` macro-F1) |
-| **`irt_coldstart_v7.json`** | `91 KB` | JSON | **Universal IRT cold-start head** (`36,606` prompts, `+6.66%` to `+9.87%` Brier gain) |
+| **`domain_6class_v8.json`** | `115 KB` | JSON | **De-biased prose/code/EU-legal/math/log 6-domain head (`T=1.05`)** (`90.49%` `v8_test`, **`51.67%` blind `300`**) |
+| **`irt_coldstart_v7.json`** | `91 KB` | JSON | **Universal IRT cold-start head** (`36,606` prompts, `+6.66%` to `+9.87%` Brier gain; kept over rejected `v8` ablation) |
+| `domain_6class_v7.json` | `141 KB` | JSON | Legacy v7 6-domain classifier (`93.21%` old_test acc, `23.33%` blind `300`) |
 | `domain_6class_v6.json` | `149 KB` | JSON | Legacy v6 6-domain classifier (`93.29%` acc / `92.78%` macro-F1) |
 
-## Verified Results & Live Rust `ort` Parity (`reports_v6/` & `reports_v7/`)
+## Verified Results & Live Rust `ort` Parity (`reports_v6/`, `reports_v7/`, & `reports_v8/`)
 
 | Artifact | Budget Cap | Retained / Metric | Cost Saved / Gain | Δ vs Best Fixed Mix `[95% CI]` | Rust Parity | Max Parity Error | Rust p50 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -72,7 +74,7 @@ Building on v6's leak-free `CARROT-Ridge + Residual MLP` foundation:
 | `router_v6_local_8b.json` | `75%` | **`101.35%`** | **`35.11%`** | **`+7.08 pp`** `[+5.43, +8.73]` | `64/64` | `2.68e-7` (`q`) | `16.06 ms` |
 | `router_v6_r2_openweight_budget.json` | `75%` | **`99.84%`** | **`25.53%`** | **`+1.88 pp`** `[+1.28, +2.47]` | `64/64` | `3.78e-7` (`q`) | `12.43 ms` |
 | `router_v6_wmo_routerbench_9.json` | `75%` | **`100.00%`** | **`57.87%`** | `+0.75 pp` `[-0.98, +2.82]` | `64/64` | `7.77e-8` (`q`) | `22.60 ms` |
-| **`domain_6class_v7.json`** | — | `93.21%` acc | `92.70%` macro-F1 | Balanced + `T=0.90`, `0` leakage | **`64/64`** | `3.26e-7` (`prob`) | — |
+| **`domain_6class_v8.json`** | — | **`90.49%` `v8_test`** | **`51.67%` blind `300`** | `+28.34 pp` vs `v7` blind `300`, `0` leakage | **`64/64`** | `1.11e-7` (`prob`) | — |
 | **`irt_coldstart_v7.json`** | — | `0.683–0.741` hard AUC | `+6.66–9.87%` Brier | Unseen-model zero-shot calibration | **`64/64`** | `3.12e-7` (`diff`) | — |
 
 ## Honest Limitations

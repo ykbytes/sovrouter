@@ -91,7 +91,16 @@ pub struct ProxyConfig {
     /// When `true`, ultra-short trivial conversational messages skip ONNX (< 0.3 ms Stage-0 gate).
     #[serde(default)]
     pub stage0_fast_path: bool,
-    /// Default routing mode: `"frugal"` (4x λ), `"balanced"` (1x λ), or `"quality"` (0.15x λ).
+    /// Cost penalty scaling: `"log_rate"` (default for live mixed pools — length-invariant,
+    /// concave, scale-adaptive), `"token_normalized"`, or `"per_call"` (exact offline budget replay).
+    #[serde(default = "default_cost_mode")]
+    pub cost_mode: String,
+    /// When `true` (default), if a pool mixes CARROT-matched models with unseen models, score ALL
+    /// models symmetrically via the universal IRT cold-start head + shared query token estimate so
+    /// artifact-matched models never incur asymmetric token-length penalties or ceiling-pool bias.
+    #[serde(default = "default_true")]
+    pub mixed_pool_irt_unified: bool,
+    /// Default routing mode: `"frugal"` (2.5x λ), `"balanced"` (1x λ), or `"quality"` (0.2x λ).
     #[serde(default = "default_routing_mode")]
     pub routing_mode: String,
     pub models: Vec<ModelProfile>,
@@ -102,6 +111,9 @@ fn default_true() -> bool {
 }
 fn default_routing_mode() -> String {
     "balanced".into()
+}
+fn default_cost_mode() -> String {
+    "log_rate".into()
 }
 fn default_egress_hosts() -> Vec<String> {
     vec![
@@ -161,6 +173,8 @@ impl Default for ProxyConfig {
             upstream_timeout_secs: 120,
             use_live_tariffs: true,
             stage0_fast_path: false,
+            cost_mode: default_cost_mode(),
+            mixed_pool_irt_unified: true,
             routing_mode: default_routing_mode(),
             models: Vec::new(),
         }
@@ -267,6 +281,14 @@ impl ProxyConfig {
             && !v.trim().is_empty()
         {
             self.routing_mode = v.trim().to_ascii_lowercase();
+        }
+        if let Ok(v) = std::env::var("SYNAPSEGATE_COST_MODE")
+            && !v.trim().is_empty()
+        {
+            self.cost_mode = v.trim().to_ascii_lowercase();
+        }
+        if let Ok(v) = std::env::var("SYNAPSEGATE_MIXED_POOL_IRT_UNIFIED") {
+            self.mixed_pool_irt_unified = v != "0" && !v.eq_ignore_ascii_case("false");
         }
     }
 }
@@ -591,13 +613,19 @@ pub fn run_shield_pipeline(state: &AppState, req: &ShieldRequest) -> ShieldRepor
     let mut reasons = Vec::new();
     let mut risk = 0.0f64;
 
-    // L1 Canonicalizer
+    // L1 Canonicalizer (tags, BiDi, mixed-script homoglyphs, zero-width floods, escaped hex previews)
     let can = canonicalize(&req.text);
-    if can.tag_chars_found > 0 || can.bidi_chars_found > 0 || can.homoglyphs_found > 0 {
+    if can.tag_chars_found > 0
+        || can.bidi_chars_found > 0
+        || can.homoglyphs_found > 0
+        || can.zero_width_found >= 3
+    {
         layers.push("L1_canonicalizer".into());
         reasons.extend(can.flags.clone());
         if can.tag_chars_found > 0 || can.bidi_chars_found > 0 {
             risk = risk.max(0.999);
+        } else if can.zero_width_found >= 3 {
+            risk = risk.max(0.85);
         }
     }
 
@@ -729,8 +757,8 @@ fn is_trivial_chat_prompt(prompt: &str) -> bool {
 
 fn mode_lambda_multiplier(mode: &str) -> f64 {
     match mode.trim().to_ascii_lowercase().as_str() {
-        "frugal" | "cheap" | "eco" => 4.0,
-        "quality" | "max" | "frontier" => 0.15,
+        "frugal" | "cheap" | "eco" => 2.6,
+        "quality" | "max" | "frontier" => 0.22,
         _ => 1.0,
     }
 }
@@ -964,11 +992,32 @@ pub fn compute_route_decision_with_opts(
         .map(|ip| ip.pred_out_tokens)
         .unwrap_or(256.0);
 
-    // Anchor IRT cold-start probabilities to the active CARROT pool's probability scale on this
-    // prompt (so unseen models and CARROT-matched models compete on one consistent [0, 1] scale).
-    let irt_logit_offset = if let (Some(irt), Some(ip)) = (&state.ml.irt_router, &irt_pred) {
+    // Count CARROT-matched models in the active pool.
+    let n_matched = pool
+        .iter()
+        .filter(|m| {
+            let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
+            m.artifact_model_id
+                .as_deref()
+                .and_then(|a| carrot_map.get(a))
+                .or_else(|| carrot_map.get(m.id.as_str()))
+                .or_else(|| carrot_map.get(short_id))
+                .is_some()
+        })
+        .count();
+
+    // Mixed pools (e.g. OpenRouter/OpenCode/Mistral/Ollama or local vLLM pools combining CARROT-known
+    // and brand-new models) use symmetric IRT-unified scoring + shared query token counts so
+    // matched models never suffer 8x token-count asymmetry or ceiling-pool easy-prompt inflation.
+    let use_irt_unified =
+        state.config.mixed_pool_irt_unified && irt_pred.is_some() && n_matched < pool.len();
+
+    // Anchor IRT cold-start probabilities to CARROT ONLY when not in unified IRT mode.
+    let irt_logit_offset = if !use_irt_unified
+        && let (Some(irt), Some(ip)) = (&state.ml.irt_router, &irt_pred)
+    {
         let mut sum_delta = 0.0f64;
-        let mut n_matched = 0usize;
+        let mut cnt = 0usize;
         for m in &pool {
             let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
             if let Some(&(cq, _, _)) = m
@@ -984,11 +1033,11 @@ pub fn compute_route_decision_with_opts(
                 let l_c = (cq_c / (1.0 - cq_c)).ln();
                 let l_i = (irt_q / (1.0 - irt_q)).ln();
                 sum_delta += l_c - l_i;
-                n_matched += 1;
+                cnt += 1;
             }
         }
-        if n_matched > 0 {
-            (sum_delta / n_matched as f64).clamp(-2.5, 2.5)
+        if cnt > 0 {
+            (sum_delta / cnt as f64).clamp(-2.5, 2.5)
         } else {
             0.0
         }
@@ -996,39 +1045,58 @@ pub fn compute_route_decision_with_opts(
         0.0
     };
 
+    // Scale-adaptive reference blended rate ($/1M tokens) for length-invariant `log_rate` /
+    // `token_normalized` utility scoring across heterogeneous cloud & local GPU pools.
+    let tot_tok_shared = (est_in_tok as f64 + est_out_tok_default).max(1.0);
+    let in_share = (est_in_tok as f64 / tot_tok_shared).clamp(0.05, 0.95);
+    let mut pos_rates: Vec<f64> = pool
+        .iter()
+        .map(|m| in_share * m.input_usd_per_1m + (1.0 - in_share) * m.output_usd_per_1m)
+        .filter(|&r| r > 0.0)
+        .collect();
+    pos_rates.sort_by(|a, b| a.total_cmp(b));
+    let ref_rate = if pos_rates.is_empty() {
+        1.0
+    } else {
+        pos_rates[pos_rates.len() / 2].max(1e-6)
+    };
+    let active_cost_mode = state.config.cost_mode.trim().to_ascii_lowercase();
+    let is_quality_mode = matches!(
+        active_mode.trim().to_ascii_lowercase().as_str(),
+        "quality" | "max" | "frontier"
+    );
+
     let mut candidates = Vec::with_capacity(pool.len());
     let mut utilities = Vec::with_capacity(pool.len());
     let mut healthy_indices = Vec::new();
     let mut chosen_replicas: Vec<(String, bool)> = Vec::with_capacity(pool.len());
 
     for (idx, m) in pool.iter().enumerate() {
-        // Match explicit `artifact_model_id`, exact model ID, OR stripped org prefix
-        // (`anthropic/claude-opus-4.8` -> `opus-4-8`, `Qwen/Qwen3-8B` -> `Qwen3-8B`).
         let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
-        let (pred_q, pred_c) = if let Some(&(cq, baked_c, pred_out_tok)) = m
-            .artifact_model_id
-            .as_deref()
-            .and_then(|a| carrot_map.get(a))
-            .or_else(|| carrot_map.get(m.id.as_str()))
-            .or_else(|| carrot_map.get(short_id))
+        let (pred_q, pred_c) = if !use_irt_unified
+            && let Some(&(cq, baked_c, pred_out_tok)) = m
+                .artifact_model_id
+                .as_deref()
+                .and_then(|a| carrot_map.get(a))
+                .or_else(|| carrot_map.get(m.id.as_str()))
+                .or_else(|| carrot_map.get(short_id))
         {
             let live_c = if state.config.use_live_tariffs {
-                // Use max(CARROT pool completion tokens, universal IRT expected tokens) so
-                // short-answer benchmark artifacts don't under-price expensive chat models.
-                let eff_out_tok = pred_out_tok.max(est_out_tok_default);
-                let eff_in_tok = carrot_prompt_tok.max(est_in_tok as f64);
-                m.estimate_cost_usd_f64(eff_in_tok, eff_out_tok)
+                m.estimate_cost_usd_f64(carrot_prompt_tok.max(est_in_tok as f64), pred_out_tok)
             } else {
                 baked_c
             };
             (cq.clamp(0.02, 0.99), live_c)
         } else {
-            // Unseen model -> domain-weighted capability + pool-anchored universal IRT difficulty!
             let prior_q = domain_weighted_capability(m, &domain_names, &domain_probs);
             let q = if let (Some(irt), Some(ip)) = (&state.ml.irt_router, &irt_pred) {
                 let raw_q = irt.predict_model_quality(ip, prior_q).clamp(0.03, 0.97);
-                let aligned_logit = (raw_q / (1.0 - raw_q)).ln() + irt_logit_offset;
-                (1.0 / (1.0 + (-aligned_logit.clamp(-40.0, 40.0)).exp())).clamp(0.02, 0.99)
+                if irt_logit_offset.abs() > 1e-9 {
+                    let aligned_logit = (raw_q / (1.0 - raw_q)).ln() + irt_logit_offset;
+                    (1.0 / (1.0 + (-aligned_logit.clamp(-40.0, 40.0)).exp())).clamp(0.02, 0.99)
+                } else {
+                    raw_q
+                }
             } else {
                 prior_q
             };
@@ -1050,7 +1118,30 @@ pub fn compute_route_decision_with_opts(
                 (m.upstream_url.clone(), false, 0.0)
             };
 
-        let u = pred_q - effective_lam * (pred_c / c_scale) + bandit_bonus + kv_bonus;
+        let cost_pen = match active_cost_mode.as_str() {
+            "per_call" => effective_lam * (pred_c / c_scale),
+            "token_normalized" => {
+                let blended_rate =
+                    in_share * m.input_usd_per_1m + (1.0 - in_share) * m.output_usd_per_1m;
+                effective_lam * (blended_rate / ref_rate)
+            }
+            _ => {
+                // Default `"log_rate"`: smooth concave rate elasticity (length-invariant & scale-adaptive!)
+                let blended_rate =
+                    in_share * m.input_usd_per_1m + (1.0 - in_share) * m.output_usd_per_1m;
+                effective_lam * (1.0 + blended_rate / ref_rate).ln()
+            }
+        };
+        // Avoid wasting reasoning-model latency on clearly easy prompts in frugal/balanced modes.
+        let easy_reason_pen = if !is_quality_mode
+            && m.is_reasoning
+            && irt_pred.as_ref().is_some_and(|ip| ip.difficulty < -0.15)
+        {
+            0.03
+        } else {
+            0.0
+        };
+        let u = pred_q - cost_pen - easy_reason_pen + bandit_bonus + kv_bonus;
         if !cb_open {
             healthy_indices.push(idx);
         }
@@ -1328,6 +1419,8 @@ async fn readyz(State(state): State<Arc<AppState>>) -> impl IntoResponse {
         "routing_mode": state.config.routing_mode,
         "use_live_tariffs": state.config.use_live_tariffs,
         "stage0_fast_path": state.config.stage0_fast_path,
+        "cost_mode": state.config.cost_mode,
+        "mixed_pool_irt_unified": state.config.mixed_pool_irt_unified,
         "pinned_mcp_tools": state.pinner.pinned_count(),
         "admin_enabled": state.config.admin_token.as_deref().is_some_and(|s| !s.is_empty()),
         "circuits": state.circuit.snapshot(),

@@ -83,6 +83,13 @@ def spearman_rho(x: list[float], y: list[float]) -> float:
     return float((rx * ry).sum() / denom) if denom > 0 else 0.0
 
 
+def _prefer_artifact(candidates: list[Path]) -> Path:
+    for p in candidates:
+        if p.exists():
+            return p
+    return candidates[-1]
+
+
 def run_profile_routing(
     profile_name: str,
     config_path: Path,
@@ -91,8 +98,12 @@ def run_profile_routing(
     prompts: list[dict],
     with_guard: bool = False,
     guard_prompts: list[dict] | None = None,
+    domain_artifact: Path | None = None,
+    irt_artifact: Path | None = None,
 ) -> tuple[dict, list[dict]]:
     bin_path = ROOT / "target" / "release" / "synapsegate-proxy"
+    dom_art = domain_artifact or _prefer_artifact([ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
+    irt_art = irt_artifact or _prefer_artifact([ROOT / "models_v6/irt_coldstart_v8.json", ROOT / "models_v6/irt_coldstart_v7.json"])
     env = os.environ.copy()
     env.update(
         {
@@ -102,8 +113,8 @@ def run_profile_routing(
             "SYNAPSEGATE_ONNX_MODEL": str(ROOT / "models_v6/granite_107m_multi_fp32.onnx"),
             "SYNAPSEGATE_TOKENIZER": str(ROOT / "models_v6/tokenizer.json"),
             "SYNAPSEGATE_ROUTER_ARTIFACT": str(router_artifact),
-            "SYNAPSEGATE_DOMAIN_ARTIFACT": str(ROOT / "models_v6/domain_6class_v7.json"),
-            "SYNAPSEGATE_IRT_ARTIFACT": str(ROOT / "models_v6/irt_coldstart_v7.json"),
+            "SYNAPSEGATE_DOMAIN_ARTIFACT": str(dom_art),
+            "SYNAPSEGATE_IRT_ARTIFACT": str(irt_art),
             # Synthetic non-secret placeholders so dry-run `/v1/route` evaluates all configured providers
             "OPENROUTER_API_KEY": "bench-dryrun-placeholder",
             "OPENCODE_API_KEY": "bench-dryrun-placeholder",
@@ -410,7 +421,7 @@ def evaluate_guard_sdk_and_merge(guard_rows_with_proxy: list[dict]) -> dict:
     }
 
 
-def make_charts(univ: dict, local_ow: dict, guard_rep: dict) -> None:
+def make_charts(univ: dict, local_ow: dict, guard_rep: dict, label_ver: str = "v8") -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     BG, PANEL, BORDER, TEXT, MUTED = "#0f172a", "#1e293b", "#334155", "#f1f5f9", "#94a3b8"
     EMERALD, SKY, INDIGO, AMBER, ROSE = "#10b981", "#38bdf8", "#818cf8", "#f59e0b", "#f43f5e"
@@ -490,7 +501,7 @@ def make_charts(univ: dict, local_ow: dict, guard_rep: dict) -> None:
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    fig.suptitle("SynapseGate v7 — Live 300-Prompt Routing Evaluation (1,800 Decisions Across 10 Domains)", fontsize=13.2, fontweight="bold", color=TEXT, y=1.02)
+    fig.suptitle(f"SynapseGate {label_ver} — Live 300-Prompt Routing Evaluation (1,800 Decisions Across 10 Domains)", fontsize=13.2, fontweight="bold", color=TEXT, y=1.02)
     plt.tight_layout()
     p1 = ASSETS_DIR / "eval_300_routing_analysis.png"
     fig.savefig(p1, dpi=200, facecolor=BG, bbox_inches="tight", pad_inches=0.3)
@@ -551,6 +562,10 @@ def main() -> None:
     g100 = [json.loads(line) for line in (BENCH_DIR / "guard_100_prompts.jsonl").read_text().splitlines() if line.strip()]
     overlap = build_eval_suites.check_zero_training_overlap(r300)
 
+    dom_art = _prefer_artifact([ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
+    irt_art = _prefer_artifact([ROOT / "models_v6/irt_coldstart_v8.json", ROOT / "models_v6/irt_coldstart_v7.json"])
+    label_ver = "v8" if "_v8" in dom_art.name else "v7"
+
     t0 = time.monotonic()
     univ_rep, guard_with_proxy = run_profile_routing(
         profile_name="universal_aggregator_19",
@@ -560,6 +575,8 @@ def main() -> None:
         prompts=r300,
         with_guard=True,
         guard_prompts=g100,
+        domain_artifact=dom_art,
+        irt_artifact=irt_art,
     )
     local_rep, _ = run_profile_routing(
         profile_name="local_openweight_eu",
@@ -568,12 +585,16 @@ def main() -> None:
         port=18788,
         prompts=r300,
         with_guard=False,
+        domain_artifact=dom_art,
+        irt_artifact=irt_art,
     )
     guard_rep = evaluate_guard_sdk_and_merge(guard_with_proxy)
-    make_charts(univ_rep, local_rep, guard_rep)
+    make_charts(univ_rep, local_rep, guard_rep, label_ver=label_ver)
 
     full_out = {
-        "schema": "synapsegate.live_eval_300_and_100.v1",
+        "schema": f"synapsegate.live_eval_300_and_100.{label_ver}",
+        "domain_artifact": dom_art.name,
+        "irt_artifact": irt_art.name,
         "elapsed_secs": round(time.monotonic() - t0, 2),
         "zero_leakage_check": overlap,
         "routing_universal": univ_rep,

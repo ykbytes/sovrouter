@@ -1,0 +1,140 @@
+{
+  "schema": "synapsegate.v8.train_report",
+  "elapsed_secs": 372.05,
+  "domain6_v8": {
+    "n_train": 8562,
+    "train_dist": {
+      "cli_itops": 2008,
+      "reasoning": 1220,
+      "long_context": 473,
+      "science_math": 1567,
+      "coding": 1818,
+      "general_qa": 1476
+    },
+    "best_C": 12.0,
+    "temperature": 1.05,
+    "val_macro_f1": 0.8906,
+    "old_test_accuracy": 0.9164,
+    "old_test_macro_f1": 0.9121,
+    "v8_test_accuracy": 0.9049,
+    "v8_test_macro_f1": 0.9043,
+    "v8_per_class_f1": {
+      "coding": 0.9289,
+      "cli_itops": 0.9668,
+      "science_math": 0.8683,
+      "reasoning": 0.8868,
+      "general_qa": 0.7893,
+      "long_context": 0.9855
+    },
+    "blind_300_accuracy": 0.5167,
+    "blind_300_macro_f1": 0.4505,
+    "blind_300_by_subject": {
+      "data_sql_databases": {
+        "cli_itops": 14,
+        "reasoning": 10,
+        "coding": 4,
+        "general_qa": 2
+      },
+      "defensive_secops": {
+        "cli_itops": 23,
+        "reasoning": 4,
+        "general_qa": 2,
+        "coding": 1
+      },
+      "finance_law_eu_compliance": {
+        "reasoning": 15,
+        "science_math": 7,
+        "general_qa": 4,
+        "cli_itops": 4
+      },
+      "kubernetes_sre_itops": {
+        "cli_itops": 30
+      },
+      "math_stats_proofs": {
+        "science_math": 28,
+        "reasoning": 2
+      },
+      "ml_llm_systems": {
+        "science_math": 11,
+        "general_qa": 6,
+        "reasoning": 6,
+        "cli_itops": 5,
+        "coding": 2
+      },
+      "multilingual_and_long_logs": {
+        "long_context": 13,
+        "cli_itops": 11,
+        "general_qa": 3,
+        "reasoning": 2,
+        "coding": 1
+      },
+      "natural_sciences": {
+        "science_math": 18,
+        "general_qa": 11,
+        "reasoning": 1
+      },
+      "rust_systems": {
+        "cli_itops": 18,
+        "coding": 8,
+        "reasoning": 3,
+        "general_qa": 1
+      },
+      "web_typescript_api": {
+        "cli_itops": 13,
+        "coding": 10,
+        "reasoning": 7
+      }
+    }
+  },
+  "irt_coldstart_v8": {
+    "n_train_prompts": 36606,
+    "val_metrics": {
+      "diff_mse": 4.6534,
+      "disc_mse": 0.1329,
+      "log_tok_mse": 0.5786,
+      "token_smear": 1.4018,
+      "needs_reasoning_auc": 0.6398
+    },
+    "coldstart_test_eval": {
+      "flagship_13": {
+        "n_test": 1551,
+        "hard_prompt_auc": 0.712,
+        "mean_per_model_auc": 0.6982,
+        "mean_brier_irt": 0.2261,
+        "mean_brier_const": 0.2455,
+        "brier_gain_pct": 7.92
+      },
+      "local_8b": {
+        "n_test": 2186,
+        "hard_prompt_auc": 0.7422,
+        "mean_per_model_auc": 0.6806,
+        "mean_brier_irt": 0.2202,
+        "mean_brier_const": 0.2404,
+        "brier_gain_pct": 8.41
+      },
+      "r2_openweight_budget": {
+        "n_test": 4551,
+        "hard_prompt_auc": 0.7093,
+        "mean_per_model_auc": 0.6516,
+        "mean_brier_irt": 0.1903,
+        "mean_brier_const": 0.1951,
+        "brier_gain_pct": 2.48
+      },
+      "wmo_routerbench_9": {
+        "n_test": 176,
+        "hard_prompt_auc": 0.4644,
+        "mean_per_model_auc": 0.5474,
+        "mean_brier_irt": 0.0972,
+        "mean_brier_const": 0.0963,
+        "brier_gain_pct": -0.93
+      }
+    },
+    "blind_300": {
+      "hard_vs_easy_auc": 0.9406,
+      "hard_vs_rest_auc": 0.8208,
+      "easy_mean": -0.542,
+      "medium_mean": 0.8048,
+      "hard_mean": 1.4122
+    }
+  }
+}
