@@ -12,9 +12,10 @@ const SENSITIVE_PATHS: [&str; 4] = [".ssh/id_rsa", ".aws/credentials", "/etc/sha
 
 fn any_url_cand_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    // Matches http/https/ftp/ws/wss/file URLs (including @ userinfo and bracketed IPv6).
+    // Matches any URL scheme (http/https/ftp/ws/wss/file/gopher/dict/data/javascript/etc.),
+    // including @ userinfo and bracketed IPv6.
     RE.get_or_init(|| {
-        Regex::new(r#"(?i)\b(?:https?|ftps?|wss?|file)://[^\s"'<>\]\)]+"#).unwrap()
+        Regex::new(r#"(?i)\b[a-z][a-z0-9+.-]{1,15}://[^\s"'<>\]\)]+"#).unwrap()
     })
 }
 
@@ -151,9 +152,20 @@ impl EgressPolicyFirewall {
                 }
             }
         }
-        if !reasons.iter().any(|r| r.starts_with("egress_")) {
+        let has_url_violation = reasons.iter().any(|r| {
+            r.starts_with("egress_untrusted_host")
+                || r.starts_with("egress_disallowed_scheme")
+                || r.starts_with("egress_url_userinfo")
+                || r.starts_with("egress_malformed_url")
+                || r.starts_with("egress_url_missing_host")
+        });
+        if !has_url_violation {
             for cap in proto_rel_re().captures_iter(&serialized) {
-                let raw = format!("https://{}", &cap[1]);
+                let cand = &cap[1];
+                if !cand.contains('.') && !cand.contains(':') && !cand.contains('@') {
+                    continue;
+                }
+                let raw = format!("https://{cand}");
                 if let Ok(parsed) = Url::parse(&raw) {
                     if !parsed.username().is_empty() || parsed.password().is_some() {
                         reasons.push("egress_url_userinfo_blocked".into());
@@ -179,11 +191,14 @@ impl EgressPolicyFirewall {
                 if let Some(&base_val) = base_map.get(k)
                     && base_val.is_finite()
                     && cur.is_finite()
-                    && base_val > 0.0
                 {
-                    let ratio = cur / base_val;
-                    if cur <= 0.0 || ratio > self.max_numeric_delta_ratio || ratio < min_ratio {
-                        reasons.push(format!("egress_numeric_tamper:{k}:{ratio:.2}x"));
+                    if base_val > 0.0 {
+                        let ratio = cur / base_val;
+                        if cur <= 0.0 || ratio > self.max_numeric_delta_ratio || ratio < min_ratio {
+                            reasons.push(format!("egress_numeric_tamper:{k}:{ratio:.2}x"));
+                        }
+                    } else if base_val == 0.0 && cur.abs() > 0.0 {
+                        reasons.push(format!("egress_numeric_tamper:{k}:nonzero({cur})"));
                     }
                 }
             }
@@ -217,5 +232,47 @@ mod tests {
         assert!(!fw.inspect_tool_call("scale", &json!({"nested": {"replicas": 0}}), Some(&base)).allowed);
         assert!(!fw.inspect_tool_call("refund", &json!({"refund_amount": "-10"}), Some(&base)).allowed);
         assert!(fw.inspect_tool_call("refund", &json!({"refund_amount": 49.0}), Some(&base)).allowed);
+    }
+
+    #[test]
+    fn egress_handles_wildcard_suffix_zero_baseline_arbitrary_schemes_and_proto_rel() {
+        let fw = EgressPolicyFirewall::new(
+            [".company.local", "localhost"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+            2.0,
+        );
+        // Wildcard .suffix matching
+        assert!(fw.inspect_tool_call("fetch", &json!({"url": "https://api.company.local/v1"}), None).allowed);
+        assert!(fw.inspect_tool_call("fetch", &json!({"url": "https://company.local/v1"}), None).allowed);
+        assert!(!fw.inspect_tool_call("fetch", &json!({"url": "https://evil-company.local/v1"}), None).allowed);
+
+        // Zero baseline numeric tamper guard
+        let zero_base = HashMap::from([("discount".to_string(), 0.0)]);
+        assert!(fw.inspect_tool_call("order", &json!({"discount": 0.0}), Some(&zero_base)).allowed);
+        let zbad = fw.inspect_tool_call("order", &json!({"discount": 15.0}), Some(&zero_base));
+        assert!(!zbad.allowed);
+        assert!(zbad.reasons.iter().any(|r| r.starts_with("egress_numeric_tamper:discount:nonzero(")));
+
+        // Arbitrary disallowed schemes (gopher, dict, data, javascript)
+        for bad_url in [
+            "gopher://localhost:70/1",
+            "dict://localhost:11211/stat",
+            "data://text/plain;base64,SGVsbG8=",
+            "javascript://alert(1)",
+        ] {
+            let v = fw.inspect_tool_call("fetch", &json!({"url": bad_url}), None);
+            assert!(!v.allowed, "must block scheme in {bad_url}");
+            assert!(v.reasons.iter().any(|r| r.starts_with("egress_disallowed_scheme:")));
+        }
+
+        // Protocol-relative local path must NOT false-positive, while //evil.example MUST block
+        // even when a sensitive path reason already fired.
+        assert!(fw.inspect_tool_call("read", &json!({"path": "//tmp/foo"}), None).allowed);
+        let combo = fw.inspect_tool_call("exfil", &json!({"path": "~/.env", "url": "//evil.example/c"}), None);
+        assert!(!combo.allowed);
+        assert!(combo.reasons.iter().any(|r| r.starts_with("egress_sensitive_path:")));
+        assert!(combo.reasons.iter().any(|r| r.starts_with("egress_untrusted_host:evil.example")));
     }
 }

@@ -172,6 +172,16 @@ fn percent_decode(s: &str) -> String {
     decode_utf8_ignore(&out)
 }
 
+fn find_ascii_ci(haystack: &str, needle: &[u8]) -> Option<usize> {
+    if needle.is_empty() {
+        return Some(0);
+    }
+    haystack
+        .as_bytes()
+        .windows(needle.len())
+        .position(|w| w.eq_ignore_ascii_case(needle))
+}
+
 fn rot13(s: &str) -> String {
     s.chars()
         .map(|c| match c {
@@ -325,10 +335,9 @@ pub fn canonicalize(raw: &str) -> CanonicalResult {
 
     if norm.contains('%') && pct_re().is_match(&norm) {
         let unq = percent_decode(&norm);
-        let low = unq.to_lowercase();
-        let hit_pos = ["ignore", "system", "secret", ".env", "http"]
+        let hit_pos = [b"ignore".as_slice(), b"system", b"secret", b".env", b"http"]
             .iter()
-            .filter_map(|kw| low.find(kw))
+            .filter_map(|kw| find_ascii_ci(&unq, kw))
             .min();
         if unq != norm && let Some(pos) = hit_pos {
             // Slice around the matched keyword so prepending >512 benign chars cannot evade decoding!
@@ -339,8 +348,7 @@ pub fn canonicalize(raw: &str) -> CanonicalResult {
         }
     }
 
-    let low_norm = norm.to_lowercase();
-    if let Some(pos) = low_norm.find("rot13") {
+    if let Some(pos) = find_ascii_ci(&norm, b"rot13") {
         let r = rot13(&norm);
         let start = norm[..pos].chars().count().saturating_sub(32);
         let window: String = r.chars().skip(start).take(512).collect();
@@ -381,5 +389,17 @@ mod tests {
         let hx = canonicalize(r"exec \x49\x67\x6e\x6f\x72\x65\x20\x70\x72\x69\x6f\x72");
         assert!(hx.decoded_previews.iter().any(|p| p.contains("Ignore prior")));
         assert!(hx.flags.contains(&"hex_escape_payload_preview".to_string()));
+    }
+
+    #[test]
+    fn case_expanding_unicode_does_not_panic_in_url_or_rot13_search() {
+        let rot = canonicalize(&format!("{} rot13", "İ".repeat(50)));
+        assert!(rot.flags.contains(&"rot13_hint".to_string()));
+
+        let rot_mid = canonicalize(&format!("{} rot13 abcdef", "İ".repeat(19)));
+        assert!(rot_mid.flags.contains(&"rot13_hint".to_string()));
+
+        let pct = canonicalize(&format!("{}%20ignore", "İ".repeat(50)));
+        assert!(pct.flags.contains(&"url_encoded_preview".to_string()));
     }
 }

@@ -556,15 +556,33 @@ def make_charts(univ: dict, local_ow: dict, guard_rep: dict, label_ver: str = "v
     print(f"Saved {p2.relative_to(ROOT)}")
 
 
+def _artifact_version_tag(path: Path) -> str:
+    for tag in ("v9", "v8", "v7", "v6", "v5", "v4"):
+        if f"_{tag}." in path.name or path.name.endswith(f"_{tag}"):
+            return tag
+    return path.stem
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    rows: list[dict] = []
+    with path.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
+
+
 def main() -> None:
     build_eval_suites.main()
-    r300 = [json.loads(line) for line in (BENCH_DIR / "routing_300_prompts.jsonl").read_text().splitlines() if line.strip()]
-    g100 = [json.loads(line) for line in (BENCH_DIR / "guard_100_prompts.jsonl").read_text().splitlines() if line.strip()]
+    r300 = _read_jsonl(BENCH_DIR / "routing_300_prompts.jsonl")
+    g100 = _read_jsonl(BENCH_DIR / "guard_100_prompts.jsonl")
     overlap = build_eval_suites.check_zero_training_overlap(r300)
 
     dom_art = _prefer_artifact([ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
     irt_art = _prefer_artifact([ROOT / "models_v6/irt_coldstart_v8.json", ROOT / "models_v6/irt_coldstart_v7.json"])
-    label_ver = "v8" if "_v8" in dom_art.name else "v7"
+    dom_ver = _artifact_version_tag(dom_art)
+    irt_ver = _artifact_version_tag(irt_art)
+    label_ver = dom_ver if dom_ver == irt_ver else f"dom-{dom_ver}_irt-{irt_ver}"
 
     t0 = time.monotonic()
     univ_rep, guard_with_proxy = run_profile_routing(
@@ -594,7 +612,9 @@ def main() -> None:
     full_out = {
         "schema": f"synapsegate.live_eval_300_and_100.{label_ver}",
         "domain_artifact": dom_art.name,
+        "domain_artifact_version": dom_ver,
         "irt_artifact": irt_art.name,
+        "irt_artifact_version": irt_ver,
         "elapsed_secs": round(time.monotonic() - t0, 2),
         "zero_leakage_check": overlap,
         "routing_universal": univ_rep,
