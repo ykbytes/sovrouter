@@ -44,6 +44,13 @@ impl<'a> ProbePermit<'a> {
         self.settled = true;
         self.cb.record_failure(&self.key)
     }
+
+    /// Immediately opens the circuit (e.g. on upstream `402` low credits or `401`/`403` missing key)
+    /// so subsequent requests seamlessly skip the unavailable arm during cooldown.
+    pub fn trip_open(mut self) -> CircuitState {
+        self.settled = true;
+        self.cb.trip_open(&self.key)
+    }
 }
 
 impl Drop for ProbePermit<'_> {
@@ -209,6 +216,24 @@ impl CircuitBreaker {
             entry.state = CircuitState::Open;
             entry.opened_at = Some(Instant::now());
         }
+        entry.state
+    }
+
+    /// Immediately opens the circuit for `key` (used on upstream quota/auth exhaustion `401`/`402`/`403`).
+    pub fn trip_open(&self, key: &str) -> CircuitState {
+        if !self.entries.contains_key(key) && self.entries.len() >= self.max_keys {
+            return CircuitState::Open;
+        }
+        let mut entry = self.entries.entry(key.to_string()).or_insert(BreakerEntry {
+            state: CircuitState::Open,
+            consecutive_failures: self.failure_threshold,
+            opened_at: Some(Instant::now()),
+            half_open_probe_started: None,
+        });
+        entry.state = CircuitState::Open;
+        entry.consecutive_failures = self.failure_threshold;
+        entry.opened_at = Some(Instant::now());
+        entry.half_open_probe_started = None;
         entry.state
     }
 

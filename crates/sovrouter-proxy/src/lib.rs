@@ -19,7 +19,9 @@ use sovrouter_core::{
     RouteDecision, ShieldAction, TenantSaltStore, ThinkingMode, ThinkingStyle, adapt_chat_payload,
     validate_upstream_url,
 };
-use sovrouter_ml::{CarrotRidgeRouter, Domain6Classifier, McpShieldGuardV2, OnnxEncoder};
+use sovrouter_ml::{
+    CarrotRidgeRouter, Domain6Classifier, IrtColdStartRouter, McpShieldGuardV2, OnnxEncoder,
+};
 use sovrouter_shield::{
     EgressPolicyFirewall, McpToolPinner, canonicalize, compact_chat_messages_safely, scan_rules,
     scan_secrets_and_pii,
@@ -82,11 +84,24 @@ pub struct ProxyConfig {
     pub compact_min_bytes: usize,
     pub kv_affinity_bonus: f64,
     pub upstream_timeout_secs: u64,
+    /// When `true` (default), compute USD costs from live `ModelProfile.{input,output}_usd_per_1m`
+    /// and predicted output tokens instead of stale artifact-baked tariffs.
+    #[serde(default = "default_true")]
+    pub use_live_tariffs: bool,
+    /// When `true`, ultra-short trivial conversational messages skip ONNX (< 0.3 ms Stage-0 gate).
+    #[serde(default)]
+    pub stage0_fast_path: bool,
+    /// Default routing mode: `"frugal"` (4x λ), `"balanced"` (1x λ), or `"quality"` (0.15x λ).
+    #[serde(default = "default_routing_mode")]
+    pub routing_mode: String,
     pub models: Vec<ModelProfile>,
 }
 
 fn default_true() -> bool {
     true
+}
+fn default_routing_mode() -> String {
+    "balanced".into()
 }
 fn default_egress_hosts() -> Vec<String> {
     vec![
@@ -144,6 +159,9 @@ impl Default for ProxyConfig {
             compact_min_bytes: 8192,
             kv_affinity_bonus: 0.02,
             upstream_timeout_secs: 120,
+            use_live_tariffs: true,
+            stage0_fast_path: false,
+            routing_mode: default_routing_mode(),
             models: Vec::new(),
         }
     }
@@ -239,6 +257,17 @@ impl ProxyConfig {
         {
             self.bandit_state_path = Some(PathBuf::from(v));
         }
+        if let Ok(v) = std::env::var("SOVROUTER_USE_LIVE_TARIFFS") {
+            self.use_live_tariffs = v != "0" && !v.eq_ignore_ascii_case("false");
+        }
+        if let Ok(v) = std::env::var("SOVROUTER_STAGE0_FAST_PATH") {
+            self.stage0_fast_path = v == "1" || v.eq_ignore_ascii_case("true");
+        }
+        if let Ok(v) = std::env::var("SOVROUTER_MODE")
+            && !v.trim().is_empty()
+        {
+            self.routing_mode = v.trim().to_ascii_lowercase();
+        }
     }
 }
 
@@ -247,6 +276,7 @@ pub struct MlBundle {
     pub router_encoder: Option<Arc<OnnxEncoder>>,
     pub guard_encoder: Option<Arc<OnnxEncoder>>,
     pub carrot_router: Option<Arc<CarrotRidgeRouter>>,
+    pub irt_router: Option<Arc<IrtColdStartRouter>>,
     pub domain_clf: Option<Arc<Domain6Classifier>>,
     pub guard_v2: Option<Arc<McpShieldGuardV2>>,
 }
@@ -295,6 +325,9 @@ impl AppState {
                         output_usd_per_1m: (est_cost * 1500.0).max(0.15),
                         license: "configured".into(),
                         probe_quality: cr.val_mean_perf.get(i).copied(),
+                        capability_scores: None,
+                        is_reasoning: is_think,
+                        min_reasoning_max_tokens: None,
                         artifact_model_id: None,
                         api_key_env: None,
                         enabled: true,
@@ -314,6 +347,9 @@ impl AppState {
                     output_usd_per_1m: 0.75,
                     license: "configured".into(),
                     probe_quality: None,
+                    capability_scores: None,
+                    is_reasoning: false,
+                    min_reasoning_max_tokens: None,
                     artifact_model_id: None,
                     api_key_env: None,
                     enabled: true,
@@ -425,9 +461,21 @@ pub struct RouteRequest {
     #[serde(default)]
     pub lambda: Option<f64>,
     #[serde(default)]
+    pub mode: Option<String>,
+    #[serde(default)]
+    pub require_tools: Option<bool>,
+    #[serde(default)]
     pub tenant: Option<String>,
     #[serde(default)]
     pub allow_explore: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct RouteOptions {
+    pub lambda_override: Option<f64>,
+    pub mode_override: Option<String>,
+    pub require_tools: bool,
+    pub allow_explore: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -642,7 +690,79 @@ pub fn run_shield_pipeline(state: &AppState, req: &ShieldRequest) -> ShieldRepor
     }
 }
 
-/// Executes the real ONNX CARROT-Ridge + Domain6 + KV-prefix + CircuitBreaker + Bandit decision.
+fn model_has_credentials(m: &ModelProfile) -> bool {
+    let Some(ref env_name) = m.api_key_env else {
+        return true;
+    };
+    if std::env::var(env_name).is_ok_and(|v| !v.trim().is_empty()) {
+        return true;
+    }
+    // Anonymous `$0/$0` endpoints (e.g. OpenCode free models or local unauthenticated servers)
+    // remain eligible without an explicit key unless a provider rejects them with 401/403/429.
+    m.input_usd_per_1m == 0.0 && m.output_usd_per_1m == 0.0 && !matches!(m.provider, ProviderKind::OpenRouter)
+}
+
+fn is_trivial_chat_prompt(prompt: &str) -> bool {
+    let trimmed = prompt.trim();
+    if trimmed.is_empty() || trimmed.len() > 64 {
+        return false;
+    }
+    let words: Vec<&str> = trimmed.split_whitespace().collect();
+    if words.len() > 8 {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    let complex_cue = lower.contains("```")
+        || lower.contains('{')
+        || lower.contains('/')
+        || lower.contains("error")
+        || lower.contains("fix")
+        || lower.contains("write")
+        || lower.contains("prove")
+        || lower.contains("kubectl")
+        || lower.contains("sql")
+        || lower.contains("rust")
+        || lower.contains("python")
+        || lower.contains("code");
+    !complex_cue
+}
+
+fn mode_lambda_multiplier(mode: &str) -> f64 {
+    match mode.trim().to_ascii_lowercase().as_str() {
+        "frugal" | "cheap" | "eco" => 4.0,
+        "quality" | "max" | "frontier" => 0.15,
+        _ => 1.0,
+    }
+}
+
+fn domain_weighted_capability(
+    m: &ModelProfile,
+    domains: &[String],
+    probs: &[f64],
+) -> f64 {
+    let base = m.probe_quality.unwrap_or(0.70).clamp(0.05, 0.98);
+    let Some(ref caps) = m.capability_scores else {
+        return base;
+    };
+    if domains.is_empty() || domains.len() != probs.len() {
+        return base;
+    }
+    let mut weighted = 0.0f64;
+    let mut weight_sum = 0.0f64;
+    for (d, &p) in domains.iter().zip(probs.iter()) {
+        if let Some(&score) = caps.get(d) {
+            weighted += p * score.clamp(0.05, 0.98);
+            weight_sum += p;
+        }
+    }
+    if weight_sum > 1e-6 {
+        (weighted / weight_sum).clamp(0.05, 0.98)
+    } else {
+        base
+    }
+}
+
+/// Executes the real ONNX CARROT-Ridge + IRT Cold-Start + Domain6 + KV-prefix + CircuitBreaker + Bandit decision.
 pub fn compute_route_decision(
     state: &AppState,
     prompt: &str,
@@ -651,8 +771,29 @@ pub fn compute_route_decision(
     lambda_override: Option<f64>,
     allow_explore: bool,
 ) -> Result<RouteDecision, String> {
+    compute_route_decision_with_opts(
+        state,
+        prompt,
+        prefix_text,
+        tenant,
+        &RouteOptions {
+            lambda_override,
+            mode_override: None,
+            require_tools: false,
+            allow_explore,
+        },
+    )
+}
+
+pub fn compute_route_decision_with_opts(
+    state: &AppState,
+    prompt: &str,
+    prefix_text: &str,
+    tenant: &str,
+    opts: &RouteOptions,
+) -> Result<RouteDecision, String> {
     let t0 = Instant::now();
-    let pool: Vec<ModelProfile> = state
+    let enabled_pool: Vec<ModelProfile> = state
         .models
         .read()
         .map_err(|_| "model registry lock poisoned".to_string())?
@@ -660,18 +801,105 @@ pub fn compute_route_decision(
         .filter(|m| m.enabled)
         .cloned()
         .collect();
-    if pool.is_empty() {
+    if enabled_pool.is_empty() {
         return Err("no enabled models in pool".into());
     }
 
+    // 1. Credential-gated eligibility (never pick an unsubscribed paid provider when healthy ones exist).
+    let cred_pool: Vec<ModelProfile> = enabled_pool
+        .iter()
+        .filter(|m| model_has_credentials(m))
+        .cloned()
+        .collect();
+    let mut pool = if cred_pool.is_empty() {
+        enabled_pool
+    } else {
+        cred_pool
+    };
+
+    // 2. Hard constraints: tools[] support & context window fit.
+    if opts.require_tools {
+        let tool_capable: Vec<ModelProfile> = pool
+            .iter()
+            .filter(|m| m.supports_tools)
+            .cloned()
+            .collect();
+        if !tool_capable.is_empty() {
+            pool = tool_capable;
+        }
+    }
+    let est_in_tok = (prompt.len() / 4).max(16);
+    let ctx_fit: Vec<ModelProfile> = pool
+        .iter()
+        .filter(|m| m.context_window >= est_in_tok.saturating_add(1024))
+        .cloned()
+        .collect();
+    if !ctx_fit.is_empty() {
+        pool = ctx_fit;
+    }
+
     let budget_dec = state.budget.check(tenant);
-    let base_lam = lambda_override
+    let active_mode = opts
+        .mode_override
+        .as_deref()
+        .unwrap_or(&state.config.routing_mode);
+    let base_lam = opts
+        .lambda_override
         .or(state.config.default_lambda)
         .or_else(|| state.ml.carrot_router.as_ref().map(|r| r.default_lambda))
         .unwrap_or(0.15);
-    let effective_lam = base_lam * budget_dec.shadow_lambda_multiplier;
+    let effective_lam =
+        base_lam * budget_dec.shadow_lambda_multiplier * mode_lambda_multiplier(active_mode);
 
-    // 1. Run shared ONNX encoder if mounted
+    // 3. Optional Stage-0 Fast Path (< 0.3 ms) for trivial greetings/short chat turns.
+    if state.config.stage0_fast_path && !opts.require_tools && is_trivial_chat_prompt(prompt) {
+        let mut best_idx = 0usize;
+        let mut best_score = f64::NEG_INFINITY;
+        let mut candidates = Vec::with_capacity(pool.len());
+        let stage0_cost_w = 0.5 * mode_lambda_multiplier(active_mode);
+        for (idx, m) in pool.iter().enumerate() {
+            let cb_open = matches!(state.circuit.state(&m.id), CircuitState::Open);
+            let cost = m.estimate_cost_usd(est_in_tok, 64);
+            let q = m.probe_quality.unwrap_or(0.75);
+            let reason_pen = if m.is_reasoning { 0.08 } else { 0.0 };
+            let score =
+                q - reason_pen - (cost / 0.0005) * stage0_cost_w - if cb_open { 10.0 } else { 0.0 };
+            if score > best_score {
+                best_score = score;
+                best_idx = idx;
+            }
+            candidates.push(ModelCandidateScore {
+                model_id: m.id.clone(),
+                predicted_quality: (q * 10_000.0).round() / 10_000.0,
+                predicted_cost_usd: (cost * 1e8).round() / 1e8,
+                bandit_bonus: 0.0,
+                kv_bonus: 0.0,
+                utility: (score * 10_000.0).round() / 10_000.0,
+                circuit_open: cb_open,
+            });
+        }
+        let picked = &pool[best_idx];
+        let latency_ms = (t0.elapsed().as_secs_f64() * 1000.0 * 100.0).round() / 100.0;
+        state.metrics.inc_route(&picked.id, "general_qa");
+        state.metrics.observe_decision_ms(latency_ms);
+        return Ok(RouteDecision {
+            selected_model: picked.id.clone(),
+            selected_upstream_url: picked.upstream_url.clone(),
+            domain: "general_qa".into(),
+            domain_confidence: 1.0,
+            thinking_mode: ThinkingMode::Off,
+            lambda_used: (effective_lam * 10_000.0).round() / 10_000.0,
+            propensity: 1.0,
+            exploration: false,
+            kv_affinity_hit: false,
+            engine_mode: "stage0_fast".into(),
+            latency_ms,
+            irt_difficulty: Some(-2.0),
+            candidates,
+        });
+    }
+
+    // 4. Run shared ONNX encoder if mounted
     let (emb_opt, struct8, engine_mode) = if let Some(ref enc) = state.ml.router_encoder {
         match enc.encode_multi_window(prompt) {
             Ok((emb, s8, _)) => (Some(emb), s8, "onnx_neural".to_string()),
@@ -684,22 +912,41 @@ pub fn compute_route_decision(
         (None, sovrouter_ml::cheap_struct8(prompt, prompt.len() / 4), "heuristic_fallback".to_string())
     };
 
-    // 2. Predict 6-domain classification (zero non-ASCII bug!)
-    let (domain, domain_conf) = if let (Some(emb), Some(clf)) = (&emb_opt, &state.ml.domain_clf) {
-        let dp = clf.predict(emb, &struct8);
-        (dp.domain, dp.confidence)
+    // 5. Predict 6-domain classification (with full probability vector for capability dot-product)
+    let (domain, domain_conf, domain_names, domain_probs) =
+        if let (Some(emb), Some(clf)) = (&emb_opt, &state.ml.domain_clf) {
+            let dp = clf.predict(emb, &struct8);
+            (dp.domain, dp.confidence, clf.domains.clone(), dp.probs)
+        } else {
+            ("general_qa".to_string(), 0.5, Vec::new(), Vec::new())
+        };
+
+    // 6. Predict universal IRT query difficulty & output tokens (for unseen cold-start models)
+    let irt_pred = if let (Some(emb), Some(irt)) = (&emb_opt, &state.ml.irt_router) {
+        Some(irt.predict(emb, &struct8))
     } else {
-        ("general_qa".to_string(), 0.5)
+        None
     };
 
-    // 3. Predict per-model quality & cost via CARROT-Ridge artifact (or probe_quality baseline)
-    let carrot_map: HashMap<&str, (f64, f64)> =
+    // 7. Predict per-model quality & output tokens via CARROT-Ridge artifact
+    let mut carrot_prompt_tok = est_in_tok as f64;
+    let carrot_map: HashMap<&str, (f64, f64, f64)> =
         if let (Some(emb), Some(cr)) = (&emb_opt, &state.ml.carrot_router) {
             let pred = cr.predict(emb, &struct8, Some(effective_lam));
+            carrot_prompt_tok = pred.pred_prompt_tokens;
             cr.models
                 .iter()
                 .enumerate()
-                .map(|(i, name)| (name.as_str(), (pred.pred_quality[i], pred.pred_cost_usd[i])))
+                .map(|(i, name)| {
+                    (
+                        name.as_str(),
+                        (
+                            pred.pred_quality[i],
+                            pred.pred_cost_usd[i],
+                            pred.pred_out_tokens.get(i).copied().unwrap_or(256.0),
+                        ),
+                    )
+                })
                 .collect()
         } else {
             HashMap::new()
@@ -712,8 +959,43 @@ pub fn compute_route_decision(
         .map(|r| r.cost_scale.max(1e-9))
         .unwrap_or(0.002);
 
-    let est_in_tok = (prompt.len() / 4).max(16);
-    let est_out_tok = 256usize;
+    let est_out_tok_default = irt_pred
+        .as_ref()
+        .map(|ip| ip.pred_out_tokens)
+        .unwrap_or(256.0);
+
+    // Anchor IRT cold-start probabilities to the active CARROT pool's probability scale on this
+    // prompt (so unseen models and CARROT-matched models compete on one consistent [0, 1] scale).
+    let irt_logit_offset = if let (Some(irt), Some(ip)) = (&state.ml.irt_router, &irt_pred) {
+        let mut sum_delta = 0.0f64;
+        let mut n_matched = 0usize;
+        for m in &pool {
+            let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
+            if let Some(&(cq, _, _)) = m
+                .artifact_model_id
+                .as_deref()
+                .and_then(|a| carrot_map.get(a))
+                .or_else(|| carrot_map.get(m.id.as_str()))
+                .or_else(|| carrot_map.get(short_id))
+            {
+                let prior_q = domain_weighted_capability(m, &domain_names, &domain_probs);
+                let irt_q = irt.predict_model_quality(ip, prior_q).clamp(0.03, 0.97);
+                let cq_c = cq.clamp(0.03, 0.97);
+                let l_c = (cq_c / (1.0 - cq_c)).ln();
+                let l_i = (irt_q / (1.0 - irt_q)).ln();
+                sum_delta += l_c - l_i;
+                n_matched += 1;
+            }
+        }
+        if n_matched > 0 {
+            (sum_delta / n_matched as f64).clamp(-2.5, 2.5)
+        } else {
+            0.0
+        }
+    } else {
+        0.0
+    };
+
     let mut candidates = Vec::with_capacity(pool.len());
     let mut utilities = Vec::with_capacity(pool.len());
     let mut healthy_indices = Vec::new();
@@ -721,21 +1003,38 @@ pub fn compute_route_decision(
 
     for (idx, m) in pool.iter().enumerate() {
         // Match explicit `artifact_model_id`, exact model ID, OR stripped org prefix
-        // (`anthropic/claude-opus-4.8` -> `opus-4-8`, `Qwen/Qwen3-8B` -> `Qwen3-8B`) so OpenRouter,
-        // OpenCode, and HF IDs resolve trained CARROT heads cleanly with zero retraining.
+        // (`anthropic/claude-opus-4.8` -> `opus-4-8`, `Qwen/Qwen3-8B` -> `Qwen3-8B`).
         let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
-        let (pred_q, pred_c) = m
+        let (pred_q, pred_c) = if let Some(&(cq, baked_c, pred_out_tok)) = m
             .artifact_model_id
             .as_deref()
             .and_then(|a| carrot_map.get(a))
             .or_else(|| carrot_map.get(m.id.as_str()))
             .or_else(|| carrot_map.get(short_id))
-            .copied()
-            .unwrap_or_else(|| {
-                let q = m.probe_quality.unwrap_or(0.65);
-                let c = m.estimate_cost_usd(est_in_tok, est_out_tok);
-                (q, c)
-            });
+        {
+            let live_c = if state.config.use_live_tariffs {
+                // Use max(CARROT pool completion tokens, universal IRT expected tokens) so
+                // short-answer benchmark artifacts don't under-price expensive chat models.
+                let eff_out_tok = pred_out_tok.max(est_out_tok_default);
+                let eff_in_tok = carrot_prompt_tok.max(est_in_tok as f64);
+                m.estimate_cost_usd_f64(eff_in_tok, eff_out_tok)
+            } else {
+                baked_c
+            };
+            (cq.clamp(0.02, 0.99), live_c)
+        } else {
+            // Unseen model -> domain-weighted capability + pool-anchored universal IRT difficulty!
+            let prior_q = domain_weighted_capability(m, &domain_names, &domain_probs);
+            let q = if let (Some(irt), Some(ip)) = (&state.ml.irt_router, &irt_pred) {
+                let raw_q = irt.predict_model_quality(ip, prior_q).clamp(0.03, 0.97);
+                let aligned_logit = (raw_q / (1.0 - raw_q)).ln() + irt_logit_offset;
+                (1.0 / (1.0 + (-aligned_logit.clamp(-40.0, 40.0)).exp())).clamp(0.02, 0.99)
+            } else {
+                prior_q
+            };
+            let c = m.estimate_cost_usd_f64(est_in_tok as f64, est_out_tok_default);
+            (q, c)
+        };
         let cb_open = matches!(state.circuit.state(&m.id), CircuitState::Open);
         let bandit_bonus = state.bandit.ucb_bonus(&m.id);
 
@@ -774,19 +1073,25 @@ pub fn compute_route_decision(
         healthy_indices
     };
 
-    let choice = state.bandit.select(&eligible, &utilities, allow_explore);
+    let choice = state.bandit.select(&eligible, &utilities, opts.allow_explore);
     let picked = &pool[choice.index];
     let (picked_url, kv_hit) = chosen_replicas[choice.index].clone();
     if kv_hit {
         state.metrics.inc_kv_hit();
     }
 
+    let needs_hard_reasoning = irt_pred
+        .as_ref()
+        .map(|ip| ip.needs_reasoning >= 0.55)
+        .unwrap_or_else(|| {
+            matches!(domain.as_str(), "reasoning" | "science_math" | "coding")
+                && candidates[choice.index].predicted_quality < 0.85
+        });
+
     let thinking_mode = match picked.thinking_style {
         ThinkingStyle::None => ThinkingMode::Off,
         ThinkingStyle::VllmChatTemplate | ThinkingStyle::ReasoningEffort => {
-            if matches!(domain.as_str(), "reasoning" | "science_math" | "coding")
-                && candidates[choice.index].predicted_quality < 0.85
-            {
+            if needs_hard_reasoning {
                 ThinkingMode::High
             } else {
                 ThinkingMode::Off
@@ -810,6 +1115,9 @@ pub fn compute_route_decision(
         kv_affinity_hit: kv_hit,
         engine_mode,
         latency_ms,
+        irt_difficulty: irt_pred
+            .as_ref()
+            .map(|ip| (ip.difficulty * 10_000.0).round() / 10_000.0),
         candidates,
     })
 }
@@ -1014,8 +1322,12 @@ async fn readyz(State(state): State<Arc<AppState>>) -> impl IntoResponse {
         "status": "ready",
         "models_configured": models_count,
         "router_mode": router_mode,
+        "irt_router_loaded": state.ml.irt_router.is_some(),
         "domain_classifier_loaded": state.ml.domain_clf.is_some(),
         "guard_mode": guard_mode,
+        "routing_mode": state.config.routing_mode,
+        "use_live_tariffs": state.config.use_live_tariffs,
+        "stage0_fast_path": state.config.stage0_fast_path,
         "pinned_mcp_tools": state.pinner.pinned_count(),
         "admin_enabled": state.config.admin_token.as_deref().is_some_and(|s| !s.is_empty()),
         "circuits": state.circuit.snapshot(),
@@ -1102,18 +1414,21 @@ async fn route_endpoint(
     let tenant = req.tenant.unwrap_or_else(|| extract_tenant(&headers));
     let prefix = req.prefix.unwrap_or_default();
     let prompt = req.prompt;
-    let lambda = req.lambda;
-    let allow_explore = req.allow_explore.unwrap_or(false);
+    let opts = RouteOptions {
+        lambda_override: req.lambda,
+        mode_override: req.mode.or_else(|| {
+            headers
+                .get("x-sovrouter-mode")
+                .and_then(|v| v.to_str().ok())
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+        }),
+        require_tools: req.require_tools.unwrap_or(false),
+        allow_explore: req.allow_explore.unwrap_or(false),
+    };
     let state_clone = Arc::clone(&state);
     let res = tokio::task::spawn_blocking(move || {
-        compute_route_decision(
-            &state_clone,
-            &prompt,
-            &prefix,
-            &tenant,
-            lambda,
-            allow_explore,
-        )
+        compute_route_decision_with_opts(&state_clone, &prompt, &prefix, &tenant, &opts)
     })
     .await;
 
@@ -1186,6 +1501,7 @@ pub fn join_upstream_url(upstream_base: &str, path: &str) -> String {
     format!("{base}{rel}")
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn forward_upstream<'a>(
     state: &'a Arc<AppState>,
     path: &str,
@@ -1194,6 +1510,7 @@ async fn forward_upstream<'a>(
     api_key_env: Option<&str>,
     headers: &HeaderMap,
     body: &Value,
+    failover_on_quota: bool,
 ) -> Result<(reqwest::Response, ProbePermit<'a>), (StatusCode, String)> {
     let Some(permit) = state.circuit.acquire_permit(model_id) else {
         return Err((
@@ -1229,6 +1546,25 @@ async fn forward_upstream<'a>(
         state.metrics.inc_upstream_error(model_id);
         let text = resp.text().await.unwrap_or_default();
         return Err((status, format!("upstream 5xx: {text}")));
+    }
+    if failover_on_quota {
+        match status {
+            StatusCode::PAYMENT_REQUIRED | StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => {
+                permit.trip_open();
+                state.metrics.inc_upstream_error(model_id);
+                let text = resp.text().await.unwrap_or_default();
+                tracing::warn!(model = %model_id, status = %status, "upstream quota/auth error; tripping circuit and failing over");
+                return Err((status, format!("upstream {status}: {text}")));
+            }
+            StatusCode::TOO_MANY_REQUESTS => {
+                permit.record_failure();
+                state.metrics.inc_upstream_error(model_id);
+                let text = resp.text().await.unwrap_or_default();
+                tracing::warn!(model = %model_id, "upstream 429 rate-limited; failing over to next candidate");
+                return Err((status, format!("upstream 429: {text}")));
+            }
+            _ => {}
+        }
     }
     Ok((resp, permit))
 }
@@ -1327,16 +1663,37 @@ async fn chat_completions(
         body
     };
 
-    // 3. Determine model: respect explicit non-auto model (404 if unknown, no silent swap on failover!)
+    // 3. Determine model: virtual routing presets (`auto`, `frugal`, `quality`) vs explicit pin (404 if unknown).
     let requested_model = body
         .get("model")
         .and_then(|v| v.as_str())
         .unwrap_or("auto")
         .to_string();
-    let is_auto = requested_model.is_empty()
-        || requested_model.eq_ignore_ascii_case("auto")
-        || requested_model.eq_ignore_ascii_case("sovrouter")
-        || requested_model.eq_ignore_ascii_case("sovrouter-auto");
+    let virtual_mode: Option<Option<String>> = match requested_model.to_ascii_lowercase().as_str() {
+        "" | "auto" | "sovrouter" | "sovrouter-auto" => Some(None),
+        "frugal" | "sovrouter-frugal" => Some(Some("frugal".into())),
+        "quality" | "sovrouter-quality" => Some(Some("quality".into())),
+        _ => None,
+    };
+    let is_auto = virtual_mode.is_some();
+    let header_mode = headers
+        .get("x-sovrouter-mode")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let header_lambda = headers
+        .get("x-sovrouter-lambda")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.trim().parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v >= 0.0);
+    let effective_mode = virtual_mode
+        .flatten()
+        .or(header_mode)
+        .unwrap_or_else(|| state.config.routing_mode.clone());
+    let require_tools = body
+        .get("tools")
+        .and_then(|v| v.as_array())
+        .is_some_and(|a| !a.is_empty());
 
     let (decision, explicit_pin) = if !is_auto {
         let found = state
@@ -1365,6 +1722,7 @@ async fn chat_completions(
                 kv_affinity_hit: false,
                 engine_mode: "explicit_pin".into(),
                 latency_ms: 0.0,
+                irt_difficulty: None,
                 candidates: vec![],
             },
             true,
@@ -1374,8 +1732,14 @@ async fn chat_completions(
         let pt_r = prompt_text.clone();
         let px_r = prefix_text.clone();
         let tn_r = tenant.clone();
+        let opts = RouteOptions {
+            lambda_override: header_lambda,
+            mode_override: Some(effective_mode.clone()),
+            require_tools,
+            allow_explore: true,
+        };
         match tokio::task::spawn_blocking(move || {
-            compute_route_decision(&st_r, &pt_r, &px_r, &tn_r, None, true)
+            compute_route_decision_with_opts(&st_r, &pt_r, &px_r, &tn_r, &opts)
         })
         .await
         {
@@ -1396,6 +1760,7 @@ async fn chat_completions(
     };
 
     // Build failover list: for explicit pins, try ONLY replicas of that pinned model!
+    // For auto modes, order fallback candidates by utility descending and honor credential gating!
     let pool_snapshot: Vec<ModelProfile> = state
         .models
         .read()
@@ -1411,8 +1776,21 @@ async fn chat_completions(
         }
     }
     if !explicit_pin {
+        let mut ranked = decision.candidates.clone();
+        ranked.sort_by(|a, b| b.utility.total_cmp(&a.utility));
+        let mut seen: HashSet<String> = HashSet::new();
+        seen.insert(decision.selected_model.clone());
+        for cand in ranked {
+            if seen.insert(cand.model_id.clone())
+                && let Some(m) = pool_snapshot
+                    .iter()
+                    .find(|p| p.id == cand.model_id && p.enabled)
+            {
+                attempts.push((m.clone(), m.upstream_url.clone()));
+            }
+        }
         for m in &pool_snapshot {
-            if m.enabled && m.id != decision.selected_model {
+            if m.enabled && model_has_credentials(m) && seen.insert(m.id.clone()) {
                 attempts.push((m.clone(), m.upstream_url.clone()));
             }
         }
@@ -1433,6 +1811,7 @@ async fn chat_completions(
             profile.api_key_env.as_deref(),
             &headers,
             &outbound,
+            !explicit_pin,
         )
         .await
         {
@@ -1441,10 +1820,14 @@ async fn chat_completions(
                 let mut out_headers = HeaderMap::new();
                 set_header(&mut out_headers, "x-sovrouter-model", &profile.id);
                 set_header(&mut out_headers, "x-sovrouter-domain", &decision.domain);
+                set_header(&mut out_headers, "x-sovrouter-mode", &effective_mode);
                 set_header(&mut out_headers, "x-sovrouter-shield-action", shield_rep.action.as_str());
                 set_header(&mut out_headers, "x-sovrouter-propensity", &format!("{:.4}", decision.propensity));
                 set_header(&mut out_headers, "x-sovrouter-kv-hit", if decision.kv_affinity_hit { "1" } else { "0" });
                 set_header(&mut out_headers, "x-sovrouter-latency-ms", &format!("{:.2}", decision.latency_ms));
+                if let Some(d) = decision.irt_difficulty {
+                    set_header(&mut out_headers, "x-sovrouter-irt-difficulty", &format!("{d:.4}"));
+                }
 
                 let (salt_gen, prompt_hmac) = state.salts.hash_for_tenant(&tenant, &prompt_text);
 
@@ -1651,6 +2034,7 @@ async fn responses_endpoint(
         selected_profile.as_ref().and_then(|m| m.api_key_env.as_deref()),
         &headers,
         &body,
+        false,
     )
     .await
     {
@@ -1759,6 +2143,7 @@ async fn embeddings_endpoint(
         None,
         &headers,
         &body,
+        false,
     )
     .await
     {

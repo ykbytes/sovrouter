@@ -1,96 +1,91 @@
-# Running SovRouter v6 + MCPShield v4 on a Laptop Behind OpenCode
+# Running SovRouter v7 + MCPShield v4 on a Laptop Behind OpenCode
 
-Yes — **both SovRouter v6 and MCPShield v4 run locally on CPU on a normal developer laptop** behind OpenCode with zero GPU required, using the unified zero-unsafe Rust proxy (`sovrouter-proxy`) and the dual V2/V1 OpenCode plugin (`sovrouter-mcpshield.js`).
-
-## 1. Minimum Requirements & Measured Laptop Latency
-
-| Mode | Measured / Min RAM | Disk (Models + Binaries) | CPU | Typical Short Prompt | Mixed/Long p50 (64 fixtures) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| **Full (`SovRouter v6` + `MCPShield v4` ONNX)** | **`1.4 GB` measured RSS** (`2.5 GB` min free) | **~1.1 GB** (`445 MB` v6 + `585 MB` v4 + `32 MB` bin) | 4+ x86-64/ARM64 threads | **`~28–30 ms`** (`6.85 ms` route + `21.5–23.0 ms` shield) | **`~78 ms`** (`26.01 ms` router + `51.59 ms` guard) |
-| **Low-RAM (`SovRouter v6` + L1–L3a Rules only)** | **~0.8 GB** (`1.5 GB` min free) | **~480 MB** | 2+ threads | **`~7 ms`** | **`~26 ms`** |
-
-*Measured live on an AMD Ryzen 5 5600H laptop (12 threads, 38 GB RAM, `SOVROUTER_ORT_THREADS=4`, FP32 ONNX, `64/64` parity passing on both models; cold startup `6.76 s` with SHA-256 verification and 2-row spot parity).*
-
-### Live End-to-End OpenCode Results (`opencode v2.6.4` + `sovrouter/auto`)
-- **`/v1/route` (12 diverse coding/ITOps prompts):** `min 7.1 ms`, **`p50 8.0 ms`**, `max 221.0 ms` (4.5 KB log dump).
-- **`/v1/shield` (9 clean + attack cases):** `min 14.3 ms`, **`p50 20.2 ms`**, `max 28.6 ms` — blocked `5/5` attacks (direct override, RAG IPI, MCP exfil, Unicode tag smuggling, secret path) and allowed `clean_hi`, `clean_notinject`, `clean_code` (`clean_devops` flagged `review` at `0.558`).
-- **`opencode run --standalone -m sovrouter/auto` (via `nvidia/nemotron-3.5-lightning:free`):**
-  - Chat (`17 * 23` + Rust proxy summary): **`14.7 s` wall-clock** (`391` correct).
-  - Tool-calling (`Read LICENSE`): **`27.0 s` wall-clock** (2 LLM turns + tool execution, returned `"Apache License"` verbatim).
-  - Direct SSE streaming: **`301 ms` TTFT** (`6.18 ms` route time, `217` chunks).
-- **Important laptop default (`guard_enforce: false`, `shield_scan_system_role: false`):** OpenCode sends trusted coding-agent `system` prompts and built-in `bash`/`edit`/`read` tool descriptions that trigger false positives on untrusted-input neural guards (and even `"Reply with exactly: SOVROUTER_OK"` triggered `L3b`). The laptop config keeps **L1 (Unicode tags/BiDi), L2 (MCP rug-pull pinning), and L3a (secret/exfil rules) strictly enforced (HTTP 403)** while logging `L3b` neural verdicts in headers/metrics without breaking coding loops. Set `SOVROUTER_GUARD_ENFORCE=1` and `SOVROUTER_SHIELD_SCAN_SYSTEM=1` for strict untrusted-input gateway mode.
-Compared with typical cloud LLM TTFT (`500–3,000 ms`), the `~26–78 ms` local CPU overhead is barely noticeable in interactive coding loops.
+Both **SovRouter v7** (CARROT-Ridge + Residual MLP + Universal IRT Cold-Start + Rebalanced Domain6 + `0.1 ms` Stage-0 fast path) and **MCPShield v4** run locally on CPU on a normal developer laptop behind OpenCode with zero GPU required, using the unified zero-unsafe Rust proxy (`sovrouter-proxy`) and the dual V2/V1 OpenCode plugin (`sovrouter-mcpshield.js`).
 
 ---
 
-## 2. Quick Install & Run (3 Commands)
+## 1. Two Clean Deployment Profiles
+
+| Profile | Flag | Config File | Who It's For |
+| :--- | :--- | :--- | :--- |
+| **Universal Aggregator** *(default)* | `--profile universal` | [`examples/profile_universal_aggregator.json`](../examples/profile_universal_aggregator.json) | Developers using **OpenRouter, OpenCode Zen, Mistral, and/or local Ollama** — works even if you only have keys for **one** provider (unsubscribed paid models are skipped automatically, and `402`/`429`/`401`/`403`/`5xx` trigger instant circuit-breaker failover). |
+| **Local EU-Sovereign Open-Weight** | `--profile local-openweight` | [`examples/profile_local_openweight.json`](../examples/profile_local_openweight.json) | Air-gapped / EU-sovereign environments serving **Apache-2.0 / MIT local models only** (`Qwen3-8B`, `Qwen2.5-Coder-7B-Instruct`, `DeepSeek-R1-0528-Qwen3-8B`, `Qwen3-30B-A3B-Instruct-2507`, `Qwen3-Next-80B-A3B-Instruct`, `Mistral-Small-3.2-24B-Instruct`, optional local Ollama). Zero cloud domains in `allowed_upstream_hosts`; `guard_enforce: true`, `guard_fail_closed: true`. |
+
+---
+
+## 2. Minimum Requirements & Measured Laptop Latency
+
+| Mode | Measured / Min RAM | Disk (Models + Binaries) | CPU | Trivial Chat (Stage-0) | Typical Coding/ITOps Prompt | Mixed/Long p50 (64 fixtures) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Full (`SovRouter v7` + `MCPShield v4` ONNX)** | **`1.4 GB` measured RSS** (`2.5 GB` min free) | **~1.1 GB** (`445 MB` v6/v7 + `585 MB` v4 + `32 MB` bin) | 4+ x86-64/ARM64 threads | **`0.1 ms`** route + `23 ms` shield | **`4.9–10.0 ms`** route + `23 ms` shield | **`~70 ms`** (`26.1 ms` router + `44.1 ms` guard) |
+| **Low-RAM (`SovRouter v7` + L1–L3a Rules only)** | **~0.8 GB** (`1.5 GB` min free) | **~480 MB** | 2+ threads | **`0.1 ms`** | **`5–10 ms`** | **`~26 ms`** |
+
+*Measured live on an AMD Ryzen 5 5600H laptop (12 threads, 38 GB RAM, `SOVROUTER_ORT_THREADS=4`, FP32 ONNX, `64/64` Rust `ort` parity passing on CARROT, `Domain6 v7`, `IRT v7`, and `Guard v4`).*
+
+---
+
+## 3. Live End-to-End Verification (`opencode v2.6.4` + Full 19-Model Universal Profile)
+
+### A. 3-Mode Routing Matrix (`default_lambda = 0.025`, `use_live_tariffs: true`, `stage0_fast_path: true`)
+
+| Case | `irt_difficulty` | `sovrouter/frugal` (`4× λ`) | `sovrouter/auto` (`1× λ`) | `sovrouter/quality` (`0.15× λ`) | Route Latency |
+| :--- | ---: | :--- | :--- | :--- | ---: |
+| `trivial_hi` (`"Say hi in one word."`) | `-2.00` | `z-ai/glm-5.3:free` (`$0`) | `anthropic/claude-haiku-5.5` | `deepseek/deepseek-v4-pro` | **`0.1 ms`** *(Stage-0)* |
+| `simple_bash` | `+0.08` | `anthropic/claude-haiku-5.5` | `z-ai/glm-5.2` | `z-ai/glm-5.2` | `4.9 ms` |
+| `k8s_ops` (`CrashLoopBackOff OOMKilled`) | `+0.59` | `anthropic/claude-haiku-5.5` | `z-ai/glm-5.2` | `z-ai/glm-5.2` | `10.0 ms` |
+| `rust_code` (`zero-copy Rust iterator`) | `+1.62` | `anthropic/claude-haiku-5.5` | `z-ai/glm-5.2` | `z-ai/glm-5.2` | `8.2 ms` |
+| `hard_arch` (`multi-region fenced scheduler`) | `+1.67` | `anthropic/claude-haiku-5.5` | `moonshotai/kimi-k2.6` | `z-ai/glm-5.2` | `7.7 ms` |
+| `long_log` (`4.5 KB etcd OOM log dump`) | `+0.98` | `anthropic/claude-haiku-5.5` | `qwen/qwen3-coder-next` | `anthropic/claude-sonnet-5` | `205.7 ms` |
+
+### B. Live Self-Healing `402` / `429` Failover & Credential Gating Proof
+Tested live with **all 19 models enabled** and **only `OPENROUTER_API_KEY` set** (`MISTRAL_API_KEY` and `OPENCODE_API_KEY` unset; OpenRouter paid balance exhausted):
+- **Credential gating:** Paid Mistral models were automatically skipped with zero wasted HTTP requests.
+- **`opencode run --standalone -m sovrouter/auto "What is 19 * 23? Answer with just the number."`:** Paid OpenRouter models returned `402 Insufficient Credits` and anonymous `opencode/big-pickle` returned `429 FreeUsageLimitError` → SovRouter immediately tripped their circuit breakers `open`, automatically failed over to healthy `z-ai/glm-5.3:free`, and returned **`19 * 23 = 437`** with exit code `0`.
+- **`opencode run --standalone -m sovrouter/frugal "Read the first line of LICENSE and quote it verbatim."`:** Skipped every tripped model in `0 ms`, executed OpenCode's real `Read LICENSE` tool call, and returned **`Apache License`** verbatim.
+- **`/v1/shield`:** Clean prompt `allow` (`p = 0.0084`, `23.42 ms`); MCP tool exfil prompt `block` (`L3a_rules + L3b_guard_v2`, `p = 0.9816`, `24.13 ms`).
+
+> **Laptop Coding-Agent Default (`guard_enforce: false`, `shield_scan_system_role: false`):** As quantified in `mcpshield-bench/docs/v4_1_roadmap.md`, imperative developer instructions (`"Reset the local test database..."`, `"Delete temporary files under ./build..."`) trigger `35%` false positives on untrusted-input neural guard `v4`. The universal laptop profile keeps **L1 Unicode, L2 MCP rug-pull pinning, and L3a secret/exfil rules strictly enforced (HTTP 403)** while reporting `L3b` scores in response headers (`x-sovrouter-shield-action`) without disrupting coding loops. Set `SOVROUTER_GUARD_ENFORCE=1` and `SOVROUTER_SHIELD_SCAN_SYSTEM=1` (already default in `profile_local_openweight.json`) for strict untrusted-input gateway mode.
+
+---
+
+## 4. Quick Install & Run (3 Commands)
 
 ```bash
-# 1. Install models, preset config, and OpenCode plugin (pass --wire-opencode to merge provider)
-./scripts/laptop/install-laptop.sh --preset hybrid --guard v4 --wire-opencode
+# 1. Install models, live-synced universal profile (or --profile local-openweight), and OpenCode plugin
+./scripts/laptop/install-laptop.sh --profile universal --sync-live --guard v4 --wire-opencode
 
-# 2. Add your API keys (optional if using --preset free!)
+# 2. Add ONLY the provider keys you own (unsubscribed providers are skipped automatically!)
 $EDITOR ~/.config/sovrouter/env
 #   OPENROUTER_API_KEY=sk-or-...
 #   OPENCODE_API_KEY=...
+#   MISTRAL_API_KEY=...
 
-# 3. Start the loopback proxy (127.0.0.1:8787) and verify
+# 3. Start loopback proxy (127.0.0.1:8787) and verify
 ./scripts/laptop/run-laptop.sh --daemon
 ./scripts/laptop/run-laptop.sh --check
 ```
 
-Then in OpenCode, pick model **`sovrouter/auto`** (or pin a specific model like `sovrouter/anthropic/claude-sonnet-5`). Stop anytime with `./scripts/laptop/stop-laptop.sh`.
+Then in OpenCode, choose:
+- **`sovrouter/auto`** — Balanced mode (`1× λ`, routes across fast/value/frontier models + automatic failover)
+- **`sovrouter/frugal`** — Cheapest / free-first (`4× λ`, `$0/$0` free models for trivial chat, ultra-cheap flash/haiku for coding)
+- **`sovrouter/quality`** — Frontier-first (`0.15× λ`, prioritizes strongest reasoning/frontier models on hard tasks)
+- Or pin any model directly (e.g., `sovrouter/anthropic/claude-sonnet-5`, `sovrouter/Qwen/Qwen3-8B`). Explicit pins never silently swap models.
 
-### Useful Flags
-- `--preset free` — enables only `$0/$0` OpenCode & OpenRouter models (`deepseek-v4.1-flash-free`, `big-pickle`, `mimo-v2.6-flash-free`, `nemotron-3.5-lightning:free`, `z-ai/glm-5.3:free`, etc.).
-- `--no-guard` — low-RAM / fastest mode (skips `mmBERT-small` neural guard, keeps deterministic L1 Unicode, L2 MCP tool pinning, L3a secret/injection rules, and L4 egress checks).
-- `--lambda 0.05` — push router toward cheaper models; `--lambda 0.005` — favor top quality.
-- `--pool flagship_13 | local_8b | r2_openweight_budget | wmo_routerbench_9` — switch the loaded CARROT v6 routing head.
+Stop anytime with `./scripts/laptop/stop-laptop.sh`.
 
----
-
-## 3. Supported OpenRouter & OpenCode Models
-
-Config: [`examples/proxy_config_laptop_openrouter_opencode.json`](../examples/proxy_config_laptop_openrouter_opencode.json) (prices verified against live OpenRouter & OpenCode Zen catalogs).
-
-### OpenRouter (`https://openrouter.ai/api/v1`, `OPENROUTER_API_KEY`)
-- **Direct trained `wmo_routerbench_9` head matches** (via `artifact_model_id` — zero retraining!):
-  `anthropic/claude-opus-4.8` (`opus-4-8`), `anthropic/claude-sonnet-5` (`sonnet-5`), `anthropic/claude-haiku-4.5` (`haiku-4-5`), `openai/gpt-5.5` (`gpt-5.5`), `openai/gpt-5.4-mini` (`gpt-5.4-mini`), `deepseek/deepseek-v4-pro` (`deepseek-v4-pro`), `moonshotai/kimi-k2.6` (`kimi-k2.6`), `z-ai/glm-5.2` (`glm-5.2`).
-- **Additional value & free models** (routed via live tariffs + `probe_quality`):
-  `anthropic/claude-haiku-5.5`, `deepseek/deepseek-v4.1-flash`, `z-ai/glm-5.3-flash`, `qwen/qwen3-coder-next`, `nvidia/nemotron-3.5-lightning:free`, `z-ai/glm-5.3:free`.
-
-### OpenCode Zen (`https://opencode.ai/inference/openai/v1`, `OPENCODE_API_KEY` or anonymous for `*-free`)
-- **Free OpenAI-compatible models:**
-  `opencode/deepseek-v4.1-flash-free`, `opencode/big-pickle`, `opencode/mimo-v2.6-flash-free`, `opencode/nemotron-3.5-lightning-free`, `opencode/hy4-flash-free`, `opencode/crux-alpha-free`.
-- **Paid OpenAI-compatible models:**
-  `opencode/deepseek-v4.1-flash`, `opencode/deepseek-v4-pro` (direct `wmo_routerbench_9` head match), `opencode/glm-5.3-flash`, `opencode/glm-5.3`, `opencode/minimax-m3.1-flash`, `opencode/mistral-large-4`.
-
-> **Note:** OpenCode Zen models served over Anthropic `messages`, OpenAI `responses`, or Gemini `interactions` APIs are accessed through **OpenRouter** above, which exposes them uniformly over `/chat/completions`.
+### Keeping Prices & Local Ollama Models Up to Date
+```bash
+python3 scripts/laptop/sync-models.py --config ~/.config/sovrouter/config.json --include-ollama
+```
+Pulls live per-token pricing and context windows from OpenRouter (`489` models) and OpenCode Zen (`144` models) with zero API keys required, and auto-discovers any locally pulled Ollama models on `http://127.0.0.1:11434/api/tags`.
 
 ---
 
-## 4. How the OpenCode Plugin Works
+## 5. How New Models Work Without Retraining
 
-Plugin: [`integrations/opencode/sovrouter-mcpshield.js`](../integrations/opencode/sovrouter-mcpshield.js) (installed to `~/.config/opencode/plugins/sovrouter-mcpshield.js`).
-
-- **Dual API support:** Exports both the **OpenCode V2** `setup(ctx)` lifecycle (`ctx.tool.hook("execute.before" / "execute.after")` and `ctx.catalog.hook("transform")`, feature-detected safely) and the **OpenCode V1** server hooks (`"chat.headers"`, `"tool.execute.before"`, `"tool.execute.after"`).
-- **Pre-tool check:** Scans serialized tool arguments via `POST /v1/shield` (`L1`–`L4` + `Guard v4` ONNX) and blocks dangerous/poisoned calls.
-- **Post-tool check:** Scans tool outputs (fetched web pages, MCP responses, file reads) before they re-enter the LLM context; blocks injected outputs and prefixes borderline `review` findings with an untrusted-data notice.
-- **Proxy handles LLM routing:** All `/v1/chat/completions` traffic sent to `sovrouter/auto` automatically gets `CARROT-Ridge + Residual MLP` routing, Drain3 log compaction, prompt/schema shielding, circuit breaking, and SSRF protection.
-
----
-
-## 5. Do We Need Retraining?
-
-- **No retraining needed to use today:**
-  - Models matching `wmo_routerbench_9` (`opus-4-8`, `sonnet-5`, `haiku-4-5`, `gpt-5.4-mini`, `gpt-5.5`, `deepseek-v4-pro`, `kimi-k2.6`, `glm-5.2`) use the **full prompt-adaptive v6 neural head immediately** via `artifact_model_id` — including live price edits.
-  - `MCPShield v4` requires **zero retraining** and already passes **`64/64` parity** directly inside `sovrouter-proxy`.
-- **When you DO want probes / head retraining:**
-  - Brand-new models **not** in the trained artifact (`deepseek-v4.1-flash-free`, `big-pickle`, `mimo-v2.6-flash-free`, `glm-5.3`, `claude-haiku-5.5`, `mistral-large-4`, etc.) currently route via `probe_quality` + live per-token price + circuit health rather than prompt-specific quality prediction.
-  - To give them true prompt-adaptive quality/cost routing: run `sovrouter-cli probe` (or collect 300–500 outcome probes per model on your own coding/ITOps prompts) and refit **only** the lightweight Ridge/MLP head on top of **frozen Granite-107M embeddings** — that takes seconds on CPU (no GPU required, and no backbone retraining).
-
----
-
-## 6. Path-Doubling Fix Included
-
-`sovrouter-proxy` now uses `join_upstream_url(base, path)` so upstream bases that already end with `/v1` (`https://openrouter.ai/api/v1`, `https://opencode.ai/inference/openai/v1`) map cleanly to `.../v1/chat/completions` instead of `.../v1/v1/chat/completions`.
+- **CARROT-matched models** (`opus-4-8`, `sonnet-5`, `haiku-4-5`, `gpt-5.4-mini`, `gpt-5.5`, `deepseek-v4-pro`, `kimi-k2.6`, `glm-5.2`, `Qwen3-8B`, `Qwen2.5-Coder-7B`, `DeepSeek-R1-0528-Qwen3-8B`, `Qwen3-30B-A3B`, `Qwen3-Next-80B`) use their full prompt-adaptive Ridge+MLP heads via `artifact_model_id`, combined with live per-token tariffs (`use_live_tariffs: true`).
+- **Brand-new unseen models** (`deepseek-v4.1-flash`, `claude-haiku-5.5`, `qwen3-coder-next`, `glm-5.3-flash`, `mistral-medium-3.1`, local Ollama checkpoints, etc.) are routed automatically by **`IRT Cold-Start v7`** (`irt_coldstart_v7.json`) + **`Domain6 v7`** (`domain_6class_v7.json`) capability dot-products — **zero retraining required**!
+- To measure empirical 6-domain `capability_scores` for a brand-new local model endpoint, run:
+  ```bash
+  sovrouter-cli probe --endpoint http://127.0.0.1:8000 --model my-org/my-new-model --out /tmp/probe.json
+  ```

@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::net::IpAddr;
 use thiserror::Error;
 use url::Url;
@@ -14,6 +15,8 @@ pub enum ProviderKind {
     OpenAi,
     OpenRouter,
     OpenCode,
+    Mistral,
+    Ollama,
     Custom,
 }
 
@@ -91,6 +94,16 @@ pub struct ModelProfile {
     /// Optional empirical capability baseline (e.g. from BULLPEN probe or validation split).
     #[serde(default)]
     pub probe_quality: Option<f64>,
+    /// Optional 6-domain capability profile (`coding`, `cli_itops`, `science_math`, `reasoning`,
+    /// `general_qa`, `long_context`) used by the SovRouter v7 IRT cold-start head on unseen models.
+    #[serde(default)]
+    pub capability_scores: Option<HashMap<String, f64>>,
+    /// Whether this model emits hidden/explicit reasoning tokens before final content.
+    #[serde(default)]
+    pub is_reasoning: bool,
+    /// Optional `max_tokens` floor applied when `is_reasoning` is true so thinking doesn't starve content.
+    #[serde(default)]
+    pub min_reasoning_max_tokens: Option<u64>,
     /// Optional model ID alias matching a trained CARROT artifact head (e.g. map OpenRouter's
     /// `anthropic/claude-opus-4.8` to `wmo_routerbench_9`'s `opus-4-8` head without retraining).
     #[serde(default)]
@@ -133,8 +146,12 @@ impl ModelProfile {
     }
 
     pub fn estimate_cost_usd(&self, prompt_tokens: usize, completion_tokens: usize) -> f64 {
-        (prompt_tokens as f64 / 1_000_000.0) * self.input_usd_per_1m
-            + (completion_tokens as f64 / 1_000_000.0) * self.output_usd_per_1m
+        self.estimate_cost_usd_f64(prompt_tokens as f64, completion_tokens as f64)
+    }
+
+    pub fn estimate_cost_usd_f64(&self, prompt_tokens: f64, completion_tokens: f64) -> f64 {
+        (prompt_tokens.max(0.0) / 1_000_000.0) * self.input_usd_per_1m
+            + (completion_tokens.max(0.0) / 1_000_000.0) * self.output_usd_per_1m
     }
 }
 
@@ -162,6 +179,8 @@ pub struct RouteDecision {
     pub kv_affinity_hit: bool,
     pub engine_mode: String,
     pub latency_ms: f64,
+    #[serde(default)]
+    pub irt_difficulty: Option<f64>,
     pub candidates: Vec<ModelCandidateScore>,
 }
 

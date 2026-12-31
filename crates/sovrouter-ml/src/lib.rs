@@ -8,12 +8,14 @@
 //!      exact TF-IDF lexical ensemble + Platt calibration + 2-tier conformal thresholds.
 
 pub mod carrot_router;
+pub mod cold_start;
 pub mod domain_clf;
 pub mod encoder;
 pub mod features;
 pub mod guard_v2;
 
 pub use carrot_router::{CarrotPrediction, CarrotRidgeRouter, RouterParityRow};
+pub use cold_start::{IrtColdStartRouter, IrtParityRow, IrtPrediction};
 pub use domain_clf::{Domain6Classifier, DomainParityRow, DomainPrediction};
 pub use encoder::{EncoderError, OnnxEncoder};
 pub use features::cheap_struct8;

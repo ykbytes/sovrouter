@@ -137,6 +137,9 @@ async fn live_e2e_security_admin_ssrf_compaction_sse_and_metrics() {
             output_usd_per_1m: 0.45,
             license: "Apache-2.0".into(),
             probe_quality: Some(0.82),
+            capability_scores: None,
+            is_reasoning: false,
+            min_reasoning_max_tokens: None,
             artifact_model_id: None,
             api_key_env: None,
             enabled: true,
@@ -437,6 +440,9 @@ async fn openrouter_style_v1_upstream_does_not_double_path_and_accepts_artifact_
             output_usd_per_1m: 25.0,
             license: "proprietary".into(),
             probe_quality: Some(0.95),
+            capability_scores: None,
+            is_reasoning: false,
+            min_reasoning_max_tokens: None,
             artifact_model_id: Some("opus-4-8".into()),
             api_key_env: None,
             enabled: true,
@@ -457,4 +463,106 @@ async fn openrouter_style_v1_upstream_does_not_double_path_and_accepts_artifact_
     assert_eq!(r.status(), StatusCode::OK);
     let body: Value = r.json().await.unwrap();
     assert_eq!(body["model"], "anthropic/claude-opus-4.8");
+}
+
+#[tokio::test]
+async fn universal_failover_handles_402_429_missing_key_tools_and_reasoning_floor() {
+    async fn smart_mock(Json(body): Json<Value>) -> Response {
+        let model = body["model"].as_str().unwrap_or("");
+        if model == "unfunded-402" {
+            return (StatusCode::PAYMENT_REQUIRED, Json(json!({"error": "no credits"}))).into_response();
+        }
+        if model == "ratelimited-429" {
+            return (StatusCode::TOO_MANY_REQUESTS, Json(json!({"error": "rate limit"}))).into_response();
+        }
+        (
+            StatusCode::OK,
+            Json(json!({
+                "id": "chatcmpl-failover",
+                "model": model,
+                "max_tokens_seen": body.get("max_tokens").cloned().unwrap_or(Value::Null),
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}]
+            })),
+        )
+            .into_response()
+    }
+
+    let app = Router::new().route("/v1/chat/completions", post(smart_mock));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    let base = format!("http://{addr}/v1");
+
+    let mk = |id: &str, q: f64, pin: f64, pout: f64, tools: bool, key_env: Option<&str>, reas: bool| ModelProfile {
+        id: id.into(),
+        upstream_model: Some(id.into()),
+        upstream_url: base.clone(),
+        replica_urls: vec![],
+        provider: ProviderKind::OpenAi,
+        thinking_style: ThinkingStyle::None,
+        context_window: 131_072,
+        supports_tools: tools,
+        input_usd_per_1m: pin,
+        output_usd_per_1m: pout,
+        license: "open-weight".into(),
+        probe_quality: Some(q),
+        capability_scores: None,
+        is_reasoning: reas,
+        min_reasoning_max_tokens: if reas { Some(1024) } else { None },
+        artifact_model_id: None,
+        api_key_env: key_env.map(str::to_string),
+        enabled: true,
+    };
+
+    let cfg = ProxyConfig {
+        default_upstream_url: base.clone(),
+        default_model_id: "healthy-fallback".into(),
+        default_lambda: Some(0.05),
+        bandit_epsilon: 0.0,
+        bandit_ucb_scale: 0.0,
+        models: vec![
+            // Highest quality, but requires an unset env var -> automatically skipped!
+            mk("unsubscribed-missing-key", 0.99, 5.0, 20.0, true, Some("SOVROUTER_DEFINITELY_UNSET_KEY_XYZ"), false),
+            // No tools support -> skipped when request sends `tools[]`!
+            mk("no-tools-model", 0.98, 0.1, 0.1, false, None, false),
+            // Returns 402 -> trips circuit open & fails over!
+            mk("unfunded-402", 0.96, 0.1, 0.1, true, None, false),
+            // Returns 429 -> fails over!
+            mk("ratelimited-429", 0.94, 0.1, 0.1, true, None, false),
+            // Healthy reasoning fallback -> succeeds AND enforces min_reasoning_max_tokens=1024!
+            mk("healthy-fallback", 0.88, 0.0, 0.0, true, None, true),
+        ],
+        ..Default::default()
+    };
+    let proxy = spawn_proxy(cfg).await;
+    let client = reqwest::Client::new();
+
+    let r = client
+        .post(format!("{proxy}/v1/chat/completions"))
+        .json(&json!({
+            "model": "auto",
+            "max_tokens": 64,
+            "tools": [{"type": "function", "function": {"name": "read_file", "description": "Reads a local file"}}],
+            "messages": [{"role": "user", "content": "Read the README."}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+    let body: Value = r.json().await.unwrap();
+    assert_eq!(body["model"], "healthy-fallback");
+    assert_eq!(body["max_tokens_seen"], 1024);
+
+    // Confirm unfunded-402 circuit is now Open in /readyz!
+    let ready: Value = client
+        .get(format!("{proxy}/readyz"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(ready["circuits"]["unfunded-402"], "open");
 }

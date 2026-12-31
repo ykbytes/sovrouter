@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 
-use sovrouter_ml::{CarrotRidgeRouter, Domain6Classifier, McpShieldGuardV2, OnnxEncoder};
+use sovrouter_ml::{
+    CarrotRidgeRouter, Domain6Classifier, IrtColdStartRouter, McpShieldGuardV2, OnnxEncoder,
+};
 use sovrouter_proxy::{AppState, MlBundle, ProxyConfig, serve};
 use std::sync::Arc;
 
@@ -12,6 +14,10 @@ fn load_ml_from_env() -> Result<MlBundle, Box<dyn std::error::Error>> {
 
     let carrot_router = match std::env::var("SOVROUTER_ROUTER_ARTIFACT") {
         Ok(p) if !p.trim().is_empty() => Some(Arc::new(CarrotRidgeRouter::load(&p)?)),
+        _ => None,
+    };
+    let irt_router = match std::env::var("SOVROUTER_IRT_ARTIFACT") {
+        Ok(p) if !p.trim().is_empty() => Some(Arc::new(IrtColdStartRouter::load(&p)?)),
         _ => None,
     };
     let domain_clf = match std::env::var("SOVROUTER_DOMAIN_ARTIFACT") {
@@ -72,6 +78,7 @@ fn load_ml_from_env() -> Result<MlBundle, Box<dyn std::error::Error>> {
         router_encoder,
         guard_encoder,
         carrot_router,
+        irt_router,
         domain_clf,
         guard_v2,
     })

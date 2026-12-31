@@ -37,6 +37,17 @@ pub fn adapt_chat_payload(body: &mut Value, profile: &ModelProfile, thinking: Th
             obj.insert("reasoning_effort".into(), Value::String(effort.into()));
         }
     }
+    if profile.is_reasoning
+        && let Some(floor) = profile.min_reasoning_max_tokens
+    {
+        for field in ["max_tokens", "max_completion_tokens"] {
+            if let Some(cur) = obj.get(field).and_then(|v| v.as_u64())
+                && cur < floor
+            {
+                obj.insert(field.into(), Value::from(floor));
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -58,6 +69,9 @@ mod tests {
             output_usd_per_1m: 0.6,
             license: "Apache-2.0".into(),
             probe_quality: None,
+            capability_scores: None,
+            is_reasoning: false,
+            min_reasoning_max_tokens: None,
             artifact_model_id: None,
             api_key_env: None,
             enabled: true,

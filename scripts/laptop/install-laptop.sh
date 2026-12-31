@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install SovRouter v6 + MCPShield v4 + OpenCode plugin for local laptop usage.
-# Safe by default: never overwrites secrets or existing opencode.json unless --wire-opencode is passed.
+# Install SovRouter v7 + MCPShield v4 + OpenCode plugin for local laptop or sovereign open-weight usage.
+# Supports two first-class profiles:
+#   --profile universal         Multi-provider aggregator (OpenRouter, OpenCode, Mistral, Ollama fallback)
+#                               with credential gating + automatic 402/429/401/403 failover.
+#   --profile local-openweight  100% EU-sovereign air-gapped open-weight models only (vLLM/SGLang/Ollama).
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DATA_DIR="${SOVROUTER_DATA_DIR:-$HOME/.local/share/sovrouter}"
@@ -11,19 +14,23 @@ BIN_DIR="${HOME}/.local/bin"
 OPENCODE_DIR="${HOME}/.config/opencode"
 OPENCODE_PLUGINS_DIR="${OPENCODE_DIR}/plugins"
 
-PRESET="hybrid"
+PROFILE="universal"
+PRESET="all"
 GUARD_VERSION="v4"
 SKIP_DOWNLOAD=0
 WIRE_OPENCODE=0
+SYNC_LIVE=0
 LOCAL_MCPSHIELD_DIR=""
 
 usage() {
   cat <<'EOF'
 Usage: scripts/laptop/install-laptop.sh [options]
-  --preset <hybrid|openrouter|opencode|free>   Default model pool preset (default: hybrid)
+  --profile <universal|local-openweight>       Deployment profile (default: universal)
+  --preset <all|hybrid|openrouter|opencode|mistral|free>  Model filter inside universal profile (default: all)
   --guard <v4|v3|none>                         MCPShield guard ONNX version (default: v4)
   --mcpshield-dir <path>                       Use an existing local mcpshield-bench/models_v4 dir
   --skip-download                              Reuse already-present model files only
+  --sync-live                                  Refresh live OpenRouter/OpenCode prices & detect local Ollama
   --wire-opencode                              Backup & merge 'sovrouter' provider into ~/.config/opencode/opencode.json
   -h, --help                                   Show this help
 EOF
@@ -31,10 +38,12 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --profile) PROFILE="$2"; shift 2 ;;
     --preset) PRESET="$2"; shift 2 ;;
     --guard) GUARD_VERSION="$2"; shift 2 ;;
     --mcpshield-dir) LOCAL_MCPSHIELD_DIR="$2"; shift 2 ;;
     --skip-download) SKIP_DOWNLOAD=1; shift ;;
+    --sync-live) SYNC_LIVE=1; shift ;;
     --wire-opencode) WIRE_OPENCODE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown flag: $1" >&2; usage; exit 2 ;;
@@ -63,10 +72,10 @@ fi
 ln -sf "$REPO_ROOT/target/release/sovrouter-proxy" "$BIN_DIR/sovrouter-proxy"
 ln -sf "$REPO_ROOT/target/release/sovrouter-cli" "$BIN_DIR/sovrouter-cli"
 
-# 2. Link/copy or download SovRouter v6 model bundle (~445 MB)
+# 2. Link/copy or download SovRouter v6/v7 model bundle (~445 MB)
 HF_BIN="$(command -v hf || true)"
 if [[ -f "$REPO_ROOT/models_v6/granite_107m_multi_fp32.onnx" ]]; then
-  echo "[2/5] Linking local SovRouter v6 models from $REPO_ROOT/models_v6"
+  echo "[2/5] Linking local SovRouter v6/v7 models from $REPO_ROOT/models_v6"
   for f in "$REPO_ROOT"/models_v6/*; do
     ln -sf "$f" "$DATA_DIR/models_v6/$(basename "$f")"
   done
@@ -74,7 +83,7 @@ elif [[ "$SKIP_DOWNLOAD" -eq 0 && -n "$HF_BIN" ]]; then
   echo "[2/5] Downloading tokens/sovrouter from Hugging Face..."
   "$HF_BIN" download tokens/sovrouter --local-dir "$DATA_DIR/models_v6"
 elif [[ ! -f "$DATA_DIR/models_v6/granite_107m_multi_fp32.onnx" ]]; then
-  echo "WARNING: models_v6 not found and 'hf' CLI unavailable. Install huggingface_hub or run:"
+  echo "WARNING: models_v6 not found and 'hf' CLI unavailable. Run:"
   echo "  hf download tokens/sovrouter --local-dir $DATA_DIR/models_v6"
 fi
 
@@ -106,40 +115,52 @@ else
   echo "[3/5] Skipping MCPShield Guard ONNX (--guard none; L1-L3a rules still active)"
 fi
 
-# 4. Write env template + preset proxy config (never overwrites user's existing env file)
+# 4. Write env template + chosen profile config (never overwrites existing secrets in env)
 if [[ ! -f "$CONF_DIR/env" ]]; then
   cat > "$CONF_DIR/env.example" <<EOF
-# Copy to $CONF_DIR/env and fill in the keys you actually use.
+# Fill in ONLY the provider keys you have; unsubscribed paid providers are skipped automatically.
 # OPENROUTER_API_KEY=sk-or-...
 # OPENCODE_API_KEY=...
+# MISTRAL_API_KEY=...
+# SOVROUTER_MODE=balanced        # frugal | balanced | quality
 # SOVROUTER_GUARD_VERSION=${GUARD_VERSION}
 # SOVROUTER_ORT_THREADS=4
-# SOVROUTER_LAMBDA=0.018
 # SOVROUTER_TENANT=laptop
 EOF
   cp "$CONF_DIR/env.example" "$CONF_DIR/env"
   chmod 600 "$CONF_DIR/env"
 fi
 
-python3 - "$REPO_ROOT/examples/proxy_config_laptop_openrouter_opencode.json" "$CONF_DIR/config.json" "$PRESET" <<'PY'
+if [[ "$PROFILE" == "local-openweight" ]]; then
+  SRC_CFG="$REPO_ROOT/examples/profile_local_openweight.json"
+else
+  SRC_CFG="$REPO_ROOT/examples/profile_universal_aggregator.json"
+fi
+
+python3 - "$SRC_CFG" "$CONF_DIR/config.json" "$PROFILE" "$PRESET" <<'PY'
 import json, sys, pathlib
-src, dst, preset = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+src, dst, profile, preset = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 cfg = json.loads(src.read_text())
-for m in cfg["models"]:
-    prov = m.get("provider", "")
-    is_free = m.get("input_usd_per_1m", 1) == 0 and m.get("output_usd_per_1m", 1) == 0
-    if preset == "free":
-        m["enabled"] = is_free
-    elif preset == "openrouter":
-        m["enabled"] = (prov == "open_router")
-    elif preset == "opencode":
-        m["enabled"] = (prov == "open_code")
-    else:
-        m["enabled"] = True
+if profile == "universal" and preset not in ("all", "hybrid"):
+    for m in cfg["models"]:
+        prov = m.get("provider", "")
+        is_free = m.get("input_usd_per_1m", 1) == 0 and m.get("output_usd_per_1m", 1) == 0
+        if preset == "free":
+            m["enabled"] = is_free
+        elif preset == "openrouter":
+            m["enabled"] = (prov == "open_router")
+        elif preset == "opencode":
+            m["enabled"] = (prov == "open_code")
+        elif preset == "mistral":
+            m["enabled"] = (prov == "mistral")
 dst.write_text(json.dumps(cfg, indent=2) + "\n")
 enabled = [m["id"] for m in cfg["models"] if m["enabled"]]
-print(f"[4/5] Wrote {dst} (preset={preset}, enabled={len(enabled)} models)")
+print(f"[4/5] Wrote {dst} (profile={profile}, preset={preset}, enabled={len(enabled)} models)")
 PY
+
+if [[ "$SYNC_LIVE" -eq 1 && "$PROFILE" == "universal" ]]; then
+  python3 "$REPO_ROOT/scripts/laptop/sync-models.py" --config "$CONF_DIR/config.json" --include-ollama || true
+fi
 
 # 5. Install OpenCode plugin & optionally merge provider snippet
 cp "$REPO_ROOT/integrations/opencode/sovrouter-mcpshield.js" "$OPENCODE_PLUGINS_DIR/sovrouter-mcpshield.js"
@@ -158,16 +179,16 @@ cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
 snip = json.loads(snip_path.read_text())
 cfg.setdefault("provider", {})["sovrouter"] = snip["provider"]["sovrouter"]
 cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
-print(f"Merged provider 'sovrouter' into {cfg_path}")
+print(f"Merged provider 'sovrouter' (auto/frugal/quality) into {cfg_path}")
 PY
 else
-  echo "  -> To add 'sovrouter' to OpenCode, re-run with --wire-opencode or merge:"
+  echo "  -> To add 'sovrouter' (auto/frugal/quality) to OpenCode, re-run with --wire-opencode or merge:"
   echo "     $REPO_ROOT/integrations/opencode/opencode.sovrouter.snippet.json"
 fi
 
 echo ""
 echo "Install complete! Next steps:"
-echo "  1. Edit $CONF_DIR/env with your OPENROUTER_API_KEY and/or OPENCODE_API_KEY (or use --preset free)"
-echo "  2. Start proxy:  $REPO_ROOT/scripts/laptop/run-laptop.sh"
+echo "  1. Edit $CONF_DIR/env with ONLY the keys you own (unsubscribed providers are skipped automatically)"
+echo "  2. Start proxy:  $REPO_ROOT/scripts/laptop/run-laptop.sh --daemon"
 echo "  3. Smoke test:   $REPO_ROOT/scripts/laptop/run-laptop.sh --check"
-echo "  4. In OpenCode:  select model 'sovrouter/auto'"
+echo "  4. In OpenCode:  pick 'sovrouter/auto' (balanced), 'sovrouter/frugal', or 'sovrouter/quality'"

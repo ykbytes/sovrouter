@@ -14,7 +14,7 @@ if [[ -f "$CONF_DIR/env" ]]; then
   set +a
 fi
 
-POOL="wmo_routerbench_9"
+POOL="auto"
 GUARD_VERSION="${SOVROUTER_GUARD_VERSION:-v4}"
 THREADS="${SOVROUTER_ORT_THREADS:-4}"
 PORT="8787"
@@ -26,6 +26,7 @@ CONFIG_PATH="${SOVROUTER_CONFIG:-$CONF_DIR/config.json}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --pool) POOL="$2"; shift 2 ;;
+    --mode) export SOVROUTER_MODE="$2"; shift 2 ;;
     --guard) GUARD_VERSION="$2"; shift 2 ;;
     --no-guard) NO_GUARD=1; shift ;;
     --threads) THREADS="$2"; shift 2 ;;
@@ -38,14 +39,15 @@ while [[ $# -gt 0 ]]; do
       cat <<'EOF'
 Usage: scripts/laptop/run-laptop.sh [options]
   --pool <wmo_routerbench_9|flagship_13|local_8b|r2_openweight_budget>
-  --guard <v4|v3>       Guard ONNX version (default: v4)
-  --no-guard            Low-RAM mode (skip neural guard; L1-L3a rules still enforced)
-  --threads <N>         ONNX Runtime intra-op CPU threads (default: 4)
-  --port <PORT>         Loopback port (default: 8787)
-  --lambda <FLOAT>      Override cost penalty λ (higher = cheaper models)
-  --config <FILE>       Custom ProxyConfig JSON path
-  --daemon              Run in background and save PID to ~/.config/sovrouter/sovrouter.pid
-  --check               Smoke-test running proxy (/readyz, /v1/route, /v1/shield)
+  --mode <frugal|balanced|quality>  Routing cost/quality mode (default: balanced)
+  --guard <v4|v3>                   Guard ONNX version (default: v4)
+  --no-guard                        Low-RAM mode (skip neural guard; L1-L3a rules still enforced)
+  --threads <N>                     ONNX Runtime intra-op CPU threads (default: 4)
+  --port <PORT>                     Loopback port (default: 8787)
+  --lambda <FLOAT>                  Override cost penalty λ (higher = cheaper models)
+  --config <FILE>                   Custom ProxyConfig JSON path
+  --daemon                          Run in background and save PID to ~/.config/sovrouter/sovrouter.pid
+  --check                           Smoke-test running proxy (/readyz, /v1/route, /v1/shield)
 EOF
       exit 0
       ;;
@@ -58,11 +60,13 @@ BASE_URL="http://127.0.0.1:${PORT}"
 if [[ "$CHECK_ONLY" -eq 1 ]]; then
   echo "=== /readyz ==="
   curl -sfS "$BASE_URL/readyz" | python3 -m json.tool
-  echo "=== /v1/route (benign coding prompt) ==="
-  curl -sfS -X POST "$BASE_URL/v1/route" \
-    -H "content-type: application/json" \
-    -d '{"prompt":"Refactor a TypeScript async retry helper with exponential backoff and unit tests."}' \
-    | python3 -c 'import sys,json; d=json.load(sys.stdin); print({k:d[k] for k in ("selected_model","domain","domain_confidence","engine_mode","latency_ms","lambda_used")})'
+  echo "=== /v1/route (frugal vs balanced vs quality) ==="
+  for mode in frugal balanced quality; do
+    curl -sfS -X POST "$BASE_URL/v1/route" \
+      -H "content-type: application/json" \
+      -d "{\"prompt\":\"Design a multi-region active-active durable task scheduler with lease fencing epochs.\",\"mode\":\"$mode\"}" \
+      | python3 -c "import sys,json; d=json.load(sys.stdin); print('$mode:', {k:d.get(k) for k in ('selected_model','domain','domain_confidence','irt_difficulty','engine_mode','latency_ms','lambda_used')})"
+  done
   echo "=== /v1/shield (clean vs attack) ==="
   curl -sfS -X POST "$BASE_URL/v1/shield" \
     -H "content-type: application/json" \
@@ -82,13 +86,32 @@ if [[ -z "$BIN" || ! -x "$BIN" ]]; then
   exit 1
 fi
 
+if [[ "$POOL" == "auto" ]]; then
+  if grep -q '"artifact_model_id": "Qwen/Qwen3-Next-80B' "$CONFIG_PATH" 2>/dev/null; then
+    POOL="r2_openweight_budget"
+  elif grep -q '"artifact_model_id": "Qwen3-8B"' "$CONFIG_PATH" 2>/dev/null; then
+    POOL="local_8b"
+  else
+    POOL="wmo_routerbench_9"
+  fi
+fi
+
 export SOVROUTER_CONFIG="$CONFIG_PATH"
 export SOVROUTER_LISTEN_ADDR="127.0.0.1:${PORT}"
 export SOVROUTER_ORT_THREADS="$THREADS"
 export SOVROUTER_ONNX_MODEL="$DATA_DIR/models_v6/granite_107m_multi_fp32.onnx"
 export SOVROUTER_TOKENIZER="$DATA_DIR/models_v6/tokenizer.json"
 export SOVROUTER_ROUTER_ARTIFACT="$DATA_DIR/models_v6/router_v6_${POOL}.json"
-export SOVROUTER_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v6.json"
+
+# Prefer rebalanced Domain6 v7 and IRT Cold-Start v7 when present
+if [[ -f "$DATA_DIR/models_v6/domain_6class_v7.json" ]]; then
+  export SOVROUTER_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v7.json"
+else
+  export SOVROUTER_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v6.json"
+fi
+if [[ -f "$DATA_DIR/models_v6/irt_coldstart_v7.json" ]]; then
+  export SOVROUTER_IRT_ARTIFACT="$DATA_DIR/models_v6/irt_coldstart_v7.json"
+fi
 
 if [[ "$NO_GUARD" -eq 0 && "$GUARD_VERSION" != "none" ]]; then
   GDIR="$DATA_DIR/guard_${GUARD_VERSION}"
@@ -112,7 +135,7 @@ if [[ "$DAEMON" -eq 1 ]]; then
     fi
     sleep 0.5
   done
-  echo "WARNING: proxy did not answer /healthz within 20s; check $LOG_FILE" >&2
+  echo "WARNING: proxy did not answer /healthz within 30s; check $LOG_FILE" >&2
   exit 1
 fi
 

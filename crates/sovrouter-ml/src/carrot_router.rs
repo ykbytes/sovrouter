@@ -126,6 +126,8 @@ fn default_max_len() -> usize {
 pub struct CarrotPrediction {
     pub pred_quality: Vec<f64>,
     pub pred_cost_usd: Vec<f64>,
+    pub pred_out_tokens: Vec<f64>,
+    pub pred_prompt_tokens: f64,
     pub utilities: Vec<f64>,
     pub best_idx: usize,
 }
@@ -209,6 +211,7 @@ impl CarrotRidgeRouter {
         let m = self.models.len();
         let mut pred_quality = Vec::with_capacity(m);
         let mut pred_cost_usd = Vec::with_capacity(m);
+        let mut pred_out_tokens = Vec::with_capacity(m);
         let mut utilities = Vec::with_capacity(m);
         let c_scale = self.cost_scale.max(1e-9);
 
@@ -259,16 +262,19 @@ impl CarrotRidgeRouter {
                 lc_ridge
             };
 
-            let cost = if let Some(ref tariffs) = self.tariffs {
+            let (cost, out_tok) = if let Some(ref tariffs) = self.tariffs {
                 let smear = self
                     .token_smear
                     .as_ref()
                     .and_then(|s| s.get(j).copied())
                     .unwrap_or(1.0);
                 let est_comp_tok = lc.clamp(0.0, 12.0).exp_m1() * smear;
-                (prompt_tok * tariffs[j][0] + est_comp_tok * tariffs[j][1]).max(1e-9)
+                (
+                    (prompt_tok * tariffs[j][0] + est_comp_tok * tariffs[j][1]).max(1e-9),
+                    est_comp_tok.max(1.0),
+                )
             } else {
-                (lc.clamp(0.0, 12.0).exp_m1()) / 1e4
+                ((lc.clamp(0.0, 12.0).exp_m1()) / 1e4, 256.0)
             };
 
             let u = q - lam * (cost / c_scale);
@@ -278,12 +284,15 @@ impl CarrotRidgeRouter {
             }
             pred_quality.push(q);
             pred_cost_usd.push(cost);
+            pred_out_tokens.push(out_tok);
             utilities.push(u);
         }
 
         CarrotPrediction {
             pred_quality,
             pred_cost_usd,
+            pred_out_tokens,
+            pred_prompt_tokens: prompt_tok,
             utilities,
             best_idx,
         }

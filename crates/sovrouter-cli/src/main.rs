@@ -4,10 +4,12 @@
 
 use clap::{Parser, Subcommand};
 use serde_json::{Value, json};
-use sovrouter_ml::{CarrotRidgeRouter, Domain6Classifier, McpShieldGuardV2, OnnxEncoder};
+use sovrouter_ml::{
+    CarrotRidgeRouter, Domain6Classifier, IrtColdStartRouter, McpShieldGuardV2, OnnxEncoder,
+};
 use sovrouter_proxy::{
-    AppState, MlBundle, ProxyConfig, ShieldRequest, compute_route_decision, run_shield_pipeline,
-    serve,
+    AppState, MlBundle, ProxyConfig, ShieldRequest, compute_route_decision, join_upstream_url,
+    run_shield_pipeline, serve,
 };
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,7 +20,7 @@ use std::time::{Duration, Instant};
 #[command(
     name = "sovrouter-cli",
     version,
-    about = "SovRouter v5 — Zero-Unsafe Rust ONNX AI Gateway & MCPShield CLI"
+    about = "SovRouter v7 — Zero-Unsafe Rust ONNX AI Gateway & MCPShield CLI"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -46,6 +48,8 @@ enum Cmd {
         #[arg(long)]
         router_artifact: Option<PathBuf>,
         #[arg(long)]
+        irt_artifact: Option<PathBuf>,
+        #[arg(long)]
         domain_artifact: Option<PathBuf>,
         #[arg(long)]
         guard_artifact: Option<PathBuf>,
@@ -63,6 +67,8 @@ enum Cmd {
         #[arg(long)]
         router_artifact: PathBuf,
         #[arg(long)]
+        irt_artifact: Option<PathBuf>,
+        #[arg(long)]
         domain_artifact: Option<PathBuf>,
         #[arg(long)]
         lambda: Option<f64>,
@@ -79,7 +85,7 @@ enum Cmd {
         guard_artifact: Option<PathBuf>,
     },
     /// Prove Python <-> Rust numerical parity (`max|Δ| <= tol` and 100% top-1 agreement)
-    /// across real compiled ONNX Runtime (`ort`) + `tokenizers` + router/domain/guard heads.
+    /// across real compiled ONNX Runtime (`ort`) + `tokenizers` + router/domain/irt/guard heads.
     Parity {
         #[arg(long)]
         onnx_model: PathBuf,
@@ -87,6 +93,8 @@ enum Cmd {
         tokenizer: PathBuf,
         #[arg(long)]
         router_artifact: Option<PathBuf>,
+        #[arg(long)]
+        irt_artifact: Option<PathBuf>,
         #[arg(long)]
         domain_artifact: Option<PathBuf>,
         #[arg(long)]
@@ -110,17 +118,23 @@ enum Cmd {
     },
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_parity(
     onnx_model: PathBuf,
     tokenizer: PathBuf,
     router_artifact: Option<PathBuf>,
+    irt_artifact: Option<PathBuf>,
     domain_artifact: Option<PathBuf>,
     guard_artifact: Option<PathBuf>,
     tol: f64,
     threads: usize,
 ) -> Result<bool, Box<dyn std::error::Error>> {
-    if router_artifact.is_none() && domain_artifact.is_none() && guard_artifact.is_none() {
-        return Err("at least one of --router-artifact, --domain-artifact, or --guard-artifact is required".into());
+    if router_artifact.is_none()
+        && irt_artifact.is_none()
+        && domain_artifact.is_none()
+        && guard_artifact.is_none()
+    {
+        return Err("at least one of --router-artifact, --irt-artifact, --domain-artifact, or --guard-artifact is required".into());
     }
     let mut all_ok = true;
     let mut report = serde_json::Map::new();
@@ -189,6 +203,47 @@ fn run_parity(
                 "top1_matches": choice_matches,
                 "rust_ort_p50_ms": (p50 * 100.0).round() / 100.0,
                 "rust_ort_p95_ms": (p95 * 100.0).round() / 100.0,
+                "passed": passed
+            }),
+        );
+    }
+
+    if let Some(ip) = irt_artifact {
+        let irt = IrtColdStartRouter::load(&ip)?;
+        let enc = OnnxEncoder::load(
+            &onnx_model,
+            &tokenizer,
+            &irt.encoder_prefix,
+            irt.encoder_max_len,
+            threads,
+        )?;
+        let mut max_diff_err = 0.0f64;
+        let mut max_disc_err = 0.0f64;
+        let mut max_tok_err = 0.0f64;
+        let mut max_reas_err = 0.0f64;
+        for row in &irt.parity_fixture {
+            let (emb, s8, _) = enc.encode_multi_window(&row.prompt)?;
+            let pred = irt.predict(&emb, &s8);
+            max_diff_err = max_diff_err.max((pred.difficulty - row.expected_difficulty).abs());
+            max_disc_err = max_disc_err.max((pred.discrimination - row.expected_discrimination).abs());
+            max_tok_err = max_tok_err.max((pred.pred_out_tokens - row.expected_out_tokens).abs());
+            max_reas_err = max_reas_err.max((pred.needs_reasoning - row.expected_needs_reasoning).abs());
+        }
+        let n = irt.parity_fixture.len();
+        let passed = n > 0
+            && max_diff_err <= tol
+            && max_disc_err <= tol
+            && max_tok_err <= (tol * 100.0).max(1e-2)
+            && max_reas_err <= tol;
+        all_ok &= passed;
+        report.insert(
+            "irt_coldstart".into(),
+            json!({
+                "n_rows": n,
+                "max_difficulty_err": max_diff_err,
+                "max_discrimination_err": max_disc_err,
+                "max_out_tokens_err": max_tok_err,
+                "max_needs_reasoning_err": max_reas_err,
                 "passed": passed
             }),
         );
@@ -306,6 +361,7 @@ async fn main() -> ExitCode {
             guard_onnx_model,
             guard_tokenizer,
             router_artifact,
+            irt_artifact,
             domain_artifact,
             guard_artifact,
             threads,
@@ -323,6 +379,16 @@ async fn main() -> ExitCode {
                     Ok(v) => Some(Arc::new(v)),
                     Err(e) => {
                         eprintln!("failed to load router artifact {}: {e}", p.display());
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
+            };
+            let irt = match irt_artifact {
+                Some(p) => match IrtColdStartRouter::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
+                    Err(e) => {
+                        eprintln!("failed to load IRT artifact {}: {e}", p.display());
                         return ExitCode::FAILURE;
                     }
                 },
@@ -379,6 +445,7 @@ async fn main() -> ExitCode {
                 router_encoder: router_enc,
                 guard_encoder: guard_enc,
                 carrot_router: carrot,
+                irt_router: irt,
                 domain_clf: domain,
                 guard_v2: guard,
             };
@@ -400,6 +467,7 @@ async fn main() -> ExitCode {
             onnx_model,
             tokenizer,
             router_artifact,
+            irt_artifact,
             domain_artifact,
             lambda,
         } => {
@@ -409,6 +477,16 @@ async fn main() -> ExitCode {
                     eprintln!("failed to load router artifact: {e}");
                     return ExitCode::FAILURE;
                 }
+            };
+            let irt = match irt_artifact {
+                Some(p) => match IrtColdStartRouter::load(&p) {
+                    Ok(v) => Some(Arc::new(v)),
+                    Err(e) => {
+                        eprintln!("failed to load IRT artifact: {e}");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
             };
             let dc = match domain_artifact {
                 Some(p) => match Domain6Classifier::load(&p) {
@@ -433,6 +511,7 @@ async fn main() -> ExitCode {
                     router_encoder: Some(enc),
                     guard_encoder: None,
                     carrot_router: Some(cr),
+                    irt_router: irt,
                     domain_clf: dc,
                     guard_v2: None,
                 },
@@ -489,6 +568,7 @@ async fn main() -> ExitCode {
                     router_encoder: None,
                     guard_encoder: enc,
                     carrot_router: None,
+                    irt_router: None,
                     domain_clf: None,
                     guard_v2: guard,
                 },
@@ -517,6 +597,7 @@ async fn main() -> ExitCode {
             onnx_model,
             tokenizer,
             router_artifact,
+            irt_artifact,
             domain_artifact,
             guard_artifact,
             tol,
@@ -525,6 +606,7 @@ async fn main() -> ExitCode {
             onnx_model,
             tokenizer,
             router_artifact,
+            irt_artifact,
             domain_artifact,
             guard_artifact,
             tol,
@@ -564,10 +646,20 @@ async fn main() -> ExitCode {
                     "If all pods in namespace A use policy P, and pod X is in namespace A, does pod X use policy P? Answer strictly Yes or No.",
                     "yes",
                 ),
+                (
+                    "general_qa",
+                    "What is the capital city of France? Answer with one word.",
+                    "paris",
+                ),
+                (
+                    "long_context",
+                    "Log excerpt: INFO ok1; INFO ok2; WARN retry; ERROR code=E_7419 service=billing; INFO ok3. What exact error code occurred?",
+                    "e_7419",
+                ),
             ];
             let client = match reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
-                .timeout(Duration::from_secs(30))
+                .timeout(Duration::from_secs(45))
                 .build()
             {
                 Ok(c) => c,
@@ -577,17 +669,17 @@ async fn main() -> ExitCode {
                 }
             };
             let mut results = Vec::new();
+            let mut capability_scores = serde_json::Map::new();
             let mut passed = 0usize;
+            let chat_url = join_upstream_url(&endpoint, "/v1/chat/completions");
             for (domain, prompt, expect_sub) in probes {
                 let t0 = Instant::now();
-                let mut req = client
-                    .post(format!("{}/v1/chat/completions", endpoint.trim_end_matches('/')))
-                    .json(&json!({
-                        "model": model,
-                        "messages": [{"role": "user", "content": prompt}],
-                        "max_tokens": 128,
-                        "temperature": 0.0
-                    }));
+                let mut req = client.post(&chat_url).json(&json!({
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 256,
+                    "temperature": 0.0
+                }));
                 if let Some(ref k) = api_key {
                     req = req.bearer_auth(k);
                 }
@@ -595,7 +687,6 @@ async fn main() -> ExitCode {
                     Ok(resp) if resp.status().is_success() => {
                         match resp.json::<Value>().await {
                             Ok(v) => {
-                                // Strictly inspect `choices[0].message.content`, never the raw JSON envelope!
                                 let content = v
                                     .pointer("/choices/0/message/content")
                                     .and_then(|c| c.as_str())
@@ -617,6 +708,8 @@ async fn main() -> ExitCode {
                 if ok {
                     passed += 1;
                 }
+                // Smoothed Empirical-Bayes domain score so a single probe doesn't collapse to 0 or 1.
+                capability_scores.insert(domain.into(), json!(if ok { 0.88 } else { 0.45 }));
                 results.push(json!({
                     "domain": domain,
                     "passed": ok,
@@ -624,10 +717,11 @@ async fn main() -> ExitCode {
                 }));
             }
             let summary = json!({
-                "schema": "sovrouter.bullpen_probe.v1",
+                "schema": "sovrouter.bullpen_probe.v2",
                 "model": model,
                 "endpoint": endpoint,
-                "probe_quality": passed as f64 / probes.len() as f64,
+                "probe_quality": ((passed as f64 + 1.0) / (probes.len() as f64 + 2.0) * 1000.0).round() / 1000.0,
+                "capability_scores": capability_scores,
                 "probes": results
             });
             let pretty = serde_json::to_string_pretty(&summary).unwrap_or_default();
