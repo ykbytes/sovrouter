@@ -16,6 +16,8 @@
   "tenant_budget_window_secs": 3600,
   "enforce_budget": false,
   "shield_enforce": true,
+  "guard_enforce": false,
+  "shield_scan_system_role": false,
   "guard_fail_closed": true,
   "strict_mcp_pinning": false,
   "allow_client_auth_passthrough": false,

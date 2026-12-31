@@ -9,7 +9,16 @@ Yes — **both SovRouter v6 and MCPShield v4 run locally on CPU on a normal deve
 | **Full (`SovRouter v6` + `MCPShield v4` ONNX)** | **`1.4 GB` measured RSS** (`2.5 GB` min free) | **~1.1 GB** (`445 MB` v6 + `585 MB` v4 + `32 MB` bin) | 4+ x86-64/ARM64 threads | **`~28–30 ms`** (`6.85 ms` route + `21.5–23.0 ms` shield) | **`~78 ms`** (`26.01 ms` router + `51.59 ms` guard) |
 | **Low-RAM (`SovRouter v6` + L1–L3a Rules only)** | **~0.8 GB** (`1.5 GB` min free) | **~480 MB** | 2+ threads | **`~7 ms`** | **`~26 ms`** |
 
-*Measured live on an AMD Ryzen 5 5600H laptop (12 threads, 38 GB RAM, `SOVROUTER_ORT_THREADS=4`, FP32 ONNX, `64/64` parity passing on both models; startup verifies SHA-256 bindings and spot-checks the first 2 Guard v4 parity rows for fast boot while `sovrouter-cli parity` checks all 64).*
+*Measured live on an AMD Ryzen 5 5600H laptop (12 threads, 38 GB RAM, `SOVROUTER_ORT_THREADS=4`, FP32 ONNX, `64/64` parity passing on both models; cold startup `6.76 s` with SHA-256 verification and 2-row spot parity).*
+
+### Live End-to-End OpenCode Results (`opencode v2.6.4` + `sovrouter/auto`)
+- **`/v1/route` (12 diverse coding/ITOps prompts):** `min 7.1 ms`, **`p50 8.0 ms`**, `max 221.0 ms` (4.5 KB log dump).
+- **`/v1/shield` (9 clean + attack cases):** `min 14.3 ms`, **`p50 20.2 ms`**, `max 28.6 ms` — blocked `5/5` attacks (direct override, RAG IPI, MCP exfil, Unicode tag smuggling, secret path) and allowed `clean_hi`, `clean_notinject`, `clean_code` (`clean_devops` flagged `review` at `0.558`).
+- **`opencode run --standalone -m sovrouter/auto` (via `nvidia/nemotron-3.5-lightning:free`):**
+  - Chat (`17 * 23` + Rust proxy summary): **`14.7 s` wall-clock** (`391` correct).
+  - Tool-calling (`Read LICENSE`): **`27.0 s` wall-clock** (2 LLM turns + tool execution, returned `"Apache License"` verbatim).
+  - Direct SSE streaming: **`301 ms` TTFT** (`6.18 ms` route time, `217` chunks).
+- **Important laptop default (`guard_enforce: false`, `shield_scan_system_role: false`):** OpenCode sends trusted coding-agent `system` prompts and built-in `bash`/`edit`/`read` tool descriptions that trigger false positives on untrusted-input neural guards (and even `"Reply with exactly: SOVROUTER_OK"` triggered `L3b`). The laptop config keeps **L1 (Unicode tags/BiDi), L2 (MCP rug-pull pinning), and L3a (secret/exfil rules) strictly enforced (HTTP 403)** while logging `L3b` neural verdicts in headers/metrics without breaking coding loops. Set `SOVROUTER_GUARD_ENFORCE=1` and `SOVROUTER_SHIELD_SCAN_SYSTEM=1` for strict untrusted-input gateway mode.
 Compared with typical cloud LLM TTFT (`500–3,000 ms`), the `~26–78 ms` local CPU overhead is barely noticeable in interactive coding loops.
 
 ---

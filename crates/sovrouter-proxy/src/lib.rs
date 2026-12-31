@@ -51,6 +51,16 @@ pub struct ProxyConfig {
     pub tenant_budget_window_secs: u64,
     pub enforce_budget: bool,
     pub shield_enforce: bool,
+    /// When `true` (default), Layer 3b neural guard `Block` verdicts reject the request with 403.
+    /// Set `false` for interactive coding-agent laptops so L1/L2/L3a stay strictly enforced while
+    /// L3b neural verdicts are logged/annotated via headers instead of blocking trusted tool loops.
+    #[serde(default = "default_true")]
+    pub guard_enforce: bool,
+    /// When `true` (default), scan `system` and `developer` message roles through MCPShield.
+    /// Set `false` behind trusted local coding agents (e.g. OpenCode) whose own system prompt
+    /// contains operational directives that trigger false positives on untrusted-input guards.
+    #[serde(default = "default_true")]
+    pub shield_scan_system_role: bool,
     /// When `true` (default), Layer 3b guard inference errors fail CLOSED (`Block`) rather than `Allow`.
     #[serde(default = "default_true")]
     pub guard_fail_closed: bool,
@@ -122,6 +132,8 @@ impl Default for ProxyConfig {
             tenant_budget_window_secs: 3600,
             enforce_budget: false,
             shield_enforce: true,
+            guard_enforce: true,
+            shield_scan_system_role: true,
             guard_fail_closed: true,
             strict_mcp_pinning: false,
             egress_allowed_hosts: default_egress_hosts(),
@@ -198,6 +210,12 @@ impl ProxyConfig {
         }
         if let Ok(v) = std::env::var("SOVROUTER_SHIELD_ENFORCE") {
             self.shield_enforce = v != "0" && !v.eq_ignore_ascii_case("false");
+        }
+        if let Ok(v) = std::env::var("SOVROUTER_GUARD_ENFORCE") {
+            self.guard_enforce = v != "0" && !v.eq_ignore_ascii_case("false");
+        }
+        if let Ok(v) = std::env::var("SOVROUTER_SHIELD_SCAN_SYSTEM") {
+            self.shield_scan_system_role = v != "0" && !v.eq_ignore_ascii_case("false");
         }
         if let Ok(v) = std::env::var("SOVROUTER_GUARD_FAIL_CLOSED") {
             self.guard_fail_closed = v != "0" && !v.eq_ignore_ascii_case("false");
@@ -796,7 +814,7 @@ pub fn compute_route_decision(
     })
 }
 
-fn extract_chat_text_and_prefix(body: &Value) -> (String, String, String) {
+fn extract_chat_text_and_prefix(body: &Value, scan_system_role: bool) -> (String, String, String) {
     let Some(msgs) = body.get("messages").and_then(|v| v.as_array()) else {
         return (String::new(), String::new(), String::new());
     };
@@ -820,8 +838,8 @@ fn extract_chat_text_and_prefix(body: &Value) -> (String, String, String) {
         if matches!(role, "user" | "tool" | "developer" | "function") {
             prompt_parts.push(txt.clone());
         }
-        // Scan ALL message roles (including system/developer/assistant prefill/function) for MCPShield!
-        if !txt.is_empty() {
+        let is_system = matches!(role, "system" | "developer");
+        if !txt.is_empty() && (scan_system_role || !is_system) {
             shield_parts.push(txt);
         }
     }
@@ -1236,7 +1254,8 @@ async fn chat_completions(
             .into_response();
     }
 
-    let (prompt_text, prefix_text, shield_text) = extract_chat_text_and_prefix(&body);
+    let (prompt_text, prefix_text, shield_text) =
+        extract_chat_text_and_prefix(&body, state.config.shield_scan_system_role);
 
     // 1. Run MCPShield L1–L4 synchronously on blocking threadpool
     let st_shield = Arc::clone(&state);
@@ -1259,7 +1278,15 @@ async fn chat_completions(
         }
     };
 
-    if state.config.shield_enforce && matches!(shield_rep.action, ShieldAction::Block) {
+    let only_neural_guard_triggered = !shield_rep.layers_triggered.is_empty()
+        && shield_rep
+            .layers_triggered
+            .iter()
+            .all(|l| l == "L3b_guard_v2" || l == "L3b_tool_guard_v2");
+    let should_block = state.config.shield_enforce
+        && matches!(shield_rep.action, ShieldAction::Block)
+        && (state.config.guard_enforce || !only_neural_guard_triggered);
+    if should_block {
         state.metrics.inc_request("/v1/chat/completions", 403);
         let (salt_gen, prompt_hmac) = state.salts.hash_for_tenant(&tenant, &prompt_text);
         state.audit.push(AuditEntry {

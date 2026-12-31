@@ -28,6 +28,7 @@ const SHIELD_TIMEOUT_MS = Number(process.env.SOVROUTER_SHIELD_TIMEOUT_MS || 2500
 const SCAN_ARGS = process.env.SOVROUTER_SHIELD_TOOL_ARGS !== "0";
 const SCAN_OUTPUT = process.env.SOVROUTER_SHIELD_TOOL_OUTPUT !== "0";
 const FAIL_CLOSED = process.env.SOVROUTER_PLUGIN_FAIL_CLOSED === "1";
+const BLOCK_ON_NEURAL_ONLY = process.env.SOVROUTER_PLUGIN_GUARD_ENFORCE === "1";
 const DEBUG = process.env.SOVROUTER_DEBUG === "1";
 const MAX_SCAN_CHARS = 32768;
 
@@ -94,9 +95,15 @@ async function inspectToolArgs(toolName, args) {
   if (!report) return;
   debugLog("tool.before", toolName, report.action, report.risk_score, report.layers_triggered);
   if (report.action === "block") {
+    const layers = report.layers_triggered || [];
+    const neuralOnly = layers.length > 0 && layers.every((l) => l === "L3b_guard_v2" || l === "L3b_tool_guard_v2");
+    if (neuralOnly && !BLOCK_ON_NEURAL_ONLY) {
+      debugLog("tool.before neural-only audit warn", toolName, report.risk_score);
+      return;
+    }
     const why = (report.reasons || []).slice(0, 3).join(", ") || "policy violation";
     throw new Error(
-      `[MCPShield] Blocked tool '${toolName}' (risk=${report.risk_score}, layers=${(report.layers_triggered || []).join("+")}): ${why}`
+      `[MCPShield] Blocked tool '${toolName}' (risk=${report.risk_score}, layers=${layers.join("+")}): ${why}`
     );
   }
 }
