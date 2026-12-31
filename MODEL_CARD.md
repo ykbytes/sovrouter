@@ -35,11 +35,11 @@ metrics:
   - brier_score
 ---
 
-# Model Card — `SovRouter v7`
+# Model Card — `SynapseGate v7`
 
-- **Model Hub:** [`tokens/sovrouter`](https://huggingface.co/tokens/sovrouter) (public, Apache-2.0)
-- **Companion Security Guard:** [`tokens/mcpshield-guard-v4`](https://huggingface.co/tokens/mcpshield-guard-v4) ([`ykbytes/mcpshield-bench`](https://github.com/ykbytes/mcpshield-bench))
-- **Source Code, Rust Proxy & Dashboard:** [`ykbytes/sovrouter`](https://github.com/ykbytes/sovrouter)
+- **Model Hub:** [`tokens/synapsegate-router`](https://huggingface.co/tokens/synapsegate-router) (public, Apache-2.0)
+- **Companion Security Guard:** [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4) ([`ykbytes/synapseguard`](https://github.com/ykbytes/synapseguard))
+- **Source Code, Rust Proxy & Dashboard:** [`ykbytes/synapsegate`](https://github.com/ykbytes/synapsegate)
 - **Base Encoder:** [`ibm-granite/granite-embedding-107m-multilingual`](https://huggingface.co/ibm-granite/granite-embedding-107m-multilingual) (Apache-2.0, `107M` params, frozen FP32 ONNX)
 - **Production Runtime:** Zero-unsafe Rust gateway & CLI (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`)
 

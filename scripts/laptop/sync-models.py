@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync live per-token prices, context windows, and local Ollama models into a SovRouter config.
+"""Sync live per-token prices, context windows, and local Ollama models into a SynapseGate config.
 
 Works with zero API keys required (uses public OpenRouter & OpenCode model catalogs and optional
 local Ollama `/api/tags`). Never touches secrets or removes custom models.
@@ -25,8 +25,8 @@ def fetch_json_curl(url: str, timeout: int = 12) -> dict | None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Refresh live model prices & local Ollama models in SovRouter config.")
-    ap.add_argument("--config", type=Path, default=Path.home() / ".config/sovrouter/config.json")
+    ap = argparse.ArgumentParser(description="Refresh live model prices & local Ollama models in SynapseGate config.")
+    ap.add_argument("--config", type=Path, default=Path.home() / ".config/synapsegate/config.json")
     ap.add_argument("--include-ollama", action="store_true", help="Discover local models from http://127.0.0.1:11434/api/tags")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

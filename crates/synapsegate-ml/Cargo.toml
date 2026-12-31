@@ -1,0 +1,18 @@
+[package]
+name = "synapsegate-ml"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ort.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+synapsegate-core = { path = "../synapsegate-core" }
+synapsegate-guard = { path = "../synapsegate-guard" }
+thiserror.workspace = true
+tokenizers.workspace = true

@@ -1,6 +1,6 @@
 {
-  "schema": "sovrouter.model_pool.v5",
-  "note": "Reference sovereign-friendly open-weight serving catalog. Pricing/VRAM are operator deployment guidelines — actual routing quality/cost weights come ONLY from empirical benchmark artifacts or live `sovrouter-cli probe` runs, never hardcoded priors.",
+  "schema": "synapsegate.model_pool.v5",
+  "note": "Reference sovereign-friendly open-weight serving catalog. Pricing/VRAM are operator deployment guidelines — actual routing quality/cost weights come ONLY from empirical benchmark artifacts or live `synapsegate-cli probe` runs, never hardcoded priors.",
   "router_encoders": [
     {
       "id": "ibm-granite/granite-embedding-107m-multilingual",

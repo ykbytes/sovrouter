@@ -1,4 +1,4 @@
-"""Generate standalone zero-CDN ui/index.html for SovRouter v6 directly from measured reports_v6/*.json."""
+"""Generate standalone zero-CDN ui/index.html for SynapseGate v6 directly from measured reports_v6/*.json."""
 from __future__ import annotations
 
 import json
@@ -29,7 +29,7 @@ def build_dashboard(root: Path) -> Path:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SovRouter v6 — Sovereign Zero-Unsafe Rust ONNX AI Gateway</title>
+<title>SynapseGate v6 — Sovereign Zero-Unsafe Rust ONNX AI Gateway</title>
 <style>
   :root {{
     --bg:#090e1c; --panel:#11192e; --panel2:#182342; --border:#273862;
@@ -73,8 +73,8 @@ def build_dashboard(root: Path) -> Path:
 <div class="wrap">
   <header>
     <div>
-      <h1>SovRouter v6 — Sovereign Zero-Unsafe Rust ONNX AI Gateway</h1>
-      <div class="sub">Tariff-decoupled CARROT-Ridge + Residual MLP (<code>ort</code> FP32 Granite-107M) · UCB-guarded budget routing · Live 64/64 Rust parity · Companion MCPShield v3. Zero external CDNs.</div>
+      <h1>SynapseGate v6 — Sovereign Zero-Unsafe Rust ONNX AI Gateway</h1>
+      <div class="sub">Tariff-decoupled CARROT-Ridge + Residual MLP (<code>ort</code> FP32 Granite-107M) · UCB-guarded budget routing · Live 64/64 Rust parity · Companion SynapseGuard v3. Zero external CDNs.</div>
     </div>
     <div class="controls">
       <select id="poolSel" aria-label="Benchmark pool"></select>
@@ -151,7 +151,7 @@ def build_dashboard(root: Path) -> Path:
       <button id="testRouteBtn" type="button">POST /v1/route</button>
       <button id="testShieldBtn" type="button">POST /v1/shield</button>
     </div>
-    <pre id="liveOut">Click POST /v1/route or POST /v1/shield while sovrouter-proxy is running locally on :8080.</pre>
+    <pre id="liveOut">Click POST /v1/route or POST /v1/shield while synapsegate-proxy is running locally on :8080.</pre>
   </div>
 
   <footer>Generated strictly from measured <code>reports_v6/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0</footer>
@@ -278,7 +278,7 @@ async function callProxy(ep, body) {{
     const r = await fetch(base + ep, {{ method:"POST", headers:{{"Content-Type":"application/json"}}, body:JSON.stringify(body) }});
     out.textContent = JSON.stringify(await r.json(), null, 2);
   }} catch (e) {{
-    out.textContent = "Connection error (start sovrouter-proxy locally first): " + e;
+    out.textContent = "Connection error (start synapsegate-proxy locally first): " + e;
   }}
 }}
 document.getElementById("testRouteBtn").onclick = () => callProxy("/v1/route", {{ prompt: document.getElementById("promptIn").value }});

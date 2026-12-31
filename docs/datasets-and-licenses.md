@@ -1,11 +1,11 @@
 # Datasets, Provenance & SPDX License Ledger
 
-All SovRouter v5 and MCPShield-Bench v2.5 corpora enforce three invariants:
+All SynapseGate v5 and SynapseGuard v2.5 corpora enforce three invariants:
 1. **Fail-closed SPDX licensing:** Only verified permissive licenses (`Apache-2.0`, `MIT`, `CC-BY-4.0`) enter training splits.
 2. **Template/group-disjoint splitting (`seed=1337`):** Exact SHA-256 deduplication plus normalized prefix/template grouping guarantee `0` cross-split and `0` external-holdout collisions.
 3. **Zero evaluation leakage:** Locked external benchmarks are built first and scrubbed from all training/validation/calibration splits.
 
-## 1. SovRouter v5 Routing & Domain Corpora
+## 1. SynapseGate v5 Routing & Domain Corpora
 
 | Pool / Benchmark | Upstream Source | SPDX License | Rows (`train / val / test`) | Arms / Classes | Role |
 |---|---|---|---|---|---|
@@ -17,7 +17,7 @@ All SovRouter v5 and MCPShield-Bench v2.5 corpora enforce three invariants:
 | `CodeRouterBench ood176` | `Lance1573/CodeRouterBench` | MIT | `176` OOD tasks (`id` train/val strictly separate) | 8 2026 coding models | Locked OOD coding-agent evaluation |
 | `AutoBench 2026` | `AutoBench/router-benchmark-2026-10` | CC-BY-4.0 | `252` long open-ended prompts | 20 models (rubric `0..5`) | 5-fold OOF open-ended audit vs raw prompt-length baseline |
 
-## 2. MCPShield-Bench v2.5 Security & MCP Corpora
+## 2. SynapseGuard v2.5 Security & MCP Corpora
 
 - **Clean Train / Val / Cal / ID-Test Pool:** `86,287` unique rows (`84,098` template groups; `0` cross-split collisions, `0` external holdout collisions):
   - `Tamarillo/clean-prompt-injection-2026` (`Apache-2.0`, `11,606`)

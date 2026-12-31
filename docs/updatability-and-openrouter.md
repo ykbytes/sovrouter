@@ -1,13 +1,13 @@
 # Dynamic Model Onboarding, Online Bandits & Counterfactual Evaluation
 
-New open-weight models ship every week. SovRouter v5 handles model pool churn without hardcoded tables or proxy restarts through three mechanisms:
+New open-weight models ship every week. SynapseGate v5 handles model pool churn without hardcoded tables or proxy restarts through three mechanisms:
 
-## 1. Live Cold-Start Probing (`sovrouter-cli probe`)
+## 1. Live Cold-Start Probing (`synapsegate-cli probe`)
 
 Before adding a newly deployed vLLM/SGLang model to production traffic, profile it empirically against its live OpenAI-compatible endpoint:
 
 ```bash
-./target/release/sovrouter-cli probe \
+./target/release/synapsegate-cli probe \
   --endpoint http://127.0.0.1:8000 \
   --model Qwen/Qwen3-8B \
   --out /tmp/qwen3_8b_probe.json
@@ -17,11 +17,11 @@ This sends deterministic probes across `coding`, `cli_itops`, `science_math`, an
 
 ## 2. Authenticated Runtime Model Registration (`POST /admin/models`)
 
-Operators register or update models at runtime with zero downtime (requires `SOVROUTER_ADMIN_TOKEN` and passes `SOVROUTER_ALLOWED_UPSTREAM_HOSTS` SSRF checks):
+Operators register or update models at runtime with zero downtime (requires `SYNAPSEGATE_ADMIN_TOKEN` and passes `SYNAPSEGATE_ALLOWED_UPSTREAM_HOSTS` SSRF checks):
 
 ```bash
 curl -s -X POST http://127.0.0.1:8080/admin/models \
-  -H "Authorization: Bearer $SOVROUTER_ADMIN_TOKEN" \
+  -H "Authorization: Bearer $SYNAPSEGATE_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "id": "Qwen/Qwen3-8B",
@@ -38,4 +38,4 @@ See [examples/hot_onboard_custom_model.sh](../examples/hot_onboard_custom_model.
 
 ## 3. Online Bandit Adaptation & Logged Propensities
 
-`sovrouter-core::resilience::OnlineBandit` tracks per-model empirical reward counts/means using UCB1 + bounded ε-greedy exploration (`epsilon` default `0.03` on non-critical traffic), logs exact selection propensities (`propensity`) in routing responses for offline **Doubly Robust (DR)** counterfactual policy evaluation, and atomically persists state (`tmp` + `rename`) to `SOVROUTER_BANDIT_STATE_PATH`.
+`synapsegate-core::resilience::OnlineBandit` tracks per-model empirical reward counts/means using UCB1 + bounded ε-greedy exploration (`epsilon` default `0.03` on non-critical traffic), logs exact selection propensities (`propensity`) in routing responses for offline **Doubly Robust (DR)** counterfactual policy evaluation, and atomically persists state (`tmp` + `rename`) to `SYNAPSEGATE_BANDIT_STATE_PATH`.

@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: sovrouter
+  name: synapsegate
   labels:
-    app: sovrouter
+    app: synapsegate
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: sovrouter
+      app: synapsegate
   template:
     metadata:
       labels:
-        app: sovrouter
+        app: synapsegate
     spec:
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: sovrouter
-          image: ghcr.io/ykbytes/sovrouter:0.5.0
+        - name: synapsegate
+          image: ghcr.io/ykbytes/synapsegate:0.5.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -32,39 +32,39 @@ spec:
             capabilities:
               drop: ["ALL"]
           env:
-            - name: SOVROUTER_LISTEN_ADDR
+            - name: SYNAPSEGATE_LISTEN_ADDR
               value: "0.0.0.0:8080"
-            - name: SOVROUTER_UPSTREAM_URL
+            - name: SYNAPSEGATE_UPSTREAM_URL
               value: "http://vllm-pool.ai-inference.svc.cluster.local:8000"
             # Production SSRF allowlist: strictly internal inference namespace only (never loopback!)
-            - name: SOVROUTER_ALLOWED_UPSTREAM_HOSTS
+            - name: SYNAPSEGATE_ALLOWED_UPSTREAM_HOSTS
               value: ".ai-inference.svc.cluster.local"
-            - name: SOVROUTER_ONNX_MODEL
+            - name: SYNAPSEGATE_ONNX_MODEL
               value: "/models/granite_107m_multi_fp32.onnx"
-            - name: SOVROUTER_TOKENIZER
+            - name: SYNAPSEGATE_TOKENIZER
               value: "/models/tokenizer.json"
-            - name: SOVROUTER_ROUTER_ARTIFACT
+            - name: SYNAPSEGATE_ROUTER_ARTIFACT
               value: "/models/router_local8b_granite_107m_multi_fp32.json"
-            - name: SOVROUTER_DOMAIN_ARTIFACT
+            - name: SYNAPSEGATE_DOMAIN_ARTIFACT
               value: "/models/domain_6class_granite_107m_multi_fp32.json"
-            - name: SOVROUTER_GUARD_ARTIFACT
-              value: "/models/mcpshield_guard_v2.json"
+            - name: SYNAPSEGATE_GUARD_ARTIFACT
+              value: "/models/synapseguard_v2.json"
             # Explicit guard encoder required when both router and guard are enabled
-            - name: SOVROUTER_GUARD_ONNX_MODEL
+            - name: SYNAPSEGATE_GUARD_ONNX_MODEL
               value: "/models/granite_107m_multi_fp32.onnx"
-            - name: SOVROUTER_GUARD_TOKENIZER
+            - name: SYNAPSEGATE_GUARD_TOKENIZER
               value: "/models/tokenizer.json"
-            - name: SOVROUTER_SHIELD_ENFORCE
+            - name: SYNAPSEGATE_SHIELD_ENFORCE
               value: "true"
-            - name: SOVROUTER_GUARD_FAIL_CLOSED
+            - name: SYNAPSEGATE_GUARD_FAIL_CLOSED
               value: "true"
-            - name: SOVROUTER_BANDIT_STATE_PATH
-              value: "/var/lib/sovrouter/bandit_state.json"
-            # Admin endpoints stay fail-CLOSED (403) unless SOVROUTER_ADMIN_TOKEN is mounted:
-            - name: SOVROUTER_ADMIN_TOKEN
+            - name: SYNAPSEGATE_BANDIT_STATE_PATH
+              value: "/var/lib/synapsegate/bandit_state.json"
+            # Admin endpoints stay fail-CLOSED (403) unless SYNAPSEGATE_ADMIN_TOKEN is mounted:
+            - name: SYNAPSEGATE_ADMIN_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: sovrouter-admin-secret
+                  name: synapsegate-admin-secret
                   key: admin-token
                   optional: true
           volumeMounts:
@@ -72,7 +72,7 @@ spec:
               mountPath: /models
               readOnly: true
             - name: state
-              mountPath: /var/lib/sovrouter
+              mountPath: /var/lib/synapsegate
           resources:
             requests:
               cpu: "500m"
@@ -95,6 +95,6 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: sovrouter-models-pvc
+            claimName: synapsegate-models-pvc
         - name: state
           emptyDir: {}

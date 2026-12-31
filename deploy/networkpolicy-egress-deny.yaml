@@ -1,11 +1,11 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: sovrouter-egress-deny
+  name: synapsegate-egress-deny
 spec:
   podSelector:
     matchLabels:
-      app: sovrouter
+      app: synapsegate
   policyTypes:
     - Egress
   egress:

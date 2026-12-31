@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Hot-onboard a new local vLLM model & pin an MCP tool without restarting SovRouter.
-# Requires SOVROUTER_ADMIN_TOKEN to be set on both server and client (fail-closed by default).
+# Hot-onboard a new local vLLM model & pin an MCP tool without restarting SynapseGate.
+# Requires SYNAPSEGATE_ADMIN_TOKEN to be set on both server and client (fail-closed by default).
 PROXY_URL="${PROXY_URL:-http://127.0.0.1:8080}"
-: "${SOVROUTER_ADMIN_TOKEN:?set SOVROUTER_ADMIN_TOKEN to call /admin/* endpoints}"
+: "${SYNAPSEGATE_ADMIN_TOKEN:?set SYNAPSEGATE_ADMIN_TOKEN to call /admin/* endpoints}"
 
 echo "[1/3] Registering new local model via SSRF-checked /admin/models..."
 curl -fsS -X POST "${PROXY_URL}/admin/models" \
-  -H "Authorization: Bearer ${SOVROUTER_ADMIN_TOKEN}" \
+  -H "Authorization: Bearer ${SYNAPSEGATE_ADMIN_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
     "id": "ibm-granite/granite-3.3-8b-instruct",
@@ -25,7 +25,7 @@ curl -fsS -X POST "${PROXY_URL}/admin/models" \
 
 echo "[2/3] Pinning approved MCP tool SHA-256 via /admin/tools/pin..."
 curl -fsS -X POST "${PROXY_URL}/admin/tools/pin" \
-  -H "Authorization: Bearer ${SOVROUTER_ADMIN_TOKEN}" \
+  -H "Authorization: Bearer ${SYNAPSEGATE_ADMIN_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
     "server": "k8s-ops",

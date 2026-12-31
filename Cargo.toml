@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/sovrouter-core",
-    "crates/sovrouter-shield",
-    "crates/sovrouter-ml",
-    "crates/sovrouter-proxy",
-    "crates/sovrouter-cli",
+    "crates/synapsegate-core",
+    "crates/synapsegate-guard",
+    "crates/synapsegate-ml",
+    "crates/synapsegate-proxy",
+    "crates/synapsegate-cli",
 ]
 
 [workspace.package]

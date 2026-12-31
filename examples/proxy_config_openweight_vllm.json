@@ -8,7 +8,7 @@
   "default_lambda": null,
   "bandit_epsilon": 0.03,
   "bandit_ucb_scale": 0.02,
-  "bandit_state_path": "/tmp/sovrouter_bandit_state.json",
+  "bandit_state_path": "/tmp/synapsegate_bandit_state.json",
   "circuit_failure_threshold": 3,
   "circuit_cooldown_secs": 30,
   "tenant_budget_window_usd": 50.0,

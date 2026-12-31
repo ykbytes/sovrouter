@@ -12,20 +12,20 @@ metadata:
       MCP","runtime":{"configKey":"github-hub","headers":[{"envVar":"MCP_CONNECTION_GITHUBHUB_TOKEN","name":"Authorization","prefix":"Bearer
       ","secretKeyRef":{"key":"token","name":"mcp-conn-githubhub"}}],"kind":"remote","url":"http://canary-mcp-github.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"github-hub","slug":"github-hub","transport":"remote"},{"connectionId":"websearch","name":"Web
       Search MCP","runtime":{"configKey":"web-search","headers":[{"envVar":"MCP_CONNECTION_WEBSEARCH_TOKEN","name":"Authorization","prefix":"Bearer
-      ","secretKeyRef":{"key":"token","name":"mcp-conn-websearch"}}],"kind":"remote","url":"http://canary-mcp-web-search.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"web-search","slug":"web-search","transport":"remote"}],"model":"litellm/deepseek-v4.1-flash","platformAccess":false,"policyRef":"ml-research-lead-tools","runtime":{"kind":"ks-harness"},"skills":{"configMapRef":"skills-sovrouter-lead","loadMode":"all"},"systemPrompt":"<!--
-      SovRouter v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->\n\n## SovRouter v5 \u2014 Global
-      Operating Contract\n- **GitHub Target:** `ykbytes/sovrouter` branch **`v5-openweight-recursive`** (branched from `main@e957cf5`).
-      **NEVER** touch `main` or deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target (private):** **`tokens/sovrouter-1m-v2`**
-      under prefix **`v5/`**. **NEVER** overwrite public `tokens/sovrouter` (`v4.0`)!\n- **Read Mounted Skills FIRST:** Always
-      consult `sovrouter-v5-recursive-lab.md` in your mounted `skills` ConfigMap.\n- **Reading Existing Repo Files:** `mcp__github-hub__get_file_contents`
-      now returns full file text natively (`ks-harness:r24`)! `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\")`
+      ","secretKeyRef":{"key":"token","name":"mcp-conn-websearch"}}],"kind":"remote","url":"http://canary-mcp-web-search.mcp-hub.svc.cluster.local:8000/mcp"},"serverId":"web-search","slug":"web-search","transport":"remote"}],"model":"litellm/deepseek-v4.1-flash","platformAccess":false,"policyRef":"ml-research-lead-tools","runtime":{"kind":"ks-harness"},"skills":{"configMapRef":"skills-synapsegate-lead","loadMode":"all"},"systemPrompt":"<!--
+      SynapseGate v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->\n\n## SynapseGate v5 \u2014 Global
+      Operating Contract\n- **GitHub Target:** `ykbytes/synapsegate` branch **`v5-openweight-recursive`** (branched from `main@e957cf5`).
+      **NEVER** touch `main` or deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target (private):** **`tokens/synapsegate-router-1m-v2`**
+      under prefix **`v5/`**. **NEVER** overwrite public `tokens/synapsegate-router` (`v4.0`)!\n- **Read Mounted Skills FIRST:** Always
+      consult `synapsegate-v5-recursive-lab.md` in your mounted `skills` ConfigMap.\n- **Reading Existing Repo Files:** `mcp__github-hub__get_file_contents`
+      now returns full file text natively (`ks-harness:r24`)! `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/synapsegate/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\")`
       is also available as fallback.\n- **Zero-Stub & No-Marker Law:** NO `rng.random()` fake metrics, NO `torch.zeros`/`todo!()`/`unimplemented!()`/`NotImplementedError`/`//
       placeholder` stubs, NO empty JSON `[]` catalogs, NO fabricated SPDX licenses, NO status-marker files (`GITHUB_PUSH_STATUS.md`,
       `push_status.md`, etc. \u2014 hard-blocked by validator!).\n- **Public Cleanliness & Privacy:** NEVER write internal
-      cluster names, private IPs, local `/home/` paths, PATs, HF tokens, or conversation logs into `ykbytes/sovrouter`!\n-
+      cluster names, private IPs, local `/home/` paths, PATs, HF tokens, or conversation logs into `ykbytes/synapsegate`!\n-
       **Workspace & Push Separation:** Producers write COMPLETE merged UTF-8 text files (preserving ALL existing functions/tests!)
       via `workspace_submit_patch` ONLY \u2014 **DO NOT** call `push_files` from producer tasks! ONLY `ml-integrator` pushes
-      ALL real integrated files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive` and verifies them with
+      ALL real integrated files (`<= 8` files/call) to `ykbytes/synapsegate@v5-openweight-recursive` and verifies them with
       `mcp__github-hub__get_commit(sha=...)`!\n- **Tool Hygiene:** Batch 2\u20134 files per `workspace_submit_patch`; NEVER
       emit narration-only turns; call `workspace_check()` before `submit_candidate`; call `submit_candidate` **EXACTLY ONCE**
       when all owned files are complete; pass `requires_response=false` on informational `mission_send_message`; on `request_verification`
@@ -45,7 +45,7 @@ metadata:
       \"phase1\",\n      \"role\": \"ml-researcher\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\":
       [\"R1\", \"R2\"],\n      \"owned_paths\": [\"docs/openweight-catalog-2026.md\", \"docs/research/v5_qat_longctx_kv_sota.md\",
       \"configs/model_pool_openweight_2026.json\", \"paper/references.bib\"],\n      \"workspace_integration\": false,\n      \"objective\":
-      \"FIRST read paper/references.bib via mcp__github-hub__get_file_contents (repo=sovrouter, owner=ykbytes, ref=v5-openweight-recursive;
+      \"FIRST read paper/references.bib via mcp__github-hub__get_file_contents (repo=synapsegate, owner=ykbytes, ref=v5-openweight-recursive;
       fallback: web-search fetch_url raw.githubusercontent.com). Use research-papers MCP (arxiv_search / arxiv_get_paper),
       web-search, and huggingface-hub to: (1) audit ALL major Dec 2026 open-weight LLM families (Qwen3/3.5/3.8/4, DeepSeek
       V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma 4/3, NVIDIA Nemotron 3/3.5, OpenAI
@@ -57,24 +57,24 @@ metadata:
       39 entries -> >=52 valid BibTeX entries in paper/references.bib, and write docs/research/v5_qat_longctx_kv_sota.md (>=7000
       B!). Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\":
       \"v5-p1-catalog\",\n      \"milestone_id\": \"phase1\",\n      \"role\": \"ml-data-engineer\",\n      \"kind\": \"implementation\",\n      \"dependencies\":
-      [],\n      \"acceptance_criteria_ids\": [\"R3\"],\n      \"owned_paths\": [\"training/sovrouter/sync_openrouter_catalog.py\",
-      \"training/sovrouter/build_v5_multisource_dataset.py\", \"models/model_profiles_openweight_all_v5.json\", \"tests/test_catalog_v5.py\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read training/sovrouter/sync_openrouter_catalog.py and models/model_profiles_sprout_v4.json
-      from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents. (1) Upgrade sync_openrouter_catalog.py (preserving
+      [],\n      \"acceptance_criteria_ids\": [\"R3\"],\n      \"owned_paths\": [\"training/synapsegate/sync_openrouter_catalog.py\",
+      \"training/synapsegate/build_v5_multisource_dataset.py\", \"models/model_profiles_openweight_all_v5.json\", \"tests/test_catalog_v5.py\"],\n      \"workspace_integration\":
+      false,\n      \"objective\": \"FIRST read training/synapsegate/sync_openrouter_catalog.py and models/model_profiles_sprout_v4.json
+      from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents. (1) Upgrade sync_openrouter_catalog.py (preserving
       all existing CLI options!) to ingest ALL open-weight LLM families from https://openrouter.ai/api/v1/models (variant
       dedup for :free/:batch/:tee), adding family, license_tier (permissive_eu | review_required | eu_blocked), active_params_b,
       total_params_b, provider_endpoint_count, supports_thinking, optional --livebench-json importer, and 10-dim skills_v5
       priors (coding, reasoning, math, science, long_context, itops_sre, tool_use, multilingual_eu, instruction_following,
       safety_compliance). Conservative SPDX rules (Apache-2.0/MIT only in permissive_eu; Llama-3/4/Codestral=eu_blocked; uncertain=review_required).
-      (2) Author training/sovrouter/build_v5_multisource_dataset.py pulling permissive HF datasets (Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di
+      (2) Author training/synapsegate/build_v5_multisource_dataset.py pulling permissive HF datasets (Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di
       + DevOps SFT + NL2SH-ALFA + live-verified permissive HF coding/science/ITOps/EU-multilingual routing datasets, AutoBench
       W3 eval-only!) with fail-closed SPDX license filtering and Drain3 template-disjoint splits (train/val/cal/crc/test).
       (3) Emit models/model_profiles_openweight_all_v5.json (>=50 real models, keeping Sprout priors intact!) + tests/test_catalog_v5.py.
       Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\":
       \"v5-p1-rust-schema\",\n      \"milestone_id\": \"phase1\",\n      \"role\": \"ml-rust-core\",\n      \"kind\": \"implementation\",\n      \"dependencies\":
-      [],\n      \"acceptance_criteria_ids\": [\"R4\"],\n      \"owned_paths\": [\"crates/sovrouter-types/\", \"crates/sovrouter-decision/\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read full plain text of crates/sovrouter-types/src/lib.rs, crates/sovrouter-decision/src/lib.rs,
-      and crates/sovrouter-decision/src/model_profile.rs from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents.
+      [],\n      \"acceptance_criteria_ids\": [\"R4\"],\n      \"owned_paths\": [\"crates/synapsegate-types/\", \"crates/synapsegate-decision/\"],\n      \"workspace_integration\":
+      false,\n      \"objective\": \"FIRST read full plain text of crates/synapsegate-types/src/lib.rs, crates/synapsegate-decision/src/lib.rs,
+      and crates/synapsegate-decision/src/model_profile.rs from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents.
       PRESERVE every existing struct, function, and unit test! Extend ModelProfile with serde(default) v5 fields: family (Option<String>),
       license_tier (Option<String>), variant_type (Option<String>), active_params_b (Option<f32>), kv_hit_bonus (f32 default
       0.0), long_context_bonus (f32 default 0.0), and skills_v5 (Option<BTreeMap<String, f32>> for the 10-dim capability profile).
@@ -86,17 +86,17 @@ metadata:
       [],\n      \"workspace_integration\": true,\n      \"objective\": \"Merge Phase-1 patches via workspace_integrate (0
       conflicts). Run workspace_check() + workspace_list() + workspace_read_batch to read EVERY integrated file (verify model_profiles_openweight_all_v5.json
       >=50 models, references.bib >=52 entries, docs >=7KB each, model_profile.rs complete, ZERO stubs/secrets/GITHUB_PUSH_STATUS.md!).
-      Push ALL real integrated files (NOT a status marker!) to ykbytes/sovrouter branch v5-openweight-recursive (NEVER main!)
+      Push ALL real integrated files (NOT a status marker!) to ykbytes/synapsegate branch v5-openweight-recursive (NEVER main!)
       via mcp__github-hub__push_files (<=8 files/call; split into 2 calls if >8 files). Call mcp__github-hub__get_commit(owner=''ykbytes'',
-      repo=''sovrouter'', sha=<pushed_sha>) to prove every file is in the commit, and include the commit SHA in mission_send_message
+      repo=''synapsegate'', sha=<pushed_sha>) to prove every file is in the commit, and include the commit SHA in mission_send_message
       to task-root (requires_response=false). Submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n\n## Phase 2 (`R5..R7`, `qat-longctx-and-kv-impl`)
       \u2014 EXACT `propose_plan` JSON\n```json\n{\n  \"idempotency_key\": \"v5-p2-r5-r7-rev0\",\n  \"expected_revision\":
       0,\n  \"reason\": \"P2: Real PyTorch QAT INT8 + multi-window long-context & 10-dim skill fusion + 400-probe EU suite
       + Rust KV/Prometheus serving\",\n  \"milestones\": [{\"id\": \"phase2\", \"title\": \"P2: QAT INT8, Long-Ctx & KV Impl\",
       \"requirement_ids\": [\"R5\",\"R6\",\"R7\"]}],\n  \"tasks\": [\n    {\n      \"task_id\": \"v5-p2-qat-longctx\",\n      \"milestone_id\":
       \"phase2\",\n      \"role\": \"ml-trainer\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\":
-      [\"R5\"],\n      \"owned_paths\": [\"training/sovrouter/v5_qat_ettin68m.py\", \"training/sovrouter/v5_longctx_chunk_router.py\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read training/sovrouter/v4_ettin68m_fused.py from ykbytes/sovrouter@v5-openweight-recursive
+      [\"R5\"],\n      \"owned_paths\": [\"training/synapsegate/v5_qat_ettin68m.py\", \"training/synapsegate/v5_longctx_chunk_router.py\"],\n      \"workspace_integration\":
+      false,\n      \"objective\": \"FIRST read training/synapsegate/v4_ettin68m_fused.py from ykbytes/synapsegate@v5-openweight-recursive
       via get_file_contents. Author two zero-stub production PyTorch/ONNX scripts for Colab L4 bf16: (1) v5_qat_ettin68m.py
       \u2014 true Quantization-Aware Training (fake-quant linear weights+activations while keeping RoPE/LayerNorm/RMSNorm/fusion/head
       strictly FP32), CLI flags for --dataset-dir/--epochs/--output-dir/--report-path, ONNX export + 4-length (32..512) parity
@@ -105,18 +105,18 @@ metadata:
       AutoBench Wave 3 (>0.6504!) while keeping RouterArena >=0.6439 and AUC >=0.8810 / ECE <=0.0158. Write ONLY via workspace_submit_patch
       (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p2-probe-suite\",\n      \"milestone_id\":
       \"phase2\",\n      \"role\": \"ml-data-engineer\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\":
-      [\"R6\"],\n      \"owned_paths\": [\"training/sovrouter/probe_openweight_suite.py\", \"tests/test_probe_suite.py\"],\n      \"workspace_integration\":
+      [\"R6\"],\n      \"owned_paths\": [\"training/synapsegate/probe_openweight_suite.py\", \"tests/test_probe_suite.py\"],\n      \"workspace_integration\":
       false,\n      \"objective\": \"Build a reproducible 400-probe stratified cold-start onboarding harness (probe_openweight_suite.py)
       matching BULLPEN-style profiling across 7 slices (coding, science_math, reasoning, long_context, cli_itops, general_qa,
-      EU multilingual FR/DE/ES/IT/PL) emitting valid sovrouter.model_profiles.v5 JSON with 10-dim skills_v5 scores directly
-      loadable by sovrouter-cli serve --registry and POST /admin/models/profile. Support OpenAI-compatible vLLM/SGLang/OpenRouter
+      EU multilingual FR/DE/ES/IT/PL) emitting valid synapsegate.model_profiles.v5 JSON with 10-dim skills_v5 scores directly
+      loadable by synapsegate-cli serve --registry and POST /admin/models/profile. Support OpenAI-compatible vLLM/SGLang/OpenRouter
       endpoints + offline dry-run fixture mode (ZERO hardcoded keys!). Include tests/test_probe_suite.py. Write ONLY via workspace_submit_patch
       (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p2-rust-kv\",\n      \"milestone_id\":
       \"phase2\",\n      \"role\": \"ml-rust-serving\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\":
-      [\"R7\"],\n      \"owned_paths\": [\"crates/sovrouter-pool/\", \"crates/sovrouter-proxy/\", \"crates/sovrouter-cli/\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read real crates/sovrouter-{pool,proxy,cli}/ files from ykbytes/sovrouter@v5-openweight-recursive
+      [\"R7\"],\n      \"owned_paths\": [\"crates/synapsegate-pool/\", \"crates/synapsegate-proxy/\", \"crates/synapsegate-cli/\"],\n      \"workspace_integration\":
+      false,\n      \"objective\": \"FIRST read real crates/synapsegate-{pool,proxy,cli}/ files from ykbytes/synapsegate@v5-openweight-recursive
       via get_file_contents. PRESERVE all existing routes/tests! Wire: (1) Prometheus text exposition endpoint GET /metrics
-      (sovrouter_decisions_total, sovrouter_blocked_secrets_total, sovrouter_sev1_floor_total, sovrouter_kv_hit_total, sovrouter_registry_models);
+      (synapsegate_decisions_total, synapsegate_blocked_secrets_total, synapsegate_sev1_floor_total, synapsegate_kv_hit_total, synapsegate_registry_models);
       (2) auth-before-parse POST /admin/kv-events accepting vLLM/SGLang block-stored/removed events into a bounded prefix->model
       map feeding kv_hit_model_id into select_best_model(); (3) family and license_tier filter query params on GET /v1/models/profiles.
       Keep #![forbid(unsafe_code)] and add proxy unit/E2E tests. Write ONLY via workspace_submit_patch (NO push_files!); call
@@ -125,7 +125,7 @@ metadata:
       \"v5-p2-probe-suite\", \"v5-p2-rust-kv\"],\n      \"acceptance_criteria_ids\": [\"R5\",\"R6\",\"R7\"],\n      \"owned_paths\":
       [],\n      \"workspace_integration\": true,\n      \"objective\": \"Merge Phase-2 patches via workspace_integrate. Call
       workspace_check() + workspace_list() + workspace_read_batch. Push ALL real integrated files (NEVER a marker stub!) to
-      ykbytes/sovrouter@v5-openweight-recursive via push_files (<=8 files/call), verify every file appears in mcp__github-hub__get_commit(sha=...),
+      ykbytes/synapsegate@v5-openweight-recursive via push_files (<=8 files/call), verify every file appears in mcp__github-hub__get_commit(sha=...),
       and submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n\n## Phase 3 (`R8..R11`, `gpu-recursive-experiments`) \u2014 EXACT
       `propose_plan` JSON\n```json\n{\n  \"idempotency_key\": \"v5-p3-r8-r11-rev0\",\n  \"expected_revision\": 0,\n  \"reason\":
       \"P3: Multi-hour live Colab L4 recursive experiments (expanded data + QAT INT8 + long-ctx + EU multilingual) + chart
@@ -144,23 +144,23 @@ metadata:
       0.6439, AutoBench W3 0.5748 vs raw len 0.6504!). Step 3 (Round C): recursive error-slice self-improvement \u2014 diagnose
       top error slices from Round B and run one targeted sweep (e.g., ettin-encoder-150m or mmBERT-small EU multilingual fusion
       + conformal risk control). Log EVERY kept AND discarded hypothesis honestly in reports/v5_recursive_changelog.json.
-      Upload promoted ONNX/safetensors checkpoints ONLY to PRIVATE tokens/sovrouter-1m-v2 under v5/ prefix using colab_transfer_to_huggingface
-      (NEVER overwrite public tokens/sovrouter!). Write JSON reports ONLY via workspace_submit_patch (NO push_files!); call
+      Upload promoted ONNX/safetensors checkpoints ONLY to PRIVATE tokens/synapsegate-router-1m-v2 under v5/ prefix using colab_transfer_to_huggingface
+      (NEVER overwrite public tokens/synapsegate-router!). Write JSON reports ONLY via workspace_submit_patch (NO push_files!); call
       workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p3-charts\",\n      \"milestone_id\":
       \"phase3\",\n      \"role\": \"ml-trainer\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [\"v5-p3-l4-runs\"],\n      \"acceptance_criteria_ids\":
       [\"R10\", \"R11\"],\n      \"owned_paths\": [\"scripts/render_v5_charts.py\", \"reports/v5_openweight_coverage_report.json\",
       \"reports/v5_hf_staging_manifest.json\"],\n      \"workspace_integration\": false,\n      \"objective\": \"Author scripts/render_v5_charts.py
       (pure matplotlib dark-theme PNG generator reading measured reports/v5_*.json + models/model_profiles_openweight_all_v5.json
       to render 09_v5_qat_and_longctx_ablation.png and 10_v5_openweight_2026_coverage.png) and execute it on Colab L4 via
-      colab-mcp, uploading both rendered PNGs to private tokens/sovrouter-1m-v2 under v5/charts/ via colab_transfer_to_huggingface!
-      Verify live staged files via hf_list_repo_files(''tokens/sovrouter-1m-v2'') and record exact filenames/paths + open-weight
+      colab-mcp, uploading both rendered PNGs to private tokens/synapsegate-router-1m-v2 under v5/charts/ via colab_transfer_to_huggingface!
+      Verify live staged files via hf_list_repo_files(''tokens/synapsegate-router-1m-v2'') and record exact filenames/paths + open-weight
       coverage stats in reports/v5_hf_staging_manifest.json and reports/v5_openweight_coverage_report.json. Keep owned_paths
       strictly UTF-8 text (NO binary PNGs in workspace_submit_patch, NO push_files!). Call workspace_check() and submit_candidate
       ONCE.\"\n    },\n    {\n      \"task_id\": \"integrate-v5-p3\",\n      \"milestone_id\": \"phase3\",\n      \"role\":
       \"integrator\",\n      \"kind\": \"synthesis\",\n      \"dependencies\": [\"v5-p3-l4-runs\", \"v5-p3-charts\"],\n      \"acceptance_criteria_ids\":
       [\"R8\",\"R9\",\"R10\",\"R11\"],\n      \"owned_paths\": [],\n      \"workspace_integration\": true,\n      \"objective\":
-      \"Merge Phase-3 JSON reports & chart script via workspace_integrate. Verify live HF v5/ staging files via hf_list_repo_files(''tokens/sovrouter-1m-v2'').
-      Push ALL real integrated files (NOT a marker stub!) to ykbytes/sovrouter@v5-openweight-recursive via push_files (<=8
+      \"Merge Phase-3 JSON reports & chart script via workspace_integrate. Verify live HF v5/ staging files via hf_list_repo_files(''tokens/synapsegate-router-1m-v2'').
+      Push ALL real integrated files (NOT a marker stub!) to ykbytes/synapsegate@v5-openweight-recursive via push_files (<=8
       files/call), verify every file in mcp__github-hub__get_commit(sha=...), and submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n\n##
       Phase 4 (`R12..R14`, `recursive-review-paper-pr`) \u2014 EXACT `propose_plan` JSON\n```json\n{\n  \"idempotency_key\":
       \"v5-p4-r12-r14-rev0\",\n  \"expected_revision\": 0,\n  \"reason\": \"P4: Standalone zero-CDN UI v5 + Paper v5/docs
@@ -168,16 +168,16 @@ metadata:
       \"P4: Paper v5, Control UI & Audit\", \"requirement_ids\": [\"R12\",\"R13\",\"R14\"]}],\n  \"tasks\": [\n    {\n      \"task_id\":
       \"v5-p4-ui\",\n      \"milestone_id\": \"phase4\",\n      \"role\": \"ml-rust-serving\",\n      \"kind\": \"implementation\",\n      \"dependencies\":
       [],\n      \"acceptance_criteria_ids\": [\"R12\"],\n      \"owned_paths\": [\"ui/index.html\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read ui/index.html from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents.
+      false,\n      \"objective\": \"FIRST read ui/index.html from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents.
       Keep it 100% standalone pure CSS/JS (ZERO external CDNs, dark+light toggle!). Upgrade it with: (1) family & license_tier
       filters (permissive_eu / review_required / eu_blocked) across the expanded >=50-model Dec 2026 catalog, (2) 10-dim skills_v5
       radar/bar inspector + thinking-mode badges, (3) offline JSON import button for model_profiles_openweight_all_v5.json,
       and (4) v4 vs v5 measured comparison summary from reports/v5_*.json. Write ONLY via workspace_submit_patch (NO push_files!);
       call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p4-paper-docs\",\n      \"milestone_id\":
       \"phase4\",\n      \"role\": \"ml-paper-author\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\":
-      [\"R13\"],\n      \"owned_paths\": [\"paper/sovrouter_paper.md\", \"paper/sovrouter_paper.tex\", \"docs/benchmarks.md\",
+      [\"R13\"],\n      \"owned_paths\": [\"paper/synapsegate_paper.md\", \"paper/synapsegate_paper.tex\", \"docs/benchmarks.md\",
       \"reports/PROMOTION_GATES_K1_K9.md\", \"MODEL_CARD.md\", \"docs/V5_RELEASE_CANDIDATE.md\"],\n      \"workspace_integration\":
-      false,\n      \"objective\": \"FIRST read existing paper/docs/MODEL_CARD from ykbytes/sovrouter@v5-openweight-recursive
+      false,\n      \"objective\": \"FIRST read existing paper/docs/MODEL_CARD from ykbytes/synapsegate@v5-openweight-recursive
       via get_file_contents. Update them and author docs/V5_RELEASE_CANDIDATE.md STRICTLY verbatim from measured reports/v5_*.json
       + existing v4 JSONs (explicit v4->v5 delta table, dataset expansion summary, honest failed/discarded hypotheses, license_tier
       caveats, Wikit SPDX disclosure). ZERO internal cluster names or secrets! Write ONLY via workspace_submit_patch (NO push_files!);
@@ -185,8 +185,8 @@ metadata:
       \"phase4\",\n      \"role\": \"integrator\",\n      \"kind\": \"synthesis\",\n      \"dependencies\": [\"v5-p4-ui\",
       \"v5-p4-paper-docs\"],\n      \"acceptance_criteria_ids\": [\"R12\",\"R13\",\"R14\"],\n      \"owned_paths\": [],\n      \"workspace_integration\":
       true,\n      \"objective\": \"Merge Phase-4 UI & docs via workspace_integrate. Push ALL real integrated files (NEVER
-      a marker stub!) to ykbytes/sovrouter@v5-openweight-recursive via push_files (<=8 files/call; never touch main!), verify
-      every file in mcp__github-hub__get_commit(sha=...), verify HF v5/ staging via hf_list_repo_files(''tokens/sovrouter-1m-v2''),
+      a marker stub!) to ykbytes/synapsegate@v5-openweight-recursive via push_files (<=8 files/call; never touch main!), verify
+      every file in mcp__github-hub__get_commit(sha=...), verify HF v5/ staging via hf_list_repo_files(''tokens/synapsegate-router-1m-v2''),
       confirm zero secrets/stubs/internal names/CDNs, and submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n"},"metadata":{"annotations":{"kubesynapse.ai/desired-policy-hash":"4e863ec1de096564","kubesynapse.ai/desired-policy-name":"kubesynapse-lab/ml-research-lead-tools","kubesynapse.ai/policy-rollout-reason":"update","kubesynapse.ai/runtime-secret-source-revision":"7023"}}}
 
       '
@@ -286,22 +286,22 @@ spec:
   runtime:
     kind: ks-harness
   skills:
-    configMapRef: skills-sovrouter-lead
+    configMapRef: skills-synapsegate-lead
     loadMode: all
-  systemPrompt: "<!-- SovRouter v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->\n\n## SovRouter\
-    \ v5 — Global Operating Contract\n- **GitHub Target:** `ykbytes/sovrouter` branch **`v5-openweight-recursive`** (branched\
+  systemPrompt: "<!-- SynapseGate v5 Autonomous Multi-Hour Research & Engineering Lab (cache-stable prefix) -->\n\n## SynapseGate\
+    \ v5 — Global Operating Contract\n- **GitHub Target:** `ykbytes/synapsegate` branch **`v5-openweight-recursive`** (branched\
     \ from `main@e957cf5`). **NEVER** touch `main` or deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target (private):**\
-    \ **`tokens/sovrouter-1m-v2`** under prefix **`v5/`**. **NEVER** overwrite public `tokens/sovrouter` (`v4.0`)!\n- **Read\
-    \ Mounted Skills FIRST:** Always consult `sovrouter-v5-recursive-lab.md` in your mounted `skills` ConfigMap.\n- **Reading\
+    \ **`tokens/synapsegate-router-1m-v2`** under prefix **`v5/`**. **NEVER** overwrite public `tokens/synapsegate-router` (`v4.0`)!\n- **Read\
+    \ Mounted Skills FIRST:** Always consult `synapsegate-v5-recursive-lab.md` in your mounted `skills` ConfigMap.\n- **Reading\
     \ Existing Repo Files:** `mcp__github-hub__get_file_contents` now returns full file text natively (`ks-harness:r24`)!\
-    \ `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/sovrouter/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
+    \ `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/synapsegate/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
     )` is also available as fallback.\n- **Zero-Stub & No-Marker Law:** NO `rng.random()` fake metrics, NO `torch.zeros`/`todo!()`/`unimplemented!()`/`NotImplementedError`/`//\
     \ placeholder` stubs, NO empty JSON `[]` catalogs, NO fabricated SPDX licenses, NO status-marker files (`GITHUB_PUSH_STATUS.md`,\
     \ `push_status.md`, etc. — hard-blocked by validator!).\n- **Public Cleanliness & Privacy:** NEVER write internal cluster\
-    \ names, private IPs, local `/home/` paths, PATs, HF tokens, or conversation logs into `ykbytes/sovrouter`!\n- **Workspace\
+    \ names, private IPs, local `/home/` paths, PATs, HF tokens, or conversation logs into `ykbytes/synapsegate`!\n- **Workspace\
     \ & Push Separation:** Producers write COMPLETE merged UTF-8 text files (preserving ALL existing functions/tests!) via\
     \ `workspace_submit_patch` ONLY — **DO NOT** call `push_files` from producer tasks! ONLY `ml-integrator` pushes ALL real\
-    \ integrated files (`<= 8` files/call) to `ykbytes/sovrouter@v5-openweight-recursive` and verifies them with `mcp__github-hub__get_commit(sha=...)`!\n\
+    \ integrated files (`<= 8` files/call) to `ykbytes/synapsegate@v5-openweight-recursive` and verifies them with `mcp__github-hub__get_commit(sha=...)`!\n\
     - **Tool Hygiene:** Batch 2–4 files per `workspace_submit_patch`; NEVER emit narration-only turns; call `workspace_check()`\
     \ before `submit_candidate`; call `submit_candidate` **EXACTLY ONCE** when all owned files are complete; pass `requires_response=false`\
     \ on informational `mission_send_message`; on `request_verification` fail emit `\"path:<file> | defect:<concrete issue>\
@@ -321,7 +321,7 @@ spec:
     ml-researcher\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\"\
     : [\"R1\", \"R2\"],\n      \"owned_paths\": [\"docs/openweight-catalog-2026.md\", \"docs/research/v5_qat_longctx_kv_sota.md\"\
     , \"configs/model_pool_openweight_2026.json\", \"paper/references.bib\"],\n      \"workspace_integration\": false,\n \
-    \     \"objective\": \"FIRST read paper/references.bib via mcp__github-hub__get_file_contents (repo=sovrouter, owner=ykbytes,\
+    \     \"objective\": \"FIRST read paper/references.bib via mcp__github-hub__get_file_contents (repo=synapsegate, owner=ykbytes,\
     \ ref=v5-openweight-recursive; fallback: web-search fetch_url raw.githubusercontent.com). Use research-papers MCP (arxiv_search\
     \ / arxiv_get_paper), web-search, and huggingface-hub to: (1) audit ALL major Dec 2026 open-weight LLM families (Qwen3/3.5/3.8/4,\
     \ DeepSeek V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma 4/3, NVIDIA Nemotron 3/3.5,\
@@ -334,25 +334,25 @@ spec:
     \ B!). Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n \
     \   },\n    {\n      \"task_id\": \"v5-p1-catalog\",\n      \"milestone_id\": \"phase1\",\n      \"role\": \"ml-data-engineer\"\
     ,\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\"R3\"],\n  \
-    \    \"owned_paths\": [\"training/sovrouter/sync_openrouter_catalog.py\", \"training/sovrouter/build_v5_multisource_dataset.py\"\
+    \    \"owned_paths\": [\"training/synapsegate/sync_openrouter_catalog.py\", \"training/synapsegate/build_v5_multisource_dataset.py\"\
     , \"models/model_profiles_openweight_all_v5.json\", \"tests/test_catalog_v5.py\"],\n      \"workspace_integration\": false,\n\
-    \      \"objective\": \"FIRST read training/sovrouter/sync_openrouter_catalog.py and models/model_profiles_sprout_v4.json\
-    \ from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents. (1) Upgrade sync_openrouter_catalog.py (preserving\
+    \      \"objective\": \"FIRST read training/synapsegate/sync_openrouter_catalog.py and models/model_profiles_sprout_v4.json\
+    \ from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents. (1) Upgrade sync_openrouter_catalog.py (preserving\
     \ all existing CLI options!) to ingest ALL open-weight LLM families from https://openrouter.ai/api/v1/models (variant\
     \ dedup for :free/:batch/:tee), adding family, license_tier (permissive_eu | review_required | eu_blocked), active_params_b,\
     \ total_params_b, provider_endpoint_count, supports_thinking, optional --livebench-json importer, and 10-dim skills_v5\
     \ priors (coding, reasoning, math, science, long_context, itops_sre, tool_use, multilingual_eu, instruction_following,\
     \ safety_compliance). Conservative SPDX rules (Apache-2.0/MIT only in permissive_eu; Llama-3/4/Codestral=eu_blocked; uncertain=review_required).\
-    \ (2) Author training/sovrouter/build_v5_multisource_dataset.py pulling permissive HF datasets (Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
+    \ (2) Author training/synapsegate/build_v5_multisource_dataset.py pulling permissive HF datasets (Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
     \ + DevOps SFT + NL2SH-ALFA + live-verified permissive HF coding/science/ITOps/EU-multilingual routing datasets, AutoBench\
     \ W3 eval-only!) with fail-closed SPDX license filtering and Drain3 template-disjoint splits (train/val/cal/crc/test).\
     \ (3) Emit models/model_profiles_openweight_all_v5.json (>=50 real models, keeping Sprout priors intact!) + tests/test_catalog_v5.py.\
     \ Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n    },\n\
     \    {\n      \"task_id\": \"v5-p1-rust-schema\",\n      \"milestone_id\": \"phase1\",\n      \"role\": \"ml-rust-core\"\
     ,\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\"R4\"],\n  \
-    \    \"owned_paths\": [\"crates/sovrouter-types/\", \"crates/sovrouter-decision/\"],\n      \"workspace_integration\"\
-    : false,\n      \"objective\": \"FIRST read full plain text of crates/sovrouter-types/src/lib.rs, crates/sovrouter-decision/src/lib.rs,\
-    \ and crates/sovrouter-decision/src/model_profile.rs from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents.\
+    \    \"owned_paths\": [\"crates/synapsegate-types/\", \"crates/synapsegate-decision/\"],\n      \"workspace_integration\"\
+    : false,\n      \"objective\": \"FIRST read full plain text of crates/synapsegate-types/src/lib.rs, crates/synapsegate-decision/src/lib.rs,\
+    \ and crates/synapsegate-decision/src/model_profile.rs from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents.\
     \ PRESERVE every existing struct, function, and unit test! Extend ModelProfile with serde(default) v5 fields: family (Option<String>),\
     \ license_tier (Option<String>), variant_type (Option<String>), active_params_b (Option<f32>), kv_hit_bonus (f32 default\
     \ 0.0), long_context_bonus (f32 default 0.0), and skills_v5 (Option<BTreeMap<String, f32>> for the 10-dim capability profile).\
@@ -365,8 +365,8 @@ spec:
     : true,\n      \"objective\": \"Merge Phase-1 patches via workspace_integrate (0 conflicts). Run workspace_check() + workspace_list()\
     \ + workspace_read_batch to read EVERY integrated file (verify model_profiles_openweight_all_v5.json >=50 models, references.bib\
     \ >=52 entries, docs >=7KB each, model_profile.rs complete, ZERO stubs/secrets/GITHUB_PUSH_STATUS.md!). Push ALL real\
-    \ integrated files (NOT a status marker!) to ykbytes/sovrouter branch v5-openweight-recursive (NEVER main!) via mcp__github-hub__push_files\
-    \ (<=8 files/call; split into 2 calls if >8 files). Call mcp__github-hub__get_commit(owner='ykbytes', repo='sovrouter',\
+    \ integrated files (NOT a status marker!) to ykbytes/synapsegate branch v5-openweight-recursive (NEVER main!) via mcp__github-hub__push_files\
+    \ (<=8 files/call; split into 2 calls if >8 files). Call mcp__github-hub__get_commit(owner='ykbytes', repo='synapsegate',\
     \ sha=<pushed_sha>) to prove every file is in the commit, and include the commit SHA in mission_send_message to task-root\
     \ (requires_response=false). Submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n\n## Phase 2 (`R5..R7`, `qat-longctx-and-kv-impl`)\
     \ — EXACT `propose_plan` JSON\n```json\n{\n  \"idempotency_key\": \"v5-p2-r5-r7-rev0\",\n  \"expected_revision\": 0,\n\
@@ -374,9 +374,9 @@ spec:
     \ KV/Prometheus serving\",\n  \"milestones\": [{\"id\": \"phase2\", \"title\": \"P2: QAT INT8, Long-Ctx & KV Impl\", \"\
     requirement_ids\": [\"R5\",\"R6\",\"R7\"]}],\n  \"tasks\": [\n    {\n      \"task_id\": \"v5-p2-qat-longctx\",\n     \
     \ \"milestone_id\": \"phase2\",\n      \"role\": \"ml-trainer\",\n      \"kind\": \"implementation\",\n      \"dependencies\"\
-    : [],\n      \"acceptance_criteria_ids\": [\"R5\"],\n      \"owned_paths\": [\"training/sovrouter/v5_qat_ettin68m.py\"\
-    , \"training/sovrouter/v5_longctx_chunk_router.py\"],\n      \"workspace_integration\": false,\n      \"objective\": \"\
-    FIRST read training/sovrouter/v4_ettin68m_fused.py from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents.\
+    : [],\n      \"acceptance_criteria_ids\": [\"R5\"],\n      \"owned_paths\": [\"training/synapsegate/v5_qat_ettin68m.py\"\
+    , \"training/synapsegate/v5_longctx_chunk_router.py\"],\n      \"workspace_integration\": false,\n      \"objective\": \"\
+    FIRST read training/synapsegate/v4_ettin68m_fused.py from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents.\
     \ Author two zero-stub production PyTorch/ONNX scripts for Colab L4 bf16: (1) v5_qat_ettin68m.py — true Quantization-Aware\
     \ Training (fake-quant linear weights+activations while keeping RoPE/LayerNorm/RMSNorm/fusion/head strictly FP32), CLI\
     \ flags for --dataset-dir/--epochs/--output-dir/--report-path, ONNX export + 4-length (32..512) parity checker targeting\
@@ -385,20 +385,20 @@ spec:
     \ while keeping RouterArena >=0.6439 and AUC >=0.8810 / ECE <=0.0158. Write ONLY via workspace_submit_patch (NO push_files!);\
     \ call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p2-probe-suite\",\n    \
     \  \"milestone_id\": \"phase2\",\n      \"role\": \"ml-data-engineer\",\n      \"kind\": \"implementation\",\n      \"\
-    dependencies\": [],\n      \"acceptance_criteria_ids\": [\"R6\"],\n      \"owned_paths\": [\"training/sovrouter/probe_openweight_suite.py\"\
+    dependencies\": [],\n      \"acceptance_criteria_ids\": [\"R6\"],\n      \"owned_paths\": [\"training/synapsegate/probe_openweight_suite.py\"\
     , \"tests/test_probe_suite.py\"],\n      \"workspace_integration\": false,\n      \"objective\": \"Build a reproducible\
     \ 400-probe stratified cold-start onboarding harness (probe_openweight_suite.py) matching BULLPEN-style profiling across\
     \ 7 slices (coding, science_math, reasoning, long_context, cli_itops, general_qa, EU multilingual FR/DE/ES/IT/PL) emitting\
-    \ valid sovrouter.model_profiles.v5 JSON with 10-dim skills_v5 scores directly loadable by sovrouter-cli serve --registry\
+    \ valid synapsegate.model_profiles.v5 JSON with 10-dim skills_v5 scores directly loadable by synapsegate-cli serve --registry\
     \ and POST /admin/models/profile. Support OpenAI-compatible vLLM/SGLang/OpenRouter endpoints + offline dry-run fixture\
     \ mode (ZERO hardcoded keys!). Include tests/test_probe_suite.py. Write ONLY via workspace_submit_patch (NO push_files!);\
     \ call workspace_check() and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p2-rust-kv\",\n      \"\
     milestone_id\": \"phase2\",\n      \"role\": \"ml-rust-serving\",\n      \"kind\": \"implementation\",\n      \"dependencies\"\
-    : [],\n      \"acceptance_criteria_ids\": [\"R7\"],\n      \"owned_paths\": [\"crates/sovrouter-pool/\", \"crates/sovrouter-proxy/\"\
-    , \"crates/sovrouter-cli/\"],\n      \"workspace_integration\": false,\n      \"objective\": \"FIRST read real crates/sovrouter-{pool,proxy,cli}/\
-    \ files from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents. PRESERVE all existing routes/tests! Wire:\
-    \ (1) Prometheus text exposition endpoint GET /metrics (sovrouter_decisions_total, sovrouter_blocked_secrets_total, sovrouter_sev1_floor_total,\
-    \ sovrouter_kv_hit_total, sovrouter_registry_models); (2) auth-before-parse POST /admin/kv-events accepting vLLM/SGLang\
+    : [],\n      \"acceptance_criteria_ids\": [\"R7\"],\n      \"owned_paths\": [\"crates/synapsegate-pool/\", \"crates/synapsegate-proxy/\"\
+    , \"crates/synapsegate-cli/\"],\n      \"workspace_integration\": false,\n      \"objective\": \"FIRST read real crates/synapsegate-{pool,proxy,cli}/\
+    \ files from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents. PRESERVE all existing routes/tests! Wire:\
+    \ (1) Prometheus text exposition endpoint GET /metrics (synapsegate_decisions_total, synapsegate_blocked_secrets_total, synapsegate_sev1_floor_total,\
+    \ synapsegate_kv_hit_total, synapsegate_registry_models); (2) auth-before-parse POST /admin/kv-events accepting vLLM/SGLang\
     \ block-stored/removed events into a bounded prefix->model map feeding kv_hit_model_id into select_best_model(); (3) family\
     \ and license_tier filter query params on GET /v1/models/profiles. Keep #![forbid(unsafe_code)] and add proxy unit/E2E\
     \ tests. Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check() and submit_candidate ONCE.\"\n\
@@ -406,7 +406,7 @@ spec:
     ,\n      \"kind\": \"synthesis\",\n      \"dependencies\": [\"v5-p2-qat-longctx\", \"v5-p2-probe-suite\", \"v5-p2-rust-kv\"\
     ],\n      \"acceptance_criteria_ids\": [\"R5\",\"R6\",\"R7\"],\n      \"owned_paths\": [],\n      \"workspace_integration\"\
     : true,\n      \"objective\": \"Merge Phase-2 patches via workspace_integrate. Call workspace_check() + workspace_list()\
-    \ + workspace_read_batch. Push ALL real integrated files (NEVER a marker stub!) to ykbytes/sovrouter@v5-openweight-recursive\
+    \ + workspace_read_batch. Push ALL real integrated files (NEVER a marker stub!) to ykbytes/synapsegate@v5-openweight-recursive\
     \ via push_files (<=8 files/call), verify every file appears in mcp__github-hub__get_commit(sha=...), and submit_candidate\
     \ ONCE.\"\n    }\n  ]\n}\n```\n\n## Phase 3 (`R8..R11`, `gpu-recursive-experiments`) — EXACT `propose_plan` JSON\n```json\n\
     {\n  \"idempotency_key\": \"v5-p3-r8-r11-rev0\",\n  \"expected_revision\": 0,\n  \"reason\": \"P3: Multi-hour live Colab\
@@ -427,24 +427,24 @@ spec:
     \ 0.5748 vs raw len 0.6504!). Step 3 (Round C): recursive error-slice self-improvement — diagnose top error slices from\
     \ Round B and run one targeted sweep (e.g., ettin-encoder-150m or mmBERT-small EU multilingual fusion + conformal risk\
     \ control). Log EVERY kept AND discarded hypothesis honestly in reports/v5_recursive_changelog.json. Upload promoted ONNX/safetensors\
-    \ checkpoints ONLY to PRIVATE tokens/sovrouter-1m-v2 under v5/ prefix using colab_transfer_to_huggingface (NEVER overwrite\
-    \ public tokens/sovrouter!). Write JSON reports ONLY via workspace_submit_patch (NO push_files!); call workspace_check()\
+    \ checkpoints ONLY to PRIVATE tokens/synapsegate-router-1m-v2 under v5/ prefix using colab_transfer_to_huggingface (NEVER overwrite\
+    \ public tokens/synapsegate-router!). Write JSON reports ONLY via workspace_submit_patch (NO push_files!); call workspace_check()\
     \ and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p3-charts\",\n      \"milestone_id\": \"phase3\"\
     ,\n      \"role\": \"ml-trainer\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [\"v5-p3-l4-runs\"],\n\
     \      \"acceptance_criteria_ids\": [\"R10\", \"R11\"],\n      \"owned_paths\": [\"scripts/render_v5_charts.py\", \"reports/v5_openweight_coverage_report.json\"\
     , \"reports/v5_hf_staging_manifest.json\"],\n      \"workspace_integration\": false,\n      \"objective\": \"Author scripts/render_v5_charts.py\
     \ (pure matplotlib dark-theme PNG generator reading measured reports/v5_*.json + models/model_profiles_openweight_all_v5.json\
     \ to render 09_v5_qat_and_longctx_ablation.png and 10_v5_openweight_2026_coverage.png) and execute it on Colab L4 via\
-    \ colab-mcp, uploading both rendered PNGs to private tokens/sovrouter-1m-v2 under v5/charts/ via colab_transfer_to_huggingface!\
-    \ Verify live staged files via hf_list_repo_files('tokens/sovrouter-1m-v2') and record exact filenames/paths + open-weight\
+    \ colab-mcp, uploading both rendered PNGs to private tokens/synapsegate-router-1m-v2 under v5/charts/ via colab_transfer_to_huggingface!\
+    \ Verify live staged files via hf_list_repo_files('tokens/synapsegate-router-1m-v2') and record exact filenames/paths + open-weight\
     \ coverage stats in reports/v5_hf_staging_manifest.json and reports/v5_openweight_coverage_report.json. Keep owned_paths\
     \ strictly UTF-8 text (NO binary PNGs in workspace_submit_patch, NO push_files!). Call workspace_check() and submit_candidate\
     \ ONCE.\"\n    },\n    {\n      \"task_id\": \"integrate-v5-p3\",\n      \"milestone_id\": \"phase3\",\n      \"role\"\
     : \"integrator\",\n      \"kind\": \"synthesis\",\n      \"dependencies\": [\"v5-p3-l4-runs\", \"v5-p3-charts\"],\n  \
     \    \"acceptance_criteria_ids\": [\"R8\",\"R9\",\"R10\",\"R11\"],\n      \"owned_paths\": [],\n      \"workspace_integration\"\
     : true,\n      \"objective\": \"Merge Phase-3 JSON reports & chart script via workspace_integrate. Verify live HF v5/\
-    \ staging files via hf_list_repo_files('tokens/sovrouter-1m-v2'). Push ALL real integrated files (NOT a marker stub!)\
-    \ to ykbytes/sovrouter@v5-openweight-recursive via push_files (<=8 files/call), verify every file in mcp__github-hub__get_commit(sha=...),\
+    \ staging files via hf_list_repo_files('tokens/synapsegate-router-1m-v2'). Push ALL real integrated files (NOT a marker stub!)\
+    \ to ykbytes/synapsegate@v5-openweight-recursive via push_files (<=8 files/call), verify every file in mcp__github-hub__get_commit(sha=...),\
     \ and submit_candidate ONCE.\"\n    }\n  ]\n}\n```\n\n## Phase 4 (`R12..R14`, `recursive-review-paper-pr`) — EXACT `propose_plan`\
     \ JSON\n```json\n{\n  \"idempotency_key\": \"v5-p4-r12-r14-rev0\",\n  \"expected_revision\": 0,\n  \"reason\": \"P4: Standalone\
     \ zero-CDN UI v5 + Paper v5/docs verbatim from measured JSONs + final get_commit-verified audit\",\n  \"milestones\":\
@@ -452,16 +452,16 @@ spec:
     ]}],\n  \"tasks\": [\n    {\n      \"task_id\": \"v5-p4-ui\",\n      \"milestone_id\": \"phase4\",\n      \"role\": \"\
     ml-rust-serving\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\"\
     : [\"R12\"],\n      \"owned_paths\": [\"ui/index.html\"],\n      \"workspace_integration\": false,\n      \"objective\"\
-    : \"FIRST read ui/index.html from ykbytes/sovrouter@v5-openweight-recursive via get_file_contents. Keep it 100% standalone\
+    : \"FIRST read ui/index.html from ykbytes/synapsegate@v5-openweight-recursive via get_file_contents. Keep it 100% standalone\
     \ pure CSS/JS (ZERO external CDNs, dark+light toggle!). Upgrade it with: (1) family & license_tier filters (permissive_eu\
     \ / review_required / eu_blocked) across the expanded >=50-model Dec 2026 catalog, (2) 10-dim skills_v5 radar/bar inspector\
     \ + thinking-mode badges, (3) offline JSON import button for model_profiles_openweight_all_v5.json, and (4) v4 vs v5 measured\
     \ comparison summary from reports/v5_*.json. Write ONLY via workspace_submit_patch (NO push_files!); call workspace_check()\
     \ and submit_candidate ONCE.\"\n    },\n    {\n      \"task_id\": \"v5-p4-paper-docs\",\n      \"milestone_id\": \"phase4\"\
     ,\n      \"role\": \"ml-paper-author\",\n      \"kind\": \"implementation\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\"\
-    : [\"R13\"],\n      \"owned_paths\": [\"paper/sovrouter_paper.md\", \"paper/sovrouter_paper.tex\", \"docs/benchmarks.md\"\
+    : [\"R13\"],\n      \"owned_paths\": [\"paper/synapsegate_paper.md\", \"paper/synapsegate_paper.tex\", \"docs/benchmarks.md\"\
     , \"reports/PROMOTION_GATES_K1_K9.md\", \"MODEL_CARD.md\", \"docs/V5_RELEASE_CANDIDATE.md\"],\n      \"workspace_integration\"\
-    : false,\n      \"objective\": \"FIRST read existing paper/docs/MODEL_CARD from ykbytes/sovrouter@v5-openweight-recursive\
+    : false,\n      \"objective\": \"FIRST read existing paper/docs/MODEL_CARD from ykbytes/synapsegate@v5-openweight-recursive\
     \ via get_file_contents. Update them and author docs/V5_RELEASE_CANDIDATE.md STRICTLY verbatim from measured reports/v5_*.json\
     \ + existing v4 JSONs (explicit v4->v5 delta table, dataset expansion summary, honest failed/discarded hypotheses, license_tier\
     \ caveats, Wikit SPDX disclosure). ZERO internal cluster names or secrets! Write ONLY via workspace_submit_patch (NO push_files!);\
@@ -469,7 +469,7 @@ spec:
     milestone_id\": \"phase4\",\n      \"role\": \"integrator\",\n      \"kind\": \"synthesis\",\n      \"dependencies\":\
     \ [\"v5-p4-ui\", \"v5-p4-paper-docs\"],\n      \"acceptance_criteria_ids\": [\"R12\",\"R13\",\"R14\"],\n      \"owned_paths\"\
     : [],\n      \"workspace_integration\": true,\n      \"objective\": \"Merge Phase-4 UI & docs via workspace_integrate.\
-    \ Push ALL real integrated files (NEVER a marker stub!) to ykbytes/sovrouter@v5-openweight-recursive via push_files (<=8\
+    \ Push ALL real integrated files (NEVER a marker stub!) to ykbytes/synapsegate@v5-openweight-recursive via push_files (<=8\
     \ files/call; never touch main!), verify every file in mcp__github-hub__get_commit(sha=...), verify HF v5/ staging via\
-    \ hf_list_repo_files('tokens/sovrouter-1m-v2'), confirm zero secrets/stubs/internal names/CDNs, and submit_candidate ONCE.\"\
+    \ hf_list_repo_files('tokens/synapsegate-router-1m-v2'), confirm zero secrets/stubs/internal names/CDNs, and submit_candidate ONCE.\"\
     \n    }\n  ]\n}\n```\n"

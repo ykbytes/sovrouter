@@ -2,7 +2,7 @@
 
 > **Strict Separation:** Every figure below comes verbatim from measured JSON files under [`reports/`](../reports/). Analytical estimates are never mixed into measured results.
 
-## 1. `SovRouter v4.0` — Model-Profile Routing vs. Undominated Single-Model Frontiers
+## 1. `SynapseGate v4.0` — Model-Profile Routing vs. Undominated Single-Model Frontiers
 
 Sources: [`reports/v4_model_profile_ablation.json`](../reports/v4_model_profile_ablation.json), [`reports/v4_updatability_proof.json`](../reports/v4_updatability_proof.json), [`reports/v4_ettin68m_fused_report.json`](../reports/v4_ettin68m_fused_report.json).
 
@@ -38,7 +38,7 @@ Trained on `175,832` clean real rows (`LMArena55K` excluded), evaluated on `28,3
 
 ![v4 Model Profiles vs Frontier](charts/08_v4_model_profiles_vs_single_model_frontier.png)
 
-## 2. `SovRouter v3.0` — `270,900`-Row Real-Outcome Scale & Noise Audit
+## 2. `SynapseGate v3.0` — `270,900`-Row Real-Outcome Scale & Noise Audit
 
 Sources: [`reports/v3_scale_report.json`](../reports/v3_scale_report.json), [`reports/v3_diagnostics_and_autobench.json`](../reports/v3_diagnostics_and_autobench.json), [`reports/b6_v3_rust_parity.json`](../reports/b6_v3_rust_parity.json).
 

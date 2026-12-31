@@ -1,0 +1,22 @@
+[package]
+name = "synapsegate-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+synapsegate-core = { path = "../synapsegate-core" }
+synapsegate-ml = { path = "../synapsegate-ml" }
+synapsegate-guard = { path = "../synapsegate-guard" }
+subtle.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

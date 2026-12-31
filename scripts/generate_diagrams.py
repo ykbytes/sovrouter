@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-grade PNG diagrams for SovRouter v6 documentation.
+"""Generate publication-grade PNG diagrams for SynapseGate v6 documentation.
 
 All numbers are loaded directly from verified JSON reports under reports_v6/.
 Zero fabricated metrics. Zero external network calls.
@@ -60,8 +60,8 @@ def make_architecture() -> None:
     ax.set_ylim(0, 38)
     ax.axis("off")
 
-    ax.text(50, 34.8, "SovRouter v6 — Zero-Unsafe Rust ONNX AI Gateway", ha="center", va="center", fontsize=15.5, fontweight="bold", color=TEXT)
-    ax.text(50, 31.6, "EU-sovereign, air-gapped-ready routing with tariff-decoupled predictions, integrated MCPShield L1–L4, and live ort parity", ha="center", va="center", fontsize=9.5, color=MUTED)
+    ax.text(50, 34.8, "SynapseGate v6 — Zero-Unsafe Rust ONNX AI Gateway", ha="center", va="center", fontsize=15.5, fontweight="bold", color=TEXT)
+    ax.text(50, 31.6, "EU-sovereign, air-gapped-ready routing with tariff-decoupled predictions, integrated SynapseGuard L1–L4, and live ort parity", ha="center", va="center", fontsize=9.5, color=MUTED)
 
     def box(x: float, y: float, w: float, h: float, title: str, body: str, color: str) -> None:
         rect = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.32,rounding_size=1.1", lw=1.7, edgecolor=color, facecolor=PANEL)
@@ -101,7 +101,7 @@ def make_architecture() -> None:
         ax.text(cx, 8.2, title, ha="center", va="center", fontsize=8.4, fontweight="bold", color=color)
         ax.text(cx, 5.2, sub, ha="center", va="center", fontsize=7.8, color=MUTED, linespacing=1.35)
 
-    _save(fig, "sovrouter_architecture.png")
+    _save(fig, "synapsegate_architecture.png")
 
 
 def make_v6_savings_and_gains() -> None:
@@ -165,9 +165,9 @@ def make_v6_savings_and_gains() -> None:
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    fig.suptitle("SovRouter v6 — Deployed Zero-Unsafe Rust Routing Scorecard (reports_v6/)", fontsize=13.5, fontweight="bold", color=TEXT, y=1.02)
+    fig.suptitle("SynapseGate v6 — Deployed Zero-Unsafe Rust Routing Scorecard (reports_v6/)", fontsize=13.5, fontweight="bold", color=TEXT, y=1.02)
     plt.tight_layout()
-    _save(fig, "sovrouter_v6_savings_and_gains.png")
+    _save(fig, "synapsegate_v6_savings_and_gains.png")
 
 
 def make_routerarena_transfer() -> None:
@@ -240,7 +240,7 @@ def make_routerarena_transfer() -> None:
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    _save(fig, "sovrouter_routerarena_transfer.png")
+    _save(fig, "synapsegate_routerarena_transfer.png")
 
 
 if __name__ == "__main__":

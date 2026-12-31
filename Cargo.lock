@@ -1858,86 +1858,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sovrouter-cli"
-version = "0.5.0"
-dependencies = [
- "clap",
- "reqwest",
- "serde",
- "serde_json",
- "sovrouter-core",
- "sovrouter-ml",
- "sovrouter-proxy",
- "sovrouter-shield",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "sovrouter-core"
-version = "0.5.0"
-dependencies = [
- "dashmap",
- "getrandom 0.2.17",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
- "url",
- "zeroize",
-]
-
-[[package]]
-name = "sovrouter-ml"
-version = "0.5.0"
-dependencies = [
- "ort",
- "serde",
- "serde_json",
- "sha2",
- "sovrouter-core",
- "sovrouter-shield",
- "thiserror",
- "tokenizers",
-]
-
-[[package]]
-name = "sovrouter-proxy"
-version = "0.5.0"
-dependencies = [
- "axum",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "sovrouter-core",
- "sovrouter-ml",
- "sovrouter-shield",
- "subtle",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "sovrouter-shield"
-version = "0.5.0"
-dependencies = [
- "base64 0.22.1",
- "dashmap",
- "hex",
- "regex",
- "serde",
- "serde_json",
- "sha2",
- "unicode-normalization",
- "url",
-]
-
-[[package]]
 name = "spm_precompiled"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1993,6 +1913,86 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "synapsegate-cli"
+version = "0.5.0"
+dependencies = [
+ "clap",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "synapsegate-core",
+ "synapsegate-guard",
+ "synapsegate-ml",
+ "synapsegate-proxy",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "synapsegate-core"
+version = "0.5.0"
+dependencies = [
+ "dashmap",
+ "getrandom 0.2.17",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "url",
+ "zeroize",
+]
+
+[[package]]
+name = "synapsegate-guard"
+version = "0.5.0"
+dependencies = [
+ "base64 0.22.1",
+ "dashmap",
+ "hex",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "unicode-normalization",
+ "url",
+]
+
+[[package]]
+name = "synapsegate-ml"
+version = "0.5.0"
+dependencies = [
+ "ort",
+ "serde",
+ "serde_json",
+ "sha2",
+ "synapsegate-core",
+ "synapsegate-guard",
+ "thiserror",
+ "tokenizers",
+]
+
+[[package]]
+name = "synapsegate-proxy"
+version = "0.5.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "synapsegate-core",
+ "synapsegate-guard",
+ "synapsegate-ml",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

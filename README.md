@@ -1,18 +1,18 @@
-# SovRouter v7 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & MCPShield
+# SynapseGate v7 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & SynapseGuard
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**SovRouter v7** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
+**SynapseGate v7** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
 1. **Tariff-decoupled `CARROT-Ridge + Residual MLP` routing** over frozen FP32 `ibm-granite/granite-embedding-107m-multilingual` ONNX (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`), with live-editable per-token tariffs (`use_live_tariffs: true`), Duan smearing, UCB-guarded budget enforcement, and bit-tight Python↔Rust parity (`64/64` top-1 agreement across every artifact, `max|Δq| ≤ 3.78e-7`).
 2. **Universal IRT Cold-Start Capability Router (`IRT v7`) + Rebalanced `Domain6 v7`:** Zero-extra-ONNX-pass Item Response Theory head (`irt_coldstart_v7.json`, `91 KB`, trained across `36,606` de-leaked prompts from all 4 pools) that scores **brand-new unseen models** via domain-weighted capability profiles (`P(correct|q,m) = sigmoid(a(q)*(logit(prior_q) - b(q)))`, aligned to the active CARROT logit scale) with **`+6.66%` to `+9.87%` Brier improvement** over static priors and **`64/64` Rust parity (`max|Δd| = 3.12e-7`)**, paired with class-balanced `Domain6 v7` (`93.21%` acc / `92.70%` macro-F1, `64/64` parity) and a **`0.1 ms` Stage-0 fast path** for trivial chat.
 3. **Two First-Class Profiles & Self-Healing Universal Failover:**
    - **`local-openweight`** ([`examples/profile_local_openweight.json`](examples/profile_local_openweight.json)): 100% air-gapped EU-sovereign Apache-2.0 / MIT models only (`Qwen3-8B`, `Qwen2.5-Coder-7B`, `DeepSeek-R1-0528-Qwen3-8B`, `Qwen3-30B-A3B`, `Qwen3-Next-80B-A3B`, `Mistral-Small-3.2-24B`, optional Ollama).
    - **`universal`** ([`examples/profile_universal_aggregator.json`](examples/profile_universal_aggregator.json)): Multi-provider aggregator (OpenRouter, OpenCode Zen, Mistral, local Ollama) with **credential-gated eligibility** (skips unsubscribed paid providers automatically), **`frugal` / `auto` / `quality`** routing presets, live price/context catalog sync (`scripts/laptop/sync-models.py`), `supports_tools` & context-window hard filtering, `min_reasoning_max_tokens` protection, and **automatic `402` / `429` / `401` / `403` / `5xx` failover** with instant circuit-breaker tripping.
-4. **Integrated MCPShield L1–L4 security pipeline + `GuardV4` direct-logit ONNX runtime support**: Unicode smuggling canonicalizer, SHA-256 MCP tool pinner, low-FPR rules, bidirectional URL/numeric egress firewall, and strict SHA-256 encoder/tokenizer startup binding (`mmBERT-small` 1536-token sliding windows).
+4. **Integrated SynapseGuard L1–L4 security pipeline + `GuardV4` direct-logit ONNX runtime support**: Unicode smuggling canonicalizer, SHA-256 MCP tool pinner, low-FPR rules, bidirectional URL/numeric egress firewall, and strict SHA-256 encoder/tokenizer startup binding (`mmBERT-small` 1536-token sliding windows).
 5. **Enterprise proxy hardening**: SSRF/IPv6/userinfo blocking, tenant-scoped KV cache with eviction, CSPRNG GDPR log hashing, fail-closed guard/admin auth, Prometheus cardinality caps, RAII circuit breakers, and streaming timeouts.
 
-- **Model weights (Hugging Face):** [`tokens/sovrouter`](https://huggingface.co/tokens/sovrouter) (public, Apache-2.0)
-- **Companion security guard & benchmark:** [`tokens/mcpshield-guard-v4`](https://huggingface.co/tokens/mcpshield-guard-v4) / [`ykbytes/mcpshield-bench`](https://github.com/ykbytes/mcpshield-bench)
+- **Model weights (Hugging Face):** [`tokens/synapsegate-router`](https://huggingface.co/tokens/synapsegate-router) (public, Apache-2.0)
+- **Companion security guard & benchmark:** [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4) / [`ykbytes/synapseguard`](https://github.com/ykbytes/synapseguard)
 - **Standalone zero-CDN dashboard:** [`ui/index.html`](ui/index.html) (open directly in any browser)
 - **Model card & honest limitations:** [`MODEL_CARD.md`](MODEL_CARD.md)
 
@@ -20,11 +20,11 @@
 
 ## Architecture
 
-![SovRouter Zero-Unsafe Rust ONNX AI Gateway](docs/assets/sovrouter_architecture.png)
+![SynapseGate Zero-Unsafe Rust ONNX AI Gateway](docs/assets/synapsegate_architecture.png)
 
 ## Verified Routing Results (`reports_v6/` & `reports_v7/`)
 
-![SovRouter Routing Savings and Gains Over Fixed Baselines](docs/assets/sovrouter_v6_savings_and_gains.png)
+![SynapseGate Routing Savings and Gains Over Fixed Baselines](docs/assets/synapsegate_v6_savings_and_gains.png)
 
 Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, ambiguous/non-positive prices excluded), with UCB-guarded budget selection tuned **strictly on validation** and evaluated once on test against the **best feasible fixed 2-arm mixture** via **10,000-sample paired bootstrap 95% CIs**.
 
@@ -39,7 +39,7 @@ Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, amb
 | **`domain_6class_v7`** (`4,804` clean train, balanced + `T=0.90`) | 6 operational domains | — | **`93.21%` acc** | **`92.70%` macro-F1** | Zero cross-task leakage | **`64/64`** | `3.26e-7` (`prob`) | — |
 | **`irt_coldstart_v7`** (`36,606` prompts across 4 pools) | Unseen cold-start models | — | **`0.683–0.741`** hard AUC | **`+6.7–9.9%`** Brier gain | Zero extra ONNX pass | **`64/64`** | `3.12e-7` (`diff`) | — |
 
-### 2. Universal IRT Cold-Start v7 Evaluation (`reports_v7/sovrouter_v7_irt_and_domain.json`)
+### 2. Universal IRT Cold-Start v7 Evaluation (`reports_v7/synapsegate_v7_irt_and_domain.json`)
 
 Treating every model as completely unseen (only its scalar prior accuracy is given, combined with `IRT(q)` difficulty & discrimination):
 
@@ -52,7 +52,7 @@ Treating every model as completely unseen (only its scalar prior accuracy is giv
 
 ### 3. External Transfer, Action-Space Decomposition, and Cold-Start Audits
 
-![RouterArena Zero-Shot Live-Tariff Transfer](docs/assets/sovrouter_routerarena_transfer.png)
+![RouterArena Zero-Shot Live-Tariff Transfer](docs/assets/synapsegate_routerarena_transfer.png)
 
 - **RouterArena Zero-Shot Live-Tariff Transfer (`6,402` zero-overlap queries, `reports_v6/router_v6_routerarena.json`):** Decoupling expected output token prediction from live per-token tariffs eliminated the v5 pricing-shift collapse (`0.6602 @ $0.1034/1k` baked stale R2 tariff → **`0.6769 @ $0.0700/1k`** live frugal tariff, `-32.3%` cheaper and statistically tied with `always_235b` `0.6793`, `Δ = -0.24 pp`, 95% CI `[-0.74, +0.25] pp`).
 - **BULLPEN 300-Probe Cold-Start (`reports_v6/router_v6_routerarena_bullpen.json`):** 300 probe rows immediately identified and dropped the dominated `80B` arm (`0` queries routed to `80B`), achieving `3.28%` lower spend than `always_235b`.
@@ -61,8 +61,8 @@ Treating every model as completely unseen (only its scalar prior accuracy is giv
 ## Quickstart
 
 ```bash
-git clone https://github.com/ykbytes/sovrouter.git
-cd sovrouter
+git clone https://github.com/ykbytes/synapsegate.git
+cd synapsegate
 
 # 1. Verify Rust build, clippy, and unit/E2E tests (17/17 passing)
 cargo clippy --workspace --all-targets -- -D warnings
@@ -73,11 +73,11 @@ cargo build --locked --release --bins
 python3 -m pytest tests/ -v
 python3 scripts/check_licenses.py .
 
-# 3. Download FP32 Granite-107M ONNX + SovRouter v6/v7 heads from Hugging Face
-hf download tokens/sovrouter --local-dir models_v6
+# 3. Download FP32 Granite-107M ONNX + SynapseGate v6/v7 heads from Hugging Face
+hf download tokens/synapsegate-router --local-dir models_v6
 
 # 4. Prove bit-tight live Rust <-> Python ort parity (64/64 across CARROT + Domain6 v7 + IRT v7)
-./target/release/sovrouter-cli parity \
+./target/release/synapsegate parity \
   --onnx-model models_v6/granite_107m_multi_fp32.onnx \
   --tokenizer models_v6/tokenizer.json \
   --router-artifact models_v6/router_v6_wmo_routerbench_9.json \
@@ -88,7 +88,7 @@ hf download tokens/sovrouter --local-dir models_v6
 
 ## Run on Your Laptop Behind OpenCode (Universal or Local Open-Weight)
 
-No GPU required (**measured `1.4 GB` RSS RAM** with both FP32 ONNX models loaded; **`0.1 ms`** Stage-0 trivial chat, **`4.9–10.0 ms`** full ONNX route, **`23 ms`** MCPShield v4 scan on AMD Ryzen 5 5600H CPU). Full guide: [`docs/laptop-opencode-guide.md`](docs/laptop-opencode-guide.md).
+No GPU required (**measured `1.4 GB` RSS RAM** with both FP32 ONNX models loaded; **`0.1 ms`** Stage-0 trivial chat, **`4.9–10.0 ms`** full ONNX route, **`23 ms`** SynapseGuard v4 scan on AMD Ryzen 5 5600H CPU). Full guide: [`docs/laptop-opencode-guide.md`](docs/laptop-opencode-guide.md).
 
 ```bash
 # Option A: Universal multi-provider profile (OpenRouter + OpenCode + Mistral + local Ollama)
@@ -97,16 +97,16 @@ No GPU required (**measured `1.4 GB` RSS RAM** with both FP32 ONNX models loaded
 # Option B: 100% air-gapped EU-sovereign local open-weight profile (vLLM/SGLang/Ollama only)
 ./scripts/laptop/install-laptop.sh --profile local-openweight --guard v4 --wire-opencode
 
-# Add ONLY the API keys you own to ~/.config/sovrouter/env (unsubscribed providers are skipped automatically)
+# Add ONLY the API keys you own to ~/.config/synapsegate/env (unsubscribed providers are skipped automatically)
 ./scripts/laptop/run-laptop.sh --daemon
 ./scripts/laptop/run-laptop.sh --check
 ```
 
-In OpenCode, pick **`sovrouter/auto`** (balanced), **`sovrouter/frugal`** (4× cost penalty, free-first), or **`sovrouter/quality`** (frontier-first). If a paid model returns `402` or a free tier returns `429`, SovRouter trips its circuit open and automatically fails over to the next highest-utility healthy model.
+In OpenCode, pick **`synapsegate/auto`** (balanced), **`synapsegate/frugal`** (4× cost penalty, free-first), or **`synapsegate/quality`** (frontier-first). If a paid model returns `402` or a free tier returns `429`, SynapseGate trips its circuit open and automatically fails over to the next highest-utility healthy model.
 
 ## Honest Limitations & Disclosures
 
 - **Small-N matched-spend routing (`CodeRouterBench ood176`, `n = 176`):** On 5-fold nested CV (`112` inner train rows per fold), `gpt-5.4` (`64.20% @ $18.27`) strongly dominates all cheaper arms (`19.9%–33.0%`). Unregularized multi-arm routing overfits (`35.23%`), confirming that production gateways should fall back to `m_ref` when labeled pool size is `< 500`.
 - **Ceiling-saturated `wmo_routerbench_9` under cold-start IRT:** Because `wmo_routerbench_9` has `~92%+` average accuracy across only `176` test prompts, zero-shot IRT Brier trails constant priors by `-2.90%` on that small pool; those models are matched directly by `CARROT-Ridge`, while IRT boosts unseen-model calibration by `+6.66%` to `+9.87%` on realistic heterogeneous pools (`flagship_13`, `local_8b`, `r2_openweight_budget`).
-- **Why FP32 ONNX is mandatory on Granite-107M:** Dynamic PTQ INT8 drops embedding cosine similarity to `0.62146` vs FP32. SovRouter binds `encoder_sha256` and `tokenizer_sha256` at startup and rejects unverified or mismatched binaries fail-closed.
+- **Why FP32 ONNX is mandatory on Granite-107M:** Dynamic PTQ INT8 drops embedding cosine similarity to `0.62146` vs FP32. SynapseGate binds `encoder_sha256` and `tokenizer_sha256` at startup and rejects unverified or mismatched binaries fail-closed.
 - **License:** Apache-2.0 (`LICENSE`).

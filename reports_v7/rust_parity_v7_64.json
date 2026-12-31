@@ -8,8 +8,8 @@
     "n_rows": 64,
     "passed": true,
     "pool": "wmo_routerbench_9",
-    "rust_ort_p50_ms": 25.26,
-    "rust_ort_p95_ms": 95.79,
+    "rust_ort_p50_ms": 24.03,
+    "rust_ort_p95_ms": 94.64,
     "top1_matches": 64
   },
   "domain_6class": {

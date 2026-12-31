@@ -2,10 +2,10 @@
   1. Hydrates verified zero-leakage corpora from a private HF staging dataset repo in ~10s
      using safe TarSlip-protected extraction (`filter='data'`).
   2. Runs end-to-end GPU fine-tuning + disjoint calibration + INT8 ONNX export + 8-holdout eval
-     for MCPShield Guard v2.
+     for SynapseGuard Guard v2.
   3. Runs apples-to-apples 4-model OSS guard head-to-head benchmark across all 8 locked holdouts.
   4. Runs end-to-end multi-task GPU fine-tuning + val checkpointing + INT8 ONNX export for
-     SovRouter v5 (`flagship_13`, `local_8b`, `r2_openweight_budget`, `wmo_routerbench_9`, `domain_6class_expanded`, `AutoBench CV`).
+     SynapseGate v5 (`flagship_13`, `local_8b`, `r2_openweight_budget`, `wmo_routerbench_9`, `domain_6class_expanded`, `AutoBench CV`).
   5. Runs honest 5-fold nested CV on CodeRouterBench `ood176` real prompts.
   6. Uploads trained ONNX models, Rust JSON artifacts, parity fixtures, and benchmark JSONs back
      to the staging repo for local Rust `ort` parity verification.
@@ -19,8 +19,8 @@ import sys
 import tarfile
 from pathlib import Path
 
-DEFAULT_STAGING_REPO = os.environ.get("SOVROUTER_STAGING_REPO", "tokens/sovrouter-mcpshield-colab-staging")
-DEFAULT_WORK = Path(os.environ.get("SOVROUTER_COLAB_WORK", "/content/sov_lab"))
+DEFAULT_STAGING_REPO = os.environ.get("SYNAPSEGATE_STAGING_REPO", "tokens/synapsegate-router-synapseguard-colab-staging")
+DEFAULT_WORK = Path(os.environ.get("SYNAPSEGATE_COLAB_WORK", "/content/sov_lab"))
 
 
 def run(cmd: list[str], env_extra: dict[str, str] | None = None) -> None:
@@ -110,8 +110,8 @@ def main() -> None:
     safe_extract(tar_p, work)
     print("Hydrated verified corpora safely into", work, flush=True)
 
-    mcp_root = work / "mcpshield-bench"
-    sov_root = work / "sovrouter"
+    mcp_root = work / "synapseguard"
+    sov_root = work / "synapsegate"
 
     api = HfApi()
 
@@ -125,7 +125,7 @@ def main() -> None:
                     api.upload_file(path_or_fileobj=str(local_p), path_in_repo=remote_p, repo_id=args.staging_repo, repo_type="dataset")
                     print(f"  UPLOADED {remote_p} ({local_p.stat().st_size/1e6:.2f} MB)", flush=True)
 
-    # 1. Fine-tune MCPShield Guard v2 (Granite-107M-Multi end-to-end on 86K clean corpus + 8 holdouts)
+    # 1. Fine-tune SynapseGuard Guard v2 (Granite-107M-Multi end-to-end on 86K clean corpus + 8 holdouts)
     try:
         run([
             sys.executable,
@@ -136,11 +136,11 @@ def main() -> None:
         ])
     finally:
         upload_outputs([
-            (mcp_root / "models_v2", "*.onnx", "outputs/mcpshield"),
-            (mcp_root / "models_v2", "*.onnx.data", "outputs/mcpshield"),
-            (mcp_root / "models_v2", "*.pt", "outputs/mcpshield"),
-            (mcp_root / "models_v2", "*.json", "outputs/mcpshield"),
-            (mcp_root / "reports_v2", "*.json", "outputs/mcpshield_reports"),
+            (mcp_root / "models_v2", "*.onnx", "outputs/synapseguard"),
+            (mcp_root / "models_v2", "*.onnx.data", "outputs/synapseguard"),
+            (mcp_root / "models_v2", "*.pt", "outputs/synapseguard"),
+            (mcp_root / "models_v2", "*.json", "outputs/synapseguard"),
+            (mcp_root / "reports_v2", "*.json", "outputs/synapseguard_reports"),
         ])
 
     # 2. Run apples-to-apples 4-model OSS guard H2H across ALL 8 locked holdouts on GPU
@@ -149,34 +149,34 @@ def main() -> None:
         str(mcp_root / "scripts/bench_oss_guards_h2h.py"),
         "--repo-root", str(mcp_root),
     ])
-    upload_outputs([(mcp_root / "reports_v2", "oss_guards_h2h.json", "outputs/mcpshield_reports")])
+    upload_outputs([(mcp_root / "reports_v2", "oss_guards_h2h.json", "outputs/synapseguard_reports")])
 
-    # 3. Fine-tune SovRouter v5 (Granite-107M-Multi multi-task across 4 pools + Domain6 + AutoBench CV)
+    # 3. Fine-tune SynapseGate v5 (Granite-107M-Multi multi-task across 4 pools + Domain6 + AutoBench CV)
     try:
         run([
             sys.executable,
-            str(sov_root / "training/sovrouter/train_colab_gpu_v5.py"),
+            str(sov_root / "training/synapsegate/train_colab_gpu_v5.py"),
             "--repo-root", str(sov_root),
             "--epochs", str(args.epochs),
             "--batch-size", str(args.batch_size),
         ])
     finally:
         upload_outputs([
-            (sov_root / "models_v5", "*.onnx", "outputs/sovrouter"),
-            (sov_root / "models_v5", "*.onnx.data", "outputs/sovrouter"),
-            (sov_root / "models_v5", "*.pt", "outputs/sovrouter"),
-            (sov_root / "models_v5", "*.json", "outputs/sovrouter"),
-            (sov_root / "reports_v5", "*.json", "outputs/sovrouter_reports"),
+            (sov_root / "models_v5", "*.onnx", "outputs/synapsegate"),
+            (sov_root / "models_v5", "*.onnx.data", "outputs/synapsegate"),
+            (sov_root / "models_v5", "*.pt", "outputs/synapsegate"),
+            (sov_root / "models_v5", "*.json", "outputs/synapsegate"),
+            (sov_root / "reports_v5", "*.json", "outputs/synapsegate_reports"),
         ])
 
     # 4. Run honest 5-fold nested CV on CodeRouterBench ood176 real prompts
     run([
         sys.executable,
-        str(sov_root / "training/sovrouter/eval_coderouter_ood.py"),
+        str(sov_root / "training/synapsegate/eval_coderouter_ood.py"),
         "--repo-root", str(sov_root),
         "--only-granite",
     ])
-    upload_outputs([(sov_root / "reports_v5", "coderouter_ood176_report.json", "outputs/sovrouter_reports")])
+    upload_outputs([(sov_root / "reports_v5", "coderouter_ood176_report.json", "outputs/synapsegate_reports")])
     print("\nALL COLAB GPU TRAINING & BENCHMARKS COMPLETE!", flush=True)
 
 

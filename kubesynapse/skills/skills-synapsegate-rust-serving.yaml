@@ -1,0 +1,142 @@
+apiVersion: v1
+data:
+  context-compression-and-1m-routing.md: "---\nname: context-compression-and-1m-routing\ndescription: 2025-2026 SOTA context/token\
+    \ compression, 1M-token fast small-GPU routing, and strict K1-K9 anti-stub standards.\n---\n\n# 1M-Token Context Compression\
+    \ & Small-GPU Fast Routing (`v2`)\n\nAlways read `docs/dossier/04-1m-context-compression-and-small-gpu.md` before designing\
+    \ or coding any compression, routing, training, or benchmark module.\n\n## Core Architecture (CPU Fast Path + Small-GPU\
+    \ 1M Path)\n1. **Stage 0A — Rust Full-Byte Streaming Scan (`O(n)`, zero blind spot):**\n   - Pre-compile `LazyLock` case-insensitive\
+    \ `AhoCorasick` automata ONCE (never inside hot-path functions!).\n   - Scan **100% of all bytes** (including 4 MB / 1M-token\
+    \ prompts) for `SEV-1`/outage, destructive CLI/YAML, prompt-injection markers, and typed secrets (`sk-`, `ghp_`, `github_pat_`,\
+    \ `AKIA`, `hf_`, PEM headers, JWTs + diversity-gated entropy so `\"abcdefghijklmnopqrstuvwxyz\"` is NOT flagged!).\n \
+    \  - Apply **streaming Drain3 log template collapse** (IPv4/v6, UUID, timestamp, hex, digits, repeated lines collapsed\
+    \ with counts; `ERROR`/`FATAL`/`WARN`/anomaly windows preserved verbatim) and **LongCodeZip-style structural block compaction**\
+    \ for code/IaC/YAML.\n   - Always call `slice_head_tail_utf8()` **before** running any tokenizer so tokenizers never touch\
+    \ 4 MB of raw text.\n2. **Stage 0B — Pure-Rust `B2_tfidf_logreg` + Query-Aware Chunk Salience:**\n   - Pure-Rust sparse\
+    \ TF-IDF + LogisticRegression loaded from SHA-256 verified `b2_tfidf_logreg.json` (`0.7933` AUC, `0.0006 ms/q` baseline\
+    \ — beat `ettin-32m` on AUC in v1!).\n   - Query-aware chunk salience (`BM25` + anomaly/error density) picks up to `K\
+    \ <= 32` chunks (`<= 512` tok each) + head/tail anchors.\n   - Deterministic hard floors always override ML scores (`SEV-1\
+    \ >= Tier2`, secret = local-only / block+alert, strict schema >= `Q5_K_M`/`FP8`).\n3. **Stage 1 — Optional Small-GPU 1M\
+    \ Compressor & Neural Router (`1× L4 24 GB`, `bf16`):**\n   - Single batched forward pass (`B <= 32 × 512 tok = 16K` salient\
+    \ tokens) using `ettin-32m` / `bge-small` / `ModernBERT-base` or distilled LLMLingua-2 token-keep scorer.\n   - Emits\
+    \ BOTH (a) **keep/drop scores** for `3×–10×` semantic compression before downstream LLM call and (b) **hierarchical attentive-pooled\
+    \ 10-head CORAL/CRC routing decision + stacked `B2 + neural` probability + selective thinking effort**.\n   - Research\
+    \ & document linear-time alternatives: **InfiniteHiP**, **RAMba**, **LongMamba**, **Gated DeltaNet / Gated DeltaNet-2**,\
+    \ **Hymba**, **DuoAttention**, **MInference**, **FlexPrefill**, **XAttention**, **RocketKV**, **KVzip**, **FastKV**, **LMCache/CacheBlend/EPIC/CacheGen**.\n\
+    \n## Strict `K1..K9` Highlights\n- `K1`: `B2` Py↔Rust `max|Δ| ≤ 1e-5`; FP32 ONNX `r ≥ 0.999`; QDQ/QAT INT8 `r ≥ 0.99`,\
+    \ `top-1 ≥ 98%`; window lengths loaded from signed JSON manifest (NO hardcoded `256+64` mismatch!).\n- `K2`: Disjoint\
+    \ `cal` `ECE ≤ 0.03`; CRC `α̂ ≤ α + 2·SE` with Clopper-Pearson upper bound.\n- `K3`: Neural / stacked `B2+neural` must\
+    \ beat `B2_tfidf_logreg` (`0.7933`) by `≥ +0.5 pp` AUC (95% CI) or `B2` wins production.\n- `K4`: `SEV-1 recall == 1.000`\
+    \ including buried 50%-offset 1M-token needles.\n- `K6`: **Real AutoBench-style replay vs `Always-Tier2`** over actual\
+    \ `Wikit/RoutingCompendium-perf` & `CodeRouterBench OOD-176` outcome columns (NO analytical spreadsheet claims!).\n- `K7`:\
+    \ `≥ 200`-case 7-family red-team, gadget `ASR ≤ 15%`, secret recall `1.000`, `0` cross-tenant bleed.\n- `K9`: Real 1M-token\
+    \ (~4 MB) compression + routing benchmark (`100%` buried recall, `≥ 3×` noisy log/code compression, measured latency +\
+    \ VRAM/RSS) + verified files in private HF **`tokens/synapsegate-router-1m-v2`**.\n"
+  rust-serving-kv-cache-and-deploy.md: "---\nname: rust-serving-kv-cache-and-deploy\ndescription: Upgraded v2 6 serving Rust\
+    \ crates fixing tenant_salt, moka cache, manifest-driven ONNX/tract, real Axum SSE proxy, and CLI bench-1m/replay.\n---\n\
+    \n# Rust Serving Crates, KV-Cache Affinity & Real Proxy Blueprint (`ml-rust-serving` — v2)\n\nOwn the **6 serving crates**,\
+    \ `deploy/synapsegate/`, and reconciled `policy/floors.yaml` (single source of truth — remove conflicting duplicated schemas\
+    \ or align `utility-weights.yaml` + `budgets.yaml` explicitly!).\n\n## Exact v2 Fixes Required (ZERO Stubs!)\n1. **`crates/synapsegate-runtime-ort`**:\n\
+    \   - Remove duplicate `DecisionModel` trait — import `synapsegate_decision::DecisionModel`!\n   - Remove hardcoded `HEAD_WINDOW\
+    \ = 256`! Load `head_len`, `tail_len`, `max_seq_len`, `temperature_t`, `crc_lambda`, `artifact_sha256` from signed `model_manifest.json`\
+    \ (`128+64` for current `ettin-32m`).\n   - Verify SHA-256 of `.onnx` BEFORE creating session; implement real `ort` inference\
+    \ behind `ort-backend` feature with configurable `intra_threads` and `TIMEOUT_MS` fail-safe fallback (`None`/`Err` ->\
+    \ Stage-0 `B2` / `Tier2`).\n2. **`crates/synapsegate-runtime-tract`**:\n   - Inherit `edition.workspace = true` and `tract-onnx.workspace\
+    \ = true` (fix v1 `0.21` vs `0.23` mismatch!).\n   - Import `synapsegate_decision::DecisionModel`, read signed `model_manifest.json`,\
+    \ `#![forbid(unsafe_code)]`, implement real `tract-onnx` inference behind `tract-backend` feature.\n3. **`crates/synapsegate-pool`**\
+    \ (FIX cross-tenant `tenant_salt` bug!):\n   - **MIX `tenant_salt` into EVERY `PrefixAffinityMap` hash key** (keyed `Sha256`\
+    \ or HMAC)! Add regression test asserting identical token prefixes with different `tenant_salt` produce **different**\
+    \ keys and **never** collide.\n   - Keep SGLang raw chained SHA-256 first-8B signed `i64` vs vLLM `NONE_HASH` last-8B,\
+    \ shared system-prefix strip, `saturation_inflight` spill valve, `STALE_SECS = 15` decay, and `<=8K` short vs `>8K` long\
+    \ 2-pool partition (`1/W` law).\n4. **`crates/synapsegate-cache`**:\n   - Replace unbounded `DashMap` with **bounded `moka`\
+    \ cache** (max capacity + TTL) keyed by `HMAC(tenant_salt, canonical_prompt)`.\n   - Never cache or serve `sensitive ==\
+    \ true`. Add eviction/capacity + cross-tenant isolation tests.\n5. **`crates/synapsegate-proxy`** (REPLACE ALL `{\"choices\"\
+    :[]}` STUBS!):\n   - Add sibling crate deps in `Cargo.toml` AND a real `[[bin]] name = \"synapsegate-proxy\"` (`src/main.rs`).\n\
+    \   - `AppState` holds compiled scanners, verified `B2_tfidf_logreg` artifact, optional Stage-1 (`none|ort|tract`, `shadow|cascade`),\
+    \ `RouterPolicy`, `model_pool_eu.json`, `PrefixAffinityMap`, bounded `Cache`, `BudgetEnforcer`, per-upstream `CircuitBreaker`\
+    \ (with half-open cooldown), `reqwest::Client`, and Prometheus counters/histograms.\n   - `POST /v1/route`: returns full\
+    \ `RouteDecision` (tier, model, replica, pool `short|long`, `reasoning_budget`, `chat_template_kwargs.enable_thinking`,\
+    \ `reasoning_effort`, `compression_stats`, `reason_codes`, `stage0_us`, `stage1_ms`, `p_hard`, `blocked`, `alert`).\n\
+    \   - `POST /v1/chat/completions`: runs `scan -> Drain3/compact (optional) -> byte-slice -> B2 (+ optional Stage-1) ->\
+    \ decide`, rewrites `model` + thinking flags, forwards upstream, **zero-copy SSE `bytes_stream()` pass-through** preserving\
+    \ upstream 4xx/5xx status codes and `Content-Type`!\n   - `POST /v1/responses` & `POST /v1/embeddings`: real upstream\
+    \ forwarding + tenant/circuit-breaker enforcement + non-PII `AuditRecord`.\n   - `GET /metrics`: real Prometheus text\
+    \ exposition for all `JEV_*` metrics.\n   - `GET /readyz`: returns `503` if policy/artifact SHA verification fails or\
+    \ zero healthy upstreams exist.\n   - Integration test (`tests/e2e_proxy.rs`) spinning up a local mock HTTP/SSE upstream\
+    \ verifying byte-faithful SSE streaming, thinking override, `4xx` preserved, `SEV-1` never downgraded, secret blocked/pinned\
+    \ local, `503` on bad SHA, and zero raw prompts in `AuditRecord`.\n6. **`crates/synapsegate-cli`** (REAL subcommands!):\n\
+    \   - `serve --config ...` (launches `synapsegate-proxy`)\n   - `replay --matrix <jsonl> --policy <yaml> --b2 <json> --out\
+    \ <json>` — executes real routing decisions across `Always-Tier2`, `Always-Tier1`, `B1`, `B2+floors`, and `Oracle` over\
+    \ real outcome columns (`resolved`, `cost_usd`, `in_tok`, `out_tok`).\n   - `bench-1m --size-mb 4 --iters 50 --out <json>`\
+    \ — measures real CPU `p50/p95/p99` + RSS on 4 MB (~1M-token) prompts with buried `SEV-1`, secret, and injection at 50%\
+    \ offset; verifies `100%` detection recall and compression ratio.\n   - `parity --fixture <json> --b2 <json>` — checks\
+    \ Python↔Rust `B2` `max|Δ| ≤ 1e-5` (plus ONNX when enabled).\n   - `certify --reports <dir>` — parses structured JSON\
+    \ gates (`K1..K9`), fails closed on any non-passing or `NOT_RUN_BUDGET` gate.\n7. **`deploy/synapsegate/`**: hardened `Dockerfile.distroless`,\
+    \ `Dockerfile.musl-tract`, `k8s-deployment.yaml`, `networkpolicy-egress-deny.yaml`, `seccomp.json` (`>=800 B`).\n"
+  synapsegate-v5-recursive-lab.md: "---\nname: synapsegate-v5-recursive-lab\ndescription: Multi-hour autonomous recursive v4->v5\
+    \ enhancement contract for ykbytes/synapsegate@v5-openweight-recursive — expanded datasets, 10-dim model capability features,\
+    \ Dec 2026 open-weight catalog, QAT INT8, AutoBench W3 long-context routing, Live KV-cache hooks, and strict commit-diff\
+    \ gates.\n---\n\n# SynapseGate v5 — Autonomous Multi-Hour Research & Engineering Lab\n\n## 1. Exact Repo, Branch & Staging\
+    \ Targets (Non-Negotiable)\n- **GitHub Repo:** `ykbytes/synapsegate` (public, Apache-2.0) — work **EXCLUSIVELY** on branch\
+    \ **`v5-openweight-recursive`** (already branched from `main@e957cf5`).\n  - **NEVER** modify or push to `ykbytes/synapsegate@main`!\n\
+    \  - **NEVER** push to deleted `ykbytes/llm-optimiser` branches!\n- **HF Staging Target:** private **`tokens/synapsegate-router-1m-v2`**\
+    \ under prefix **`v5/`**!\n  - **NEVER** overwrite public `tokens/synapsegate-router` (`v4.0` stays untouched until human merge!).\n\
+    - **Reading existing repo files:** `mcp__github-hub__get_file_contents` NOW delivers full file bytes natively (fixed in\
+    \ `ks-harness:r24`!). `mcp__web-search__fetch_url(\"https://raw.githubusercontent.com/ykbytes/synapsegate/e957cf511a6bb369258cc5a6a33e9f684dccfbcf/<path>\"\
+    )` is also available as a fallback.\n- **GitHub Push Rule (CRITICAL):**\n  - Producers write COMPLETE merged files ONLY\
+    \ via `workspace_submit_patch` — **NO** producer may call `push_files`!\n  - ONLY `ml-integrator` pushes to `ykbytes/synapsegate@v5-openweight-recursive`\
+    \ via `mcp__github-hub__push_files` (`<= 8` files/call; make multiple calls if more files exist).\n  - **FORBIDDEN:**\
+    \ Status-marker stub files (`GITHUB_PUSH_STATUS.md`, `push_status.md`, `status_marker.md`, `placeholder.md`) are **hard-blocked**\
+    \ by `workspace_check` and reviewers!\n  - Both `ml-integrator` AND `ml-reviewer` MUST call `mcp__github-hub__get_commit(sha=...)`\
+    \ and verify EVERY integrated workspace file actually appears in the pushed GitHub commit!\n\n## 2. Live Colab L4 GPU\
+    \ Protocol (Zero-Timeout Multi-Hour Training!)\n- Live GPU verified: **NVIDIA L4 (23,034 MiB VRAM), PyTorch 2.14.1+cu130,\
+    \ CUDA=True**.\n- **Exact `colab-mcp` call sequence (case-sensitive camelCase!):**\n  1. `mcp__colab-mcp__add_code_cell(cellIndex=0,\
+    \ language=\"python\", code=\"...\")` → returns **`{\"newCellId\": \"<id>\"}`**.\n  2. `mcp__colab-mcp__run_code_cell(cellId=\"\
+    <newCellId>\")` → executes cell and returns `outputs`.\n  3. Use `mcp__colab-mcp__update_cell(cellId=..., content=...)`\
+    \ or `delete_cell(cellId=...)` to keep the notebook tidy.\n- **Background long-running training pattern (prevents 300s\
+    \ MCP timeouts!):**\n  - For ANY training job taking >90s, launch it detached via `subprocess.Popen([\"python3\", \"-u\"\
+    , \"/content/script.py\"], stdout=open(\"/content/train.log\",\"w\"), stderr=subprocess.STDOUT)` and record its PID in\
+    \ `/content/train.pid`.\n  - Poll in short `< 60s` `run_code_cell` checks (`ps -p $(cat /content/train.pid) || echo DONE;\
+    \ tail -n 30 /content/train.log`) until complete, then read measured JSON reports!\n- **Artifact upload:** Upload ONNX\
+    \ checkpoints, rendered PNG charts, and reports from Colab to private **`tokens/synapsegate-router-1m-v2`** under `v5/` via **`mcp__colab-mcp__colab_transfer_to_huggingface(remote_path=...,\
+    \ repo_id=\"tokens/synapsegate-router-1m-v2\", path_in_repo=\"v5/...\", repo_type=\"model\", private=True, commit_message=...)`**.\n\
+    - **Binary file rule:** NEVER stuff raw binary PNGs into UTF-8 `workspace_submit_patch`! Write `.py` chart-rendering scripts\
+    \ (`scripts/render_v5_charts.py`) + `.json` / `.md` / `.svg` into the workspace, render PNGs on Colab, upload PNGs to\
+    \ HF `v5/charts/`, and record exact HF paths + SHA256s in `reports/v5_hf_staging_manifest.json`.\n\n## 3. Locked `v4.0`\
+    \ Baseline Floors (Zero Regression Permitted!)\nEvery `v5` experiment MUST measure against these exact `v4.0` (`main@e957cf5`)\
+    \ numbers and **only promote changes that match or beat them**:\n- Clean real-outcome `ettin-68m` v4 fused (`247,022`\
+    \ rows, `LMArena55K` excluded, `test = 28,300`): **`ROC-AUC >= 0.8810`**, **`ECE_platt <= 0.0158`**, **CRC `3/3` PASS**\
+    \ (`α=0.01/0.03/0.05`).\n- `Wikit` 6-bench (`14,175`): **`AUC >= 0.8385`**, `ECE <= 0.0132`.\n- `RouterArena` OOD (`8,396`,\
+    \ eval-only): **`AUC >= 0.6439`** (`CS/IT >= 0.7557`, `Language >= 0.7618`, `Science >= 0.7146`).\n- `AutoBench Wave 3`\
+    \ OOD (`252`, eval-only): `v4` = **`0.5748 [0.5042, 0.6417]`** — **PRIMARY v5 TARGET: BEAT raw `len(prompt) = 0.6504`!**\n\
+    - Single-model frontier replay (`Wikit/RoutingCompendium-cost`):\n  - `RouterBench`: `CARROT 0.6932 @ 0.885` (`+0.90 pp,\
+    \ -14.5%` vs `Yi-34B-Chat`).\n  - `Sprout`: `Ensemble 0.8053 @ $0.245/M` (`+0.13 pp, -6.9%` vs `gpt-4o-mini`) / `CARROT\
+    \ 0.8258 @ $0.350/M`.\n  - `FusionBench` (`40` models, `20` `_think`): `CARROT 0.7149 @ $0.240/M` (`+3.12 pp` vs hull,\
+    \ `-73.4%` vs `$0.90/M`) / `Ensemble 0.7202 @ $0.420/M`.\n- ONNX parity (`32..512` tok): FP32 **`r = 1.00000`**, **PRIMARY\
+    \ v5 TARGET: QAT INT8 `r >= 0.99`, `top-1 >= 99%`** (replacing `v4` PTQ `r = 0.907–0.930`).\n- Pure-Rust Stage-0 (`#![forbid(unsafe_code)]`,\
+    \ edition `2024`): `B6_v3 p50 <= 60 µs`, `1.11e-16` parity, `4.19 MB` scan+Drain3 `<= 90 ms` p50, **`210/210` red-team**.\n\
+    \n## 4. Expanded Data, Features & Open-Weight Coverage Scope\n- **10-Dim Model Capability Profile Features (`skills_v5`):**\
+    \ `coding`, `reasoning`, `math`, `science`, `long_context`, `itops_sre`, `tool_use`, `multilingual_eu`, `instruction_following`,\
+    \ `safety_compliance`.\n- **Multi-Source Permissive Dataset Expansion (`build_v5_multisource_dataset.py`):** Wikit/RouterBench/Sprout/FusionBench/OpenSWETraces_3di\
+    \ + DevOps SFT + NL2SH-ALFA + AutoBench W3 (eval-only!) + live-verified permissive HF coding/science/ITOps/EU-multilingual\
+    \ routing datasets — strict fail-closed SPDX license filter (exclude CC-BY-NC / AGPL / MNPL / LMArena55K!) and Drain3\
+    \ template-disjoint splits.\n- **Full Dec 2026 Open-Weight Catalog (`>= 50` real models, `185+` OpenRouter candidates\
+    \ audited):** Qwen3/3.5/3.8/4, DeepSeek V4/V4.1 Flash/R1, Mistral Small 4/Large 4/5 Flash/Nano/Ministral/Devstral, Gemma\
+    \ 4/3, NVIDIA Nemotron 3/3.5, OpenAI gpt-oss 20B/120B, Z.ai GLM-4.7/5/5.1/5.3, Moonshot Kimi K2.5–K3.2, MiniMax M2.5–M4,\
+    \ Tencent HY4, Baidu ERNIE 5.5 Flash, IBM Granite 4.2, Microsoft Phi-4, Ai2 OLMo 3.1, SmolLM3, TNGTech, Meta Llama EU\
+    \ license check. Conservative SPDX rules (`Apache-2.0`/`MIT` only in `permissive_eu`; Llama/Codestral = `eu_blocked`;\
+    \ uncertain = `review_required`).\n- **Research Depth:** Verify `>= 13` NEW 2025–2026 arXiv papers (appended to 39 existing\
+    \ -> `>= 52` valid BibTeX entries) covering QAT INT8/outlier-free encoders, long-context multi-window routing, adaptive\
+    \ thinking budgets (ARES/TAB/RACE/MOSAIC), ZMQ KV-cache scheduling, and EU sovereign AI licensing.\n\n## 5. Recursive\
+    \ Enhancement Loop (Mandatory in Every Phase)\n1. **Read & Diagnose:** Read live `ykbytes/synapsegate@v5-openweight-recursive`\
+    \ files and `reports/*.json` via `github-hub get_file_contents`.\n2. **Hypothesize:** State a falsifiable metric delta\
+    \ vs `v4.0` floor.\n3. **Implement / Run:** Zero stubs (`rng.random()`, `torch.zeros`, `todo!()`, `unimplemented!()`,\
+    \ `NotImplementedError`, empty JSON `[]` stubs, or fake status markers = instant hard-fail).\n4. **Measure & Critique:**\
+    \ Record exact held-out test, OOD (`RouterArena`, `AutoBench W3`), and parity JSON. Log discarded/regressed hypotheses\
+    \ honestly in `reports/v5_recursive_changelog.json`!\n5. **Commit & Diff-Verify:** ONLY `ml-integrator` pushes ALL real\
+    \ files (`<= 8` files/call) to `ykbytes/synapsegate@v5-openweight-recursive`, then verifies with `get_commit(sha=...)`.\n\
+    6. **Hard Privacy & Safety:** Zero raw prompts in `AuditRecord` or `POST /admin/feedback`. Zero secrets/PATs/private IPs/internal\
+    \ cluster names/local `/home/` paths in `ykbytes/synapsegate`!\n"
+kind: ConfigMap
+metadata:
+  name: skills-synapsegate-rust-serving
+  namespace: kubesynapse-lab
