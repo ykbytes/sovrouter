@@ -17,21 +17,11 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  REQ[OpenAI-Compatible Request] --> AUTH[Admin / Tenant Auth & SSRF Check]
-  AUTH --> L1["L1: Unicode Canonicalizer<br/>(Tags, Bidi, Homoglyphs)"]
-  L1 --> L2["L2: MCP Tool Pinner<br/>(SHA-256 Schema Binding)"]
-  L2 --> L3a["L3a: Low-FPR Rules"]
-  L3a --> L3b["L3b: Guard v3 ONNX<br/>(SHA-256 Bound, Direct-Logit)"]
-  L3b --> ENC["Granite-107M-Multi FP32 ONNX<br/>(Rust ort, Level3 opt)"]
-  ENC --> HEAD["SovRouter v6 Head<br/>(Ridge + Residual MLP + Live Tariffs)"]
-  HEAD --> LLM[Selected Local / Open-Weight Model<br/>+ Token Budget]
-  LLM --> L4["L4: Bidirectional Egress Firewall<br/>(URL & Numeric Tamper Check)"]
-  L4 --> RES[Response]
-```
+![SovRouter v6 Zero-Unsafe Rust ONNX AI Gateway](docs/assets/sovrouter_architecture.png)
 
 ## Verified SovRouter v6 Results (`reports_v6/`)
+
+![SovRouter v6 Routing Savings and Gains Over Fixed Baselines](docs/assets/sovrouter_v6_savings_and_gains.png)
 
 Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, ambiguous/non-positive prices excluded), with UCB-guarded budget selection tuned **strictly on validation** and evaluated once on test against the **best feasible fixed 2-arm mixture** via **10,000-sample paired bootstrap 95% CIs**.
 
@@ -46,6 +36,8 @@ Every pool is evaluated on strict, de-leaked splits (`0` cross-task overlap, amb
 | `domain_6class_v6` (`4,804` clean train) | 6 operational domains | — | **`93.29%` acc** | **`92.78%` F1** | Zero cross-task leakage | `64/64` | `3.01e-7` (`prob`) | — |
 
 ### 2. External Transfer, Action-Space Decomposition, and Cold-Start Audits
+
+![RouterArena Zero-Shot Live-Tariff Transfer](docs/assets/sovrouter_routerarena_transfer.png)
 
 - **RouterArena Zero-Shot Live-Tariff Transfer (`6,402` zero-overlap queries, `reports_v6/router_v6_routerarena.json`):** Decoupling expected output token prediction from live per-token tariffs eliminated the v5 pricing-shift collapse (`0.6602 @ $0.1034/1k` baked stale R2 tariff → **`0.6769 @ $0.0700/1k`** live frugal tariff, `-32.3%` cheaper and statistically tied with `always_235b` `0.6793`, `Δ = -0.24 pp`, 95% CI `[-0.74, +0.25] pp`).
 - **BULLPEN 300-Probe Cold-Start (`reports_v6/router_v6_routerarena_bullpen.json`):** 300 probe rows immediately identified and dropped the dominated `80B` arm (`0` queries routed to `80B`), achieving `3.28%` lower spend than `always_235b`.
