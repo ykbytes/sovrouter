@@ -137,6 +137,7 @@ async fn live_e2e_security_admin_ssrf_compaction_sse_and_metrics() {
             output_usd_per_1m: 0.45,
             license: "Apache-2.0".into(),
             probe_quality: Some(0.82),
+            artifact_model_id: None,
             api_key_env: None,
             enabled: true,
         }],
@@ -379,4 +380,81 @@ async fn live_e2e_security_admin_ssrf_compaction_sse_and_metrics() {
     assert!(metrics_txt.contains("sovrouter_requests_total"));
     assert!(metrics_txt.contains("sovrouter_shield_decisions_total"));
     assert!(!metrics_txt.contains("jev_"));
+}
+
+#[test]
+fn join_upstream_url_deduplicates_v1_prefix() {
+    assert_eq!(
+        sovrouter_proxy::join_upstream_url("http://127.0.0.1:8000", "/v1/chat/completions"),
+        "http://127.0.0.1:8000/v1/chat/completions"
+    );
+    assert_eq!(
+        sovrouter_proxy::join_upstream_url("https://openrouter.ai/api/v1", "/v1/chat/completions"),
+        "https://openrouter.ai/api/v1/chat/completions"
+    );
+    assert_eq!(
+        sovrouter_proxy::join_upstream_url("https://openrouter.ai/api/v1/", "/v1/chat/completions"),
+        "https://openrouter.ai/api/v1/chat/completions"
+    );
+    assert_eq!(
+        sovrouter_proxy::join_upstream_url(
+            "https://opencode.ai/inference/openai/v1",
+            "/v1/chat/completions"
+        ),
+        "https://opencode.ai/inference/openai/v1/chat/completions"
+    );
+    assert_eq!(
+        sovrouter_proxy::join_upstream_url("https://opencode.ai/zen/v1", "/v1/models"),
+        "https://opencode.ai/zen/v1/models"
+    );
+}
+
+#[tokio::test]
+async fn openrouter_style_v1_upstream_does_not_double_path_and_accepts_artifact_alias() {
+    let st = Arc::new(MockUpstreamState::default());
+    let app = Router::new()
+        .route("/api/v1/chat/completions", post(mock_chat))
+        .with_state(Arc::clone(&st));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    let base = format!("http://{addr}/api/v1");
+    let cfg = ProxyConfig {
+        default_upstream_url: base.clone(),
+        default_model_id: "anthropic/claude-opus-4.8".into(),
+        models: vec![ModelProfile {
+            id: "anthropic/claude-opus-4.8".into(),
+            upstream_model: Some("anthropic/claude-opus-4.8".into()),
+            upstream_url: base,
+            replica_urls: vec![],
+            provider: ProviderKind::OpenRouter,
+            thinking_style: ThinkingStyle::None,
+            context_window: 1_000_000,
+            supports_tools: true,
+            input_usd_per_1m: 5.0,
+            output_usd_per_1m: 25.0,
+            license: "proprietary".into(),
+            probe_quality: Some(0.95),
+            artifact_model_id: Some("opus-4-8".into()),
+            api_key_env: None,
+            enabled: true,
+        }],
+        ..Default::default()
+    };
+    let proxy = spawn_proxy(cfg).await;
+    let client = reqwest::Client::new();
+    let r = client
+        .post(format!("{proxy}/v1/chat/completions"))
+        .json(&json!({
+            "model": "auto",
+            "messages": [{"role": "user", "content": "Hello"}]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+    let body: Value = r.json().await.unwrap();
+    assert_eq!(body["model"], "anthropic/claude-opus-4.8");
 }

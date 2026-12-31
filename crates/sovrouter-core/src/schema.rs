@@ -13,6 +13,7 @@ pub enum ProviderKind {
     Sglang,
     OpenAi,
     OpenRouter,
+    OpenCode,
     Custom,
 }
 
@@ -90,6 +91,10 @@ pub struct ModelProfile {
     /// Optional empirical capability baseline (e.g. from BULLPEN probe or validation split).
     #[serde(default)]
     pub probe_quality: Option<f64>,
+    /// Optional model ID alias matching a trained CARROT artifact head (e.g. map OpenRouter's
+    /// `anthropic/claude-opus-4.8` to `wmo_routerbench_9`'s `opus-4-8` head without retraining).
+    #[serde(default)]
+    pub artifact_model_id: Option<String>,
     /// Optional environment variable name holding this model's upstream bearer API key.
     /// Prevents leaking one provider's client `Authorization` token to another provider on failover.
     #[serde(default)]

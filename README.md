@@ -73,6 +73,25 @@ hf download tokens/sovrouter --local-dir models_v6
 SOVROUTER_CONFIG=examples/proxy_config_openweight_vllm.json ./target/release/sovrouter-proxy
 ```
 
+## Run on Your Laptop Behind OpenCode (OpenRouter + OpenCode Models)
+
+No GPU required (**measured `1,422 MB` RSS RAM** with both FP32 ONNX models loaded; **`6.85 ms` route / `22 ms` shield** on short prompts, `~78 ms` p50 on mixed/long fixtures on AMD Ryzen 5 5600H CPU). Full guide: [`docs/laptop-opencode-guide.md`](docs/laptop-opencode-guide.md).
+
+```bash
+# 1. Install models, OpenRouter/OpenCode preset config, and dual V2/V1 OpenCode plugin
+./scripts/laptop/install-laptop.sh --preset hybrid --guard v4 --wire-opencode
+
+# 2. Add keys to ~/.config/sovrouter/env (or use --preset free for $0/$0 models)
+#    OPENROUTER_API_KEY=...
+#    OPENCODE_API_KEY=...
+
+# 3. Start proxy on 127.0.0.1:8787 & run smoke check
+./scripts/laptop/run-laptop.sh --daemon
+./scripts/laptop/run-laptop.sh --check
+```
+
+Select **`sovrouter/auto`** in OpenCode to route automatically across OpenRouter & OpenCode models with live MCPShield protection.
+
 ## Honest Limitations & Disclosures
 
 - **Small-N matched-spend routing (`CodeRouterBench ood176`, `n = 176`):** On 5-fold nested CV (`112` inner train rows per fold), `gpt-5.4` (`64.20% @ $18.27`) strongly dominates all cheaper arms (`19.9%–33.0%`). Unregularized multi-arm routing overfits (`35.23%`), confirming that production gateways should fall back to `m_ref` when labeled pool size is `< 500`.

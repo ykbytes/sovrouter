@@ -270,22 +270,28 @@ impl McpShieldGuardV2 {
         out
     }
 
-    /// Legacy artifacts bind the encoder using known runtime outputs.
+    /// Cryptographically binds the encoder & tokenizer via SHA-256 when present, then spot-checks
+    /// runtime parity fixtures (first 2 rows once SHA-256 matches for fast proxy startup, all rows
+    /// for legacy unsigned artifacts). `sovrouter-cli parity` always verifies every row.
     pub fn verify_encoder(&self, encoder: &OnnxEncoder) -> Result<(), EncoderError> {
-        match (&self.encoder_sha256, &self.tokenizer_sha256) {
+        let sha_verified = match (&self.encoder_sha256, &self.tokenizer_sha256) {
             (Some(onnx), Some(tokenizer))
-                if onnx == &encoder.onnx_sha256 && tokenizer == &encoder.tokenizer_sha256 => {}
-            (None, None) => {}
+                if onnx == &encoder.onnx_sha256 && tokenizer == &encoder.tokenizer_sha256 =>
+            {
+                true
+            }
+            (None, None) => false,
             _ => {
                 return Err(EncoderError::Artifact(
                     "guard encoder or tokenizer SHA-256 does not match the artifact".into(),
                 ));
             }
-        }
+        };
         if self.parity_fixture.is_empty() {
             return Err(EncoderError::Artifact("guard encoder verification requires parity fixtures".into()));
         }
-        for row in &self.parity_fixture {
+        let check_limit = if sha_verified { 2 } else { self.parity_fixture.len() };
+        for row in self.parity_fixture.iter().take(check_limit) {
             let prediction = self.inspect(&row.text, Some(encoder))?;
             let logit = prediction.mlp_logit.unwrap_or(f64::NAN);
             if !logit.is_finite()

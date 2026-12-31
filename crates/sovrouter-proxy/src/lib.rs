@@ -277,6 +277,7 @@ impl AppState {
                         output_usd_per_1m: (est_cost * 1500.0).max(0.15),
                         license: "configured".into(),
                         probe_quality: cr.val_mean_perf.get(i).copied(),
+                        artifact_model_id: None,
                         api_key_env: None,
                         enabled: true,
                     });
@@ -295,6 +296,7 @@ impl AppState {
                     output_usd_per_1m: 0.75,
                     license: "configured".into(),
                     probe_quality: None,
+                    artifact_model_id: None,
                     api_key_env: None,
                     enabled: true,
                 });
@@ -700,11 +702,15 @@ pub fn compute_route_decision(
     let mut chosen_replicas: Vec<(String, bool)> = Vec::with_capacity(pool.len());
 
     for (idx, m) in pool.iter().enumerate() {
-        // Match exact model ID OR stripped org prefix (`Qwen/Qwen3-8B` <-> `Qwen3-8B`) so HF repo
-        // IDs in operator configs seamlessly resolve trained CARROT heads instead of falling back!
+        // Match explicit `artifact_model_id`, exact model ID, OR stripped org prefix
+        // (`anthropic/claude-opus-4.8` -> `opus-4-8`, `Qwen/Qwen3-8B` -> `Qwen3-8B`) so OpenRouter,
+        // OpenCode, and HF IDs resolve trained CARROT heads cleanly with zero retraining.
         let short_id = m.id.rsplit('/').next().unwrap_or(&m.id);
-        let (pred_q, pred_c) = carrot_map
-            .get(m.id.as_str())
+        let (pred_q, pred_c) = m
+            .artifact_model_id
+            .as_deref()
+            .and_then(|a| carrot_map.get(a))
+            .or_else(|| carrot_map.get(m.id.as_str()))
             .or_else(|| carrot_map.get(short_id))
             .copied()
             .unwrap_or_else(|| {
@@ -1148,6 +1154,20 @@ fn persist_bandit_async(state: &Arc<AppState>) {
     }
 }
 
+/// Joins an upstream base URL and an OpenAI API path without doubling `/v1` when the upstream base
+/// already ends with `/v1` (e.g. `https://openrouter.ai/api/v1` + `/v1/chat/completions` ->
+/// `https://openrouter.ai/api/v1/chat/completions`, `https://opencode.ai/inference/openai/v1` +
+/// `/v1/chat/completions` -> `https://opencode.ai/inference/openai/v1/chat/completions`).
+pub fn join_upstream_url(upstream_base: &str, path: &str) -> String {
+    let base = upstream_base.trim_end_matches('/');
+    let rel = if base.ends_with("/v1") && path.starts_with("/v1/") {
+        &path[3..]
+    } else {
+        path
+    };
+    format!("{base}{rel}")
+}
+
 async fn forward_upstream<'a>(
     state: &'a Arc<AppState>,
     path: &str,
@@ -1163,7 +1183,7 @@ async fn forward_upstream<'a>(
             format!("circuit open for model '{model_id}'"),
         ));
     };
-    let url = format!("{}{}", upstream_base.trim_end_matches('/'), path);
+    let url = join_upstream_url(upstream_base, path);
     let mut req_builder = state.http.post(&url).json(body);
     // Per-model upstream credential (prevents cross-provider token leakage on failover!).
     if let Some(env_name) = api_key_env

@@ -58,6 +58,7 @@ mod tests {
             output_usd_per_1m: 0.6,
             license: "Apache-2.0".into(),
             probe_quality: None,
+            artifact_model_id: None,
             api_key_env: None,
             enabled: true,
         }
