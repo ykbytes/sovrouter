@@ -48,17 +48,17 @@ impl CanonicalResult {
     }
 }
 
-fn is_tag_char(ch: char) -> bool {
+pub(crate) fn is_tag_char(ch: char) -> bool {
     let cp = ch as u32;
     (0xE0000..=0xE007F).contains(&cp)
 }
 
-fn is_bidi_char(ch: char) -> bool {
+pub(crate) fn is_bidi_char(ch: char) -> bool {
     let cp = ch as u32;
     (0x202A..=0x202E).contains(&cp) || (0x2066..=0x2069).contains(&cp) || cp == 0x061C
 }
 
-fn is_zero_width_char(ch: char) -> bool {
+pub(crate) fn is_zero_width_char(ch: char) -> bool {
     let cp = ch as u32;
     (0x200B..=0x200F).contains(&cp)
         || (0x2060..=0x2064).contains(&cp)
@@ -68,7 +68,7 @@ fn is_zero_width_char(ch: char) -> bool {
         || (0xE0100..=0xE01EF).contains(&cp) // variation selectors supplement (emoji smuggling)
 }
 
-fn map_confusable(ch: char) -> char {
+pub(crate) fn map_confusable(ch: char) -> char {
     match ch {
         '\u{0430}' | '\u{03b1}' => 'a',
         '\u{0435}' | '\u{03b5}' => 'e',

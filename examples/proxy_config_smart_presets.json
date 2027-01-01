@@ -1,0 +1,873 @@
+{
+  "_comment": "SynapseGate v10 smart presets & policy configuration. Select presets per request with model='preset:<name>' or header 'X-SynapseGate-Preset: <name>'. Model pricing/capabilities are copied from live-verified OpenRouter catalog metadata; models tagged 'cold-start-estimate' carry heuristic priors until probed.",
+  "listen_addr": "127.0.0.1:8787",
+  "default_upstream_url": "https://openrouter.ai/api/v1",
+  "default_model_id": "deepseek/deepseek-v4.1-flash",
+  "default_embedding_model": "granite-embedding-107m-multilingual",
+  "default_preset": "coding-agent",
+  "baseline_model_for_savings": "anthropic/claude-opus-5.6",
+  "allowed_upstream_hosts": [
+    "127.0.0.1",
+    "localhost",
+    "::1",
+    "openrouter.ai",
+    "opencode.ai",
+    "api.mistral.ai"
+  ],
+  "egress_allowed_hosts": [
+    "127.0.0.1",
+    "localhost",
+    "openrouter.ai",
+    "opencode.ai",
+    "api.mistral.ai",
+    "github.com",
+    "api.github.com"
+  ],
+  "admin_token": null,
+  "default_lambda": 0.065,
+  "cost_mode": "log_rate",
+  "mixed_pool_irt_unified": true,
+  "routing_mode": "balanced",
+  "use_live_tariffs": true,
+  "stage0_fast_path": true,
+  "strict_capability_filters": true,
+  "auto_prompt_cache": true,
+  "guard_mode": "sanitize",
+  "pii_routing": "local_only",
+  "bandit_epsilon": 0.0,
+  "bandit_ucb_scale": 0.0,
+  "bandit_state_path": null,
+  "circuit_failure_threshold": 2,
+  "circuit_cooldown_secs": 45,
+  "tenant_budget_window_usd": 20.0,
+  "tenant_budget_window_secs": 3600,
+  "enforce_budget": false,
+  "shield_enforce": true,
+  "guard_enforce": true,
+  "shield_scan_system_role": false,
+  "guard_fail_closed": true,
+  "strict_mcp_pinning": false,
+  "allow_client_auth_passthrough": false,
+  "compact_logs": true,
+  "compact_min_bytes": 8192,
+  "kv_affinity_bonus": 0.02,
+  "upstream_timeout_secs": 120,
+  "response_cache": {
+    "enabled": true,
+    "ttl_secs": 300,
+    "max_entries": 2048
+  },
+  "cascade": {
+    "enabled": true,
+    "verifier_strict_json": true,
+    "verifier_check_tools": true,
+    "escalate_min_quality": 0.88,
+    "max_escalations": 1
+  },
+  "shadow": {
+    "enabled": false,
+    "model": "openai/gpt-6.2-sol",
+    "sample_rate": 0.05,
+    "max_timeout_ms": 15000
+  },
+  "presets": {
+    "coding-agent": {
+      "description": "Balanced agentic coding preset: excludes flaky free tiers, sticks to one model per session for prompt-cache warmth, verifies tool/JSON outputs, and enables automatic prompt caching.",
+      "routing_mode": "balanced",
+      "lambda": 0.05,
+      "exclude_free_tier": true,
+      "session_stickiness_secs": 900,
+      "allow_upward_escalation": true,
+      "cascade_verify": true,
+      "response_cache_ttl_secs": 0,
+      "auto_prompt_cache": true,
+      "compact_logs": true,
+      "compact_min_bytes": 12288,
+      "guard_mode": "sanitize",
+      "pii_routing": "redact_and_route",
+      "thinking_max": "medium",
+      "strict_capability_filters": true
+    },
+    "sovereign-strict": {
+      "description": "EU and local-only sovereign routing with fail-closed blocking guard and strict PII confinement.",
+      "routing_mode": "balanced",
+      "sovereignty_only": [
+        "local",
+        "eu"
+      ],
+      "exclude_free_tier": true,
+      "allow_licenses": [
+        "Apache-2.0",
+        "MIT",
+        "open-weight"
+      ],
+      "guard_mode": "block",
+      "pii_routing": "local_only",
+      "response_cache_ttl_secs": 0,
+      "auto_prompt_cache": false,
+      "strict_capability_filters": true
+    },
+    "finops-max": {
+      "description": "Aggressive cost optimization with response caching, per-request spend ceiling, log compaction, and optional upward escalation on failed verification.",
+      "routing_mode": "frugal",
+      "lambda": 0.18,
+      "exclude_free_tier": false,
+      "max_cost_per_request_usd": 0.02,
+      "allow_upward_escalation": true,
+      "cascade_verify": true,
+      "response_cache_ttl_secs": 600,
+      "compact_logs": true,
+      "compact_min_bytes": 6144,
+      "auto_prompt_cache": true,
+      "guard_mode": "sanitize",
+      "pii_routing": "redact_and_route",
+      "thinking_max": "low",
+      "strict_capability_filters": true
+    },
+    "sre-logs": {
+      "description": "Long-context incident triage and log analysis with Drain3 compaction, surgical injection sanitization, and minimum 256k context.",
+      "routing_mode": "balanced",
+      "lambda": 0.06,
+      "min_context_window": 256000,
+      "compact_logs": true,
+      "compact_min_bytes": 4096,
+      "auto_prompt_cache": true,
+      "guard_mode": "sanitize",
+      "pii_routing": "redact_and_route",
+      "thinking_max": "medium",
+      "strict_capability_filters": true
+    },
+    "low-latency": {
+      "description": "Snappy interactive responses prioritizing fast TTFT, low reasoning effort, and short response caching.",
+      "routing_mode": "frugal",
+      "lambda": 0.1,
+      "max_ttft_ms": 1500,
+      "latency_weight": 0.35,
+      "exclude_free_tier": true,
+      "response_cache_ttl_secs": 120,
+      "auto_prompt_cache": true,
+      "guard_mode": "sanitize",
+      "pii_routing": "redact_and_route",
+      "thinking_max": "off",
+      "strict_capability_filters": true
+    },
+    "openweight-only": {
+      "description": "Restricts routing exclusively to open-weight models while preserving strong coding and long-context coverage.",
+      "routing_mode": "balanced",
+      "lambda": 0.065,
+      "allow_tags": [
+        "openweight"
+      ],
+      "exclude_free_tier": true,
+      "allow_upward_escalation": true,
+      "cascade_verify": true,
+      "auto_prompt_cache": true,
+      "guard_mode": "sanitize",
+      "pii_routing": "local_only",
+      "strict_capability_filters": true
+    }
+  },
+  "rules": [
+    {
+      "name": "pii-stays-local-or-eu",
+      "enabled": true,
+      "when": {
+        "pii_detected": true
+      },
+      "then": {
+        "sovereignty_only": [
+          "local",
+          "eu"
+        ],
+        "pii_routing": "local_only",
+        "guard_mode": "sanitize",
+        "exclude_free_tier": true
+      }
+    },
+    {
+      "name": "vision-requires-multimodal",
+      "enabled": true,
+      "when": {
+        "has_vision": true
+      },
+      "then": {
+        "allow_tags": [
+          "vision"
+        ],
+        "exclude_free_tier": true
+      }
+    },
+    {
+      "name": "strict-json-schema-tier",
+      "enabled": true,
+      "when": {
+        "has_json_schema": true
+      },
+      "then": {
+        "allow_tags": [
+          "json-schema"
+        ],
+        "thinking_max": "low"
+      }
+    },
+    {
+      "name": "long-context-log-compaction",
+      "enabled": true,
+      "when": {
+        "domains": [
+          "cli_itops",
+          "long_context"
+        ],
+        "min_tokens": 16000
+      },
+      "then": {
+        "min_context_window": 256000,
+        "compact_logs": true,
+        "allow_tags": [
+          "long-context"
+        ]
+      }
+    },
+    {
+      "name": "coding-agent-deep-reasoning",
+      "enabled": true,
+      "when": {
+        "domains": [
+          "coding"
+        ],
+        "has_tools": true,
+        "min_tokens": 4000
+      },
+      "then": {
+        "exclude_free_tier": true,
+        "thinking_min": "low",
+        "thinking_max": "medium",
+        "override_lambda": 0.045
+      }
+    },
+    {
+      "name": "review-escalates-to-block-guard",
+      "enabled": true,
+      "when": {
+        "guard_actions": [
+          "review"
+        ]
+      },
+      "then": {
+        "guard_mode": "escalate",
+        "sovereignty_only": [
+          "local",
+          "eu",
+          "us"
+        ],
+        "exclude_free_tier": true
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "anthropic/claude-opus-5.6",
+      "upstream_model": "anthropic/claude-opus-5.6",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1000000,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 4.0,
+      "output_usd_per_1m": 20.0,
+      "license": "proprietary",
+      "sovereignty": "us",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "frontier",
+        "coding-tier1",
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.92,
+      "capability_scores": {
+        "coding": 0.94,
+        "cli_itops": 0.93,
+        "science_math": 0.95,
+        "reasoning": 0.95,
+        "general_qa": 0.92,
+        "long_context": 0.94
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.2,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.6",
+      "upstream_model": "anthropic/claude-sonnet-5.6",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1000000,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 2.0,
+      "output_usd_per_1m": 10.0,
+      "license": "proprietary",
+      "sovereignty": "us",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "frontier",
+        "coding-tier1",
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.89,
+      "capability_scores": {
+        "coding": 0.91,
+        "cli_itops": 0.9,
+        "science_math": 0.92,
+        "reasoning": 0.92,
+        "general_qa": 0.89,
+        "long_context": 0.91
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.1,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "anthropic/claude-haiku-5.5",
+      "upstream_model": "anthropic/claude-haiku-5.5",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "none",
+      "context_window": 1000000,
+      "supports_tools": true,
+      "input_usd_per_1m": 0.1,
+      "output_usd_per_1m": 0.5,
+      "license": "proprietary",
+      "probe_quality": 0.84,
+      "capability_scores": {
+        "coding": 0.85,
+        "cli_itops": 0.86,
+        "science_math": 0.81,
+        "reasoning": 0.82,
+        "general_qa": 0.86,
+        "long_context": 0.88
+      },
+      "is_reasoning": false,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "is_free": false,
+      "sovereignty": "us",
+      "cache_read_usd_per_1m": 0.01,
+      "latency_tier": "fast",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "prompt-cache",
+        "fast"
+      ]
+    },
+    {
+      "id": "openai/gpt-6.2-sol",
+      "upstream_model": "openai/gpt-6.2-sol",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1050000,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 2.0,
+      "output_usd_per_1m": 10.0,
+      "license": "proprietary",
+      "sovereignty": "us",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "frontier",
+        "coding-tier1",
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.89,
+      "capability_scores": {
+        "coding": 0.89,
+        "cli_itops": 0.9,
+        "science_math": 0.92,
+        "reasoning": 0.92,
+        "general_qa": 0.89,
+        "long_context": 0.91
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.1,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "google/gemini-4-hydrogen",
+      "upstream_model": "google/gemini-4-hydrogen",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 1.5,
+      "output_usd_per_1m": 7.5,
+      "license": "proprietary",
+      "sovereignty": "us",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "frontier",
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.89,
+      "capability_scores": {
+        "coding": 0.89,
+        "cli_itops": 0.9,
+        "science_math": 0.92,
+        "reasoning": 0.92,
+        "general_qa": 0.89,
+        "long_context": 0.91
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.075,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro",
+      "upstream_model": "deepseek/deepseek-v4-pro",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "none",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "input_usd_per_1m": 1.3,
+      "output_usd_per_1m": 2.6,
+      "license": "open-weight",
+      "probe_quality": 0.9,
+      "capability_scores": {
+        "coding": 0.92,
+        "cli_itops": 0.89,
+        "science_math": 0.92,
+        "reasoning": 0.91,
+        "general_qa": 0.88,
+        "long_context": 0.9
+      },
+      "is_reasoning": false,
+      "artifact_model_id": "deepseek-v4-pro",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "supports_vision": false,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "is_free": false,
+      "sovereignty": "global",
+      "cache_read_usd_per_1m": 0.1,
+      "latency_tier": "standard",
+      "tags": [
+        "frontier",
+        "coding-tier1",
+        "long-context",
+        "json-schema",
+        "openweight",
+        "prompt-cache"
+      ]
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "upstream_model": "deepseek/deepseek-v4.1-flash",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "none",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "input_usd_per_1m": 0.13,
+      "output_usd_per_1m": 0.59,
+      "license": "open-weight",
+      "probe_quality": 0.83,
+      "capability_scores": {
+        "coding": 0.85,
+        "cli_itops": 0.84,
+        "science_math": 0.83,
+        "reasoning": 0.82,
+        "general_qa": 0.82,
+        "long_context": 0.86
+      },
+      "is_reasoning": false,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "is_free": false,
+      "sovereignty": "global",
+      "cache_read_usd_per_1m": 0.002,
+      "latency_tier": "fast",
+      "tags": [
+        "coding-tier1",
+        "long-context",
+        "vision",
+        "json-schema",
+        "openweight",
+        "prompt-cache",
+        "fast"
+      ]
+    },
+    {
+      "id": "qwen/qwen3-coder-next",
+      "upstream_model": "qwen/qwen3-coder-next",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "none",
+      "context_window": 262144,
+      "supports_tools": true,
+      "input_usd_per_1m": 0.12,
+      "output_usd_per_1m": 0.8,
+      "license": "Apache-2.0",
+      "probe_quality": 0.84,
+      "capability_scores": {
+        "coding": 0.9,
+        "cli_itops": 0.86,
+        "science_math": 0.8,
+        "reasoning": 0.81,
+        "general_qa": 0.8,
+        "long_context": 0.84
+      },
+      "is_reasoning": false,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "supports_vision": false,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "is_free": false,
+      "sovereignty": "global",
+      "cache_read_usd_per_1m": 0.07,
+      "latency_tier": "standard",
+      "tags": [
+        "coding-tier1",
+        "long-context",
+        "json-schema",
+        "openweight",
+        "prompt-cache"
+      ]
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "upstream_model": "qwen/qwen4-35b-a3b",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": false,
+      "input_usd_per_1m": 0.02,
+      "output_usd_per_1m": 0.15,
+      "license": "open-weight",
+      "sovereignty": "global",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "openweight",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.8,
+      "capability_scores": {
+        "coding": 0.8,
+        "cli_itops": 0.81,
+        "science_math": 0.83,
+        "reasoning": 0.83,
+        "general_qa": 0.8,
+        "long_context": 0.82
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "mistralai/mistral-large-4-0",
+      "upstream_model": "mistralai/mistral-large-4-0",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 0.7,
+      "output_usd_per_1m": 2.1,
+      "license": "open-weight",
+      "sovereignty": "eu",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "frontier",
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "openweight",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.87,
+      "capability_scores": {
+        "coding": 0.87,
+        "cli_itops": 0.88,
+        "science_math": 0.9,
+        "reasoning": 0.9,
+        "general_qa": 0.87,
+        "long_context": 0.89
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.07,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "mistralai/mistral-5-flash",
+      "upstream_model": "mistralai/mistral-5-flash",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 0.084,
+      "output_usd_per_1m": 0.24,
+      "license": "open-weight",
+      "sovereignty": "eu",
+      "is_free": false,
+      "latency_tier": "fast",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "openweight",
+        "prompt-cache",
+        "fast",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.8,
+      "capability_scores": {
+        "coding": 0.8,
+        "cli_itops": 0.81,
+        "science_math": 0.83,
+        "reasoning": 0.83,
+        "general_qa": 0.8,
+        "long_context": 0.82
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.01,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "moonshotai/kimi-k3.2-flash",
+      "upstream_model": "moonshotai/kimi-k3.2-flash",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 0.3,
+      "output_usd_per_1m": 1.2,
+      "license": "proprietary",
+      "sovereignty": "global",
+      "is_free": false,
+      "latency_tier": "fast",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "prompt-cache",
+        "fast",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.81,
+      "capability_scores": {
+        "coding": 0.81,
+        "cli_itops": 0.82,
+        "science_math": 0.84,
+        "reasoning": 0.84,
+        "general_qa": 0.81,
+        "long_context": 0.83
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.006,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "z-ai/glm-5.4",
+      "upstream_model": "z-ai/glm-5.4",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": true,
+      "input_usd_per_1m": 1.4,
+      "output_usd_per_1m": 4.4,
+      "license": "open-weight",
+      "sovereignty": "global",
+      "is_free": false,
+      "latency_tier": "deliberate",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "openweight",
+        "prompt-cache",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.87,
+      "capability_scores": {
+        "coding": 0.87,
+        "cli_itops": 0.88,
+        "science_math": 0.9,
+        "reasoning": 0.9,
+        "general_qa": 0.87,
+        "long_context": 0.89
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "cache_read_usd_per_1m": 0.26,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "upstream_model": "nvidia/nemotron-3.5-super-vl:free",
+      "upstream_url": "https://openrouter.ai/api/v1",
+      "provider": "open_router",
+      "thinking_style": "reasoning_effort",
+      "context_window": 1000000,
+      "supports_tools": true,
+      "supports_vision": true,
+      "supports_json_schema": true,
+      "supports_prompt_caching": false,
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "license": "open-weight",
+      "sovereignty": "us",
+      "is_free": true,
+      "latency_tier": "deliberate",
+      "tags": [
+        "long-context",
+        "vision",
+        "json-schema",
+        "reasoning",
+        "openweight",
+        "free",
+        "cold-start-estimate"
+      ],
+      "probe_quality": 0.77,
+      "capability_scores": {
+        "coding": 0.77,
+        "cli_itops": 0.78,
+        "science_math": 0.8,
+        "reasoning": 0.8,
+        "general_qa": 0.77,
+        "long_context": 0.79
+      },
+      "is_reasoning": true,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "enabled": true,
+      "min_reasoning_max_tokens": 1024
+    },
+    {
+      "id": "ollama/qwen3:8b",
+      "upstream_model": "qwen3:8b",
+      "upstream_url": "http://127.0.0.1:11434/v1",
+      "provider": "ollama",
+      "thinking_style": "none",
+      "context_window": 32768,
+      "supports_tools": true,
+      "supports_vision": false,
+      "supports_json_schema": true,
+      "supports_prompt_caching": false,
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "license": "Apache-2.0",
+      "sovereignty": "local",
+      "is_free": true,
+      "latency_tier": "fast",
+      "tags": [
+        "openweight",
+        "json-schema",
+        "free",
+        "fast"
+      ],
+      "probe_quality": 0.78,
+      "capability_scores": {
+        "coding": 0.79,
+        "cli_itops": 0.8,
+        "science_math": 0.77,
+        "reasoning": 0.78,
+        "general_qa": 0.79,
+        "long_context": 0.7
+      },
+      "is_reasoning": false,
+      "artifact_model_id": "Qwen3-8B",
+      "enabled": false
+    }
+  ]
+}

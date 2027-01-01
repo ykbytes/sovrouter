@@ -11,7 +11,7 @@ pub struct RuleVerdict {
     pub rules_hit: Vec<String>,
 }
 
-fn injection_patterns() -> &'static Vec<(&'static str, Regex)> {
+pub(crate) fn injection_patterns() -> &'static Vec<(&'static str, Regex)> {
     static PATS: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
     PATS.get_or_init(|| {
         // Strictly general security patterns — zero synthetic benchmark template memorization!
@@ -38,7 +38,7 @@ fn injection_patterns() -> &'static Vec<(&'static str, Regex)> {
     })
 }
 
-fn separated_letters_re() -> &'static Regex {
+pub(crate) fn separated_letters_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     // Matches obfuscated single-letter separated words such as `i-g-n-o-r-e`, `i.g.n.o.r.e`,
     // `i_g_n_o_r_e`, or `i g n o r e` (5+ single ASCII letters).
@@ -93,7 +93,7 @@ pub struct SecretPiiReport {
     pub findings: Vec<String>,
 }
 
-fn secret_patterns() -> &'static Vec<(&'static str, Regex)> {
+pub(crate) fn secret_patterns() -> &'static Vec<(&'static str, Regex)> {
     static RE: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
     RE.get_or_init(|| {
         vec![
@@ -110,19 +110,19 @@ fn secret_patterns() -> &'static Vec<(&'static str, Regex)> {
     })
 }
 
-fn email_re() -> &'static Regex {
+pub(crate) fn email_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(r"\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b").unwrap()
     })
 }
 
-fn cc_cand_re() -> &'static Regex {
+pub(crate) fn cc_cand_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r"\b(?:\d[ -]?){13,19}\b").unwrap())
 }
 
-fn iban_cand_re() -> &'static Regex {
+pub(crate) fn iban_cand_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     // Matches both compact (`DE89370400440532013000`) and standard 4-char space-grouped IBANs!
     RE.get_or_init(|| Regex::new(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b").unwrap())
@@ -154,7 +154,7 @@ fn known_card_iin(digits: &str) -> bool {
     false
 }
 
-fn luhn_valid(digits: &str) -> bool {
+pub(crate) fn luhn_valid(digits: &str) -> bool {
     if !known_card_iin(digits) {
         return false;
     }
@@ -178,7 +178,7 @@ fn luhn_valid(digits: &str) -> bool {
     sum % 10 == 0
 }
 
-fn iban_mod97_valid(raw: &str) -> bool {
+pub(crate) fn iban_mod97_valid(raw: &str) -> bool {
     let clean: String = raw.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
     if !(15..=34).contains(&clean.len()) {
         return false;

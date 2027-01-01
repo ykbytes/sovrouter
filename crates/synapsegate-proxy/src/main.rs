@@ -91,7 +91,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         && !path.trim().is_empty()
     {
         let raw = std::fs::read_to_string(&path)?;
-        serde_json::from_str::<ProxyConfig>(&raw)?
+        let mut parsed = serde_json::from_str::<ProxyConfig>(&raw)?;
+        parsed.config_path = Some(std::path::PathBuf::from(&path));
+        parsed
     } else {
         ProxyConfig::default()
     };

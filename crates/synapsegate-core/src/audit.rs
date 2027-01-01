@@ -90,6 +90,26 @@ pub struct AuditEntry {
     pub propensity: f64,
     pub estimated_cost_usd: f64,
     pub latency_ms: f64,
+    #[serde(default)]
+    pub request_id: String,
+    #[serde(default)]
+    pub preset: Option<String>,
+    #[serde(default)]
+    pub rule_matched: Option<String>,
+    #[serde(default)]
+    pub thinking_mode: Option<String>,
+    #[serde(default)]
+    pub saved_usd: f64,
+    #[serde(default)]
+    pub ttft_ms: Option<f64>,
+    #[serde(default)]
+    pub cache_hit: bool,
+    #[serde(default)]
+    pub escalated: bool,
+    #[serde(default)]
+    pub guard_mode: Option<String>,
+    #[serde(default)]
+    pub feedback: Option<f64>,
 }
 
 /// Bounded O(1) ring-buffer audit log (`VecDeque`) storing HMAC-pseudonymized metadata only.
@@ -129,6 +149,23 @@ impl AuditLog {
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
+
+    /// Attaches a user/client feedback rating (`[0.0, 1.0]`) to the most recent matching
+    /// `request_id` entry and returns its `selected_model` so the caller can update the bandit.
+    pub fn set_feedback(&self, request_id: &str, rating: f64) -> Option<String> {
+        if request_id.is_empty() || !rating.is_finite() {
+            return None;
+        }
+        let clamped = rating.clamp(0.0, 1.0);
+        let mut guard = self.buf.lock().ok()?;
+        for entry in guard.iter_mut().rev() {
+            if entry.request_id == request_id {
+                entry.feedback = Some(clamped);
+                return Some(entry.selected_model.clone());
+            }
+        }
+        None
+    }
 }
 
 #[cfg(test)]
@@ -165,9 +202,23 @@ mod tests {
                 propensity: 1.0,
                 estimated_cost_usd: 0.001,
                 latency_ms: 4.0,
+                request_id: format!("req-{i}"),
+                preset: Some("coding-agent".into()),
+                rule_matched: None,
+                thinking_mode: Some("low".into()),
+                saved_usd: 0.002,
+                ttft_ms: Some(150.0),
+                cache_hit: false,
+                escalated: false,
+                guard_mode: Some("sanitize".into()),
+                feedback: None,
             });
         }
         assert_eq!(log.len(), 64);
         assert_eq!(log.recent(1)[0].timestamp_unix_ms, 99);
+        let model = log.set_feedback("req-99", 1.0);
+        assert_eq!(model.as_deref(), Some("m"));
+        assert_eq!(log.recent(1)[0].feedback, Some(1.0));
+        assert!(log.set_feedback("req-0", 0.0).is_none());
     }
 }

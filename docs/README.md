@@ -1,13 +1,16 @@
 # SynapseGate Documentation Index
 
-Start with the top-level [`README.md`](../README.md) for a plain-English overview, animated request lifecycle, CPU speeds, and quickstart.
+Start with the top-level [`README.md`](../README.md) for a plain-English overview, v10 presets & smart gateway features, animated request lifecycle, CPU speeds, and quickstart.
 
 ## Operations & Deployment
+- [`../ui/console/index.html`](../ui/console/index.html) — Built-in zero-build, zero-CDN **Control Console** (served at `/` and `/ui`; static benchmark report stays at `/benchmark`).
+- [`../examples/proxy_config_smart_presets.json`](../examples/proxy_config_smart_presets.json) — Ready-to-use v10 config showcasing all 6 presets (`coding-agent`, `sovereign-strict`, `finops-max`, `sre-logs`, `low-latency`, `openweight-only`), policy `rules[]`, privacy floor, caching, and cascade verification.
+- [`../examples/README.md`](../examples/README.md) — Profiles, DevOps CLI commands (`init`, `validate`, `presets`, `models`, `route`, `shield`, `stats`, `bench`, `feedback`, `reload`), and `sync-models.py --discover --check-deprecated`.
 - [`laptop-opencode-guide.md`](laptop-opencode-guide.md) — Run behind OpenCode on CPU (universal or air-gapped local open-weight profile).
 - [`architecture.md`](architecture.md) — Gateway, routing, failover, and L1–L4 defense architecture.
 - [`model-pool-eu.md`](model-pool-eu.md) — EU-sovereign open-weight model pool configuration.
 - [`eu-compliance.md`](eu-compliance.md) — Sovereignty, GDPR log hashing, and air-gapped controls.
-- [`updatability-and-openrouter.md`](updatability-and-openrouter.md) — Hot-onboarding new models & live tariff updates.
+- [`updatability-and-openrouter.md`](updatability-and-openrouter.md) — Hot-onboarding new models, live catalog discovery (`sync-models.py --discover`), & live tariff updates.
 
 ## Deep Technical Reference
 - [`1m-context-compression.md`](1m-context-compression.md) — Message-safe Drain3 log compaction & multi-window ONNX encoding.

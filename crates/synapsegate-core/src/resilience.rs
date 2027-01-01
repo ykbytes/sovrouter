@@ -237,6 +237,16 @@ impl CircuitBreaker {
         entry.state
     }
 
+    /// Resets a single circuit back to closed/clean state. Returns `true` if the key was present.
+    pub fn reset(&self, key: &str) -> bool {
+        self.entries.remove(key).is_some()
+    }
+
+    /// Resets all tracked circuits back to closed/clean state.
+    pub fn reset_all(&self) {
+        self.entries.clear();
+    }
+
     /// Deadlock-free snapshot: computes effective state directly from `r.value()` without re-locking.
     pub fn snapshot(&self) -> HashMap<String, CircuitState> {
         self.entries
@@ -355,6 +365,56 @@ impl BudgetEnforcer {
         }
         q.iter().map(|(_, c)| *c).sum()
     }
+
+    /// Returns a safe, bounded JSON summary of current rolling-window spend (capped to top 100
+    /// active tenants by spend descending).
+    pub fn summary_json(&self) -> serde_json::Value {
+        let now = Instant::now();
+        let mut rows: Vec<(String, f64, f64)> = Vec::new();
+        let mut total_spent = 0.0_f64;
+        for entry in self.ledger.iter() {
+            let tenant = entry.key().clone();
+            let spent = match entry.value().lock() {
+                Ok(mut q) => {
+                    while let Some((ts, _)) = q.front() {
+                        if now.duration_since(*ts) > self.window {
+                            q.pop_front();
+                        } else {
+                            break;
+                        }
+                    }
+                    q.iter().map(|(_, c)| *c).sum::<f64>()
+                }
+                Err(_) => 0.0,
+            };
+            if spent > 0.0 {
+                total_spent += spent;
+                let cap = self.cap_for(&tenant);
+                rows.push((tenant, spent, cap));
+            }
+        }
+        rows.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let active_tenants = rows.len();
+        let tenants: Vec<serde_json::Value> = rows
+            .into_iter()
+            .take(100)
+            .map(|(tenant_id, spent, cap)| {
+                serde_json::json!({
+                    "tenant_id": tenant_id,
+                    "spent_usd_window": spent,
+                    "cap_usd_window": cap,
+                    "utilization": (spent / cap).clamp(0.0, 2.0),
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "default_window_cap_usd": self.default_window_cap_usd,
+            "window_secs": self.window.as_secs(),
+            "total_spent_window_usd": total_spent,
+            "active_tenants": active_tenants,
+            "tenants": tenants,
+        })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -367,6 +427,8 @@ pub struct BanditArm {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BanditStats {
     pub total_pulls: u64,
+    #[serde(default)]
+    pub total_feedback: u64,
     pub epsilon: f64,
     pub ucb_scale: f64,
     pub arms: HashMap<String, BanditArm>,
@@ -387,6 +449,7 @@ pub struct OnlineBandit {
     ucb_scale: f64,
     rng_state: AtomicU64,
     total_pulls: AtomicU64,
+    total_feedback: AtomicU64,
     arms: DashMap<String, BanditArm>,
 }
 
@@ -407,6 +470,7 @@ impl OnlineBandit {
             ucb_scale: ucb_scale.clamp(0.0, 0.5),
             rng_state: AtomicU64::new(seed),
             total_pulls: AtomicU64::new(0),
+            total_feedback: AtomicU64::new(0),
             arms: DashMap::new(),
         }
     }
@@ -512,9 +576,25 @@ impl OnlineBandit {
         }
     }
 
+    /// Incorporates explicit human/client feedback (`rating` clamped to `[0.0, 1.0]`) into the
+    /// bandit arm's empirical reward estimate and increments `total_feedback`.
+    pub fn apply_feedback(&self, model_id: &str, rating: f64) {
+        if !rating.is_finite() || model_id.is_empty() {
+            return;
+        }
+        let clamped = rating.clamp(0.0, 1.0);
+        self.total_feedback.fetch_add(1, Ordering::Relaxed);
+        self.update(model_id, clamped, 0.0);
+    }
+
+    pub fn total_feedback(&self) -> u64 {
+        self.total_feedback.load(Ordering::Relaxed)
+    }
+
     pub fn snapshot(&self) -> BanditStats {
         BanditStats {
             total_pulls: self.total_pulls.load(Ordering::Relaxed),
+            total_feedback: self.total_feedback.load(Ordering::Relaxed),
             epsilon: self.epsilon,
             ucb_scale: self.ucb_scale,
             arms: self
@@ -548,6 +628,8 @@ impl OnlineBandit {
         let stats: BanditStats = serde_json::from_slice(&raw)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
         self.total_pulls.store(stats.total_pulls, Ordering::Relaxed);
+        self.total_feedback
+            .store(stats.total_feedback, Ordering::Relaxed);
         self.arms.clear();
         for (k, v) in stats.arms {
             self.arms.insert(k, v);
@@ -607,5 +689,31 @@ mod tests {
         assert_eq!(snap.total_pulls, 1);
         assert_eq!(snap.arms["m0"].pulls, 1);
         let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn circuit_reset_budget_summary_and_bandit_feedback_work() {
+        let cb = CircuitBreaker::new(1, 60);
+        assert_eq!(cb.record_failure("m1"), CircuitState::Open);
+        assert_eq!(cb.record_failure("m2"), CircuitState::Open);
+        assert!(cb.reset("m1"));
+        assert!(!cb.reset("missing"));
+        assert_eq!(cb.state("m1"), CircuitState::Closed);
+        assert_eq!(cb.state("m2"), CircuitState::Open);
+        cb.reset_all();
+        assert_eq!(cb.state("m2"), CircuitState::Closed);
+
+        let be = BudgetEnforcer::new(10.0, 3600);
+        be.record_spend("t-alpha", 1.25);
+        be.record_spend("t-beta", 2.50);
+        let summary = be.summary_json();
+        assert_eq!(summary["active_tenants"], 2);
+        assert_eq!(summary["tenants"][0]["tenant_id"], "t-beta");
+
+        let bandit = OnlineBandit::new(0.0, 0.2);
+        bandit.apply_feedback("m1", 1.0);
+        bandit.apply_feedback("m1", 0.0);
+        assert_eq!(bandit.total_feedback(), 2);
+        assert!((bandit.snapshot().arms["m1"].mean_reward - 0.5).abs() < 1e-9);
     }
 }
