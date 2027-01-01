@@ -116,3 +116,43 @@ impl Domain6Classifier {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn softmax_probs_sum_to_one_and_handles_large_logits() {
+        let clf = Domain6Classifier {
+            schema: "synapsegate.domain_6class_onnx.v8".into(),
+            encoder_repo: "test".into(),
+            encoder_onnx: "model.onnx".into(),
+            encoder_prefix: String::new(),
+            encoder_max_len: 512,
+            domains: vec!["coding".into(), "cli_itops".into()],
+            struct_mean: vec![0.0; 8],
+            struct_scale: vec![1.0; 8],
+            weights: vec![vec![0.0; 10], vec![0.0; 10]],
+            bias: vec![1000.0, 999.0],
+            parity_fixture: vec![],
+        };
+        let pred = clf.predict(&[0.0, 0.0], &[0.0; 8]);
+        assert_eq!(pred.domain, "coding");
+        let sum: f64 = pred.probs.iter().sum();
+        assert!((sum - 1.0).abs() < 1e-9);
+        assert!(pred.confidence.is_finite());
+    }
+
+    #[test]
+    fn load_rejects_domain_dimension_mismatch() {
+        let tmp = std::env::temp_dir().join(format!("ks_bad_domain_{}.json", std::process::id()));
+        std::fs::write(
+            &tmp,
+            r#"{"schema":"x","encoder_repo":"t","encoder_onnx":"m","domains":["a","b"],"struct_mean":[0,0,0,0,0,0,0,0],"struct_scale":[1,1,1,1,1,1,1,1],"weights":[[0,0,0,0,0,0,0,0,0]],"bias":[0,0]}"#,
+        )
+        .unwrap();
+        let err = Domain6Classifier::load(&tmp);
+        let _ = std::fs::remove_file(&tmp);
+        assert!(err.is_err());
+    }
+}

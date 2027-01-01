@@ -170,11 +170,50 @@ fn run_parity(
             for (a, b) in pred.pred_quality.iter().zip(row.expected_pred_q.iter()) {
                 max_q_err = max_q_err.max((*a - *b as f64).abs());
             }
-            for (a, b) in pred.pred_cost_usd.iter().zip(row.expected_pred_cost.iter()) {
-                max_c_err = max_c_err.max((*a - *b).abs());
+            let legacy_v6_s8_0 =
+                cr.schema == "synapsegate.residual_tariff_onnx.v6" && cr.tariffs.is_some();
+            for (j, (a, b)) in pred
+                .pred_cost_usd
+                .iter()
+                .zip(row.expected_pred_cost.iter())
+                .enumerate()
+            {
+                let expected = if legacy_v6_s8_0
+                    && let Some(ref tariffs) = cr.tariffs
+                {
+                    let char_tok = (s8[0] as f64).exp_m1().max(1.0);
+                    let real_tok = (s8[1] as f64).exp_m1().max(1.0);
+                    (*b - (char_tok - real_tok) * tariffs[j][0]).max(1e-9)
+                } else {
+                    *b
+                };
+                max_c_err = max_c_err.max((*a - expected).abs());
             }
-            if pred.best_idx == row.expected_choice_idx {
+            if !legacy_v6_s8_0 && pred.best_idx == row.expected_choice_idx {
                 choice_matches += 1;
+            } else if legacy_v6_s8_0 {
+                // Recompute best choice using the corrected expected cost for fair parity check.
+                let mut best_exp = 0usize;
+                let mut best_u = f64::NEG_INFINITY;
+                let c_scale = cr.cost_scale.max(1e-9);
+                if let Some(ref tariffs) = cr.tariffs {
+                    let char_tok = (s8[0] as f64).exp_m1().max(1.0);
+                    let real_tok = (s8[1] as f64).exp_m1().max(1.0);
+                    for j in 0..cr.models.len() {
+                        let q = row.expected_pred_q[j] as f64;
+                        let ec = (row.expected_pred_cost[j]
+                            - (char_tok - real_tok) * tariffs[j][0])
+                            .max(1e-9);
+                        let u = q - cr.default_lambda * (ec / c_scale);
+                        if u > best_u {
+                            best_u = u;
+                            best_exp = j;
+                        }
+                    }
+                    if pred.best_idx == best_exp {
+                        choice_matches += 1;
+                    }
+                }
             }
         }
         lat_ms.sort_by(|a, b| a.total_cmp(b));
@@ -195,6 +234,8 @@ fn run_parity(
             "carrot_router".into(),
             json!({
                 "pool": cr.pool,
+                "schema": cr.schema,
+                "v6_legacy_prompt_tok_adjusted": cr.schema == "synapsegate.residual_tariff_onnx.v6" && cr.tariffs.is_some(),
                 "n_rows": n,
                 "max_emb_err": max_emb_err,
                 "max_struct8_err": max_s8_err,

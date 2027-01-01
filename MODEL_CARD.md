@@ -35,7 +35,9 @@ metrics:
   - brier_score
 ---
 
-# Model Card — `SynapseGate v8`
+# Model Card — `SynapseGate v9` (Models Retained from `v8` / `v7` / `v6`)
+
+> **v9 Runtime & Security Hardening (`reports_v9/v9_summary.json`):** No model weights were retrained in v9 — `domain_6class_v8.json`, `irt_coldstart_v7.json`, and `router_v6_*` remain the shipped production artifacts. v9 fixed `carrot_router.rs` prompt-token indexing (`struct8[0]` `n_chars` → `struct8[1]` `tok_count`, eliminating ~3–4× prompt cost inflation; verified `64/64` parity `max_pred_cost_err = 7.06e-10` with `v6_legacy_prompt_tok_adjusted = true`), enforced `require_tools`/`context_window`/`replica_urls` during failover, gated streaming `permit.record_success()` and budget updates on status codes, hardened `mcp_pinner`/`egress`/`rules`/tool-shield against Unicode/backslash/obfuscation bypasses, and raised Rust workspace tests from **`24 → 37` passing** (`+7` in `synapsegate-ml`, `+4` in `synapsegate-guard`, `+2` in `synapsegate-proxy`).
 
 - **Model Hub:** [`tokens/synapsegate-router`](https://huggingface.co/tokens/synapsegate-router) (public, Apache-2.0)
 - **Companion Security Guard:** [`tokens/synapseguard-v4`](https://huggingface.co/tokens/synapseguard-v4) ([`ykbytes/synapseguard`](https://github.com/ykbytes/synapseguard))

@@ -235,8 +235,9 @@ impl CarrotRidgeRouter {
         } else {
             0.0
         };
-        // struct8[0] = log1p(raw_tok_count) -> exact prompt token count estimate
-        let prompt_tok = (struct8[0] as f64).exp_m1().max(1.0);
+        // struct8[1] = log1p(raw_tok_count) -> exact prompt token count estimate
+        // (struct8[0] is log1p(n_chars); using index 0 inflated prompt cost ~3-4x).
+        let prompt_tok = (struct8[1] as f64).exp_m1().max(1.0);
 
         let mut best_idx = 0usize;
         let mut best_u = f64::NEG_INFINITY;
@@ -296,5 +297,97 @@ impl CarrotRidgeRouter {
             utilities,
             best_idx,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn minimal_router(tariffs: Option<Vec<[f64; 2]>>) -> CarrotRidgeRouter {
+        CarrotRidgeRouter {
+            schema: "synapsegate.residual_tariff_onnx.v9".into(),
+            pool: "unit_test".into(),
+            encoder_repo: "test/encoder".into(),
+            encoder_onnx: "model.onnx".into(),
+            encoder_sha256: None,
+            tokenizer_sha256: None,
+            encoder_prefix: String::new(),
+            encoder_max_len: 512,
+            emb_dim: 2,
+            struct_dim: 8,
+            models: vec!["cheap".into(), "strong".into()],
+            struct_mean: vec![0.0; 8],
+            struct_scale: vec![1.0; 8],
+            w_q: vec![vec![0.0; 10], vec![0.0; 10]],
+            b_q: vec![0.4, 0.9],
+            w_log_cost: vec![vec![0.0; 10], vec![0.0; 10]],
+            b_log_cost: vec![100f64.ln_1p(), 200f64.ln_1p()],
+            cost_scale: 0.01,
+            default_lambda: 0.5,
+            tariffs,
+            token_smear: Some(vec![1.0, 1.0]),
+            mlp_blend: 0.0,
+            mlp: None,
+            val_mean_perf: vec![],
+            val_mean_cost: vec![],
+            parity_fixture: vec![],
+        }
+    }
+
+    #[test]
+    fn predict_uses_struct8_index_1_for_prompt_tokens_not_n_chars() {
+        let router = minimal_router(Some(vec![[1e-5, 2e-5], [2e-5, 4e-5]]));
+        // struct8[0] = log1p(400 chars), struct8[1] = log1p(100 tokens)
+        let mut s8 = [0.0f32; 8];
+        s8[0] = 400f64.ln_1p() as f32;
+        s8[1] = 100f64.ln_1p() as f32;
+        let pred = router.predict(&[0.0, 0.0], &s8, Some(0.0));
+        assert!(
+            (pred.pred_prompt_tokens - 100.0).abs() < 1e-3,
+            "expected ~100 prompt tokens from struct8[1], got {}",
+            pred.pred_prompt_tokens
+        );
+        // Model 0: 100 * 1e-5 + 100 * 2e-5 = 0.0030
+        assert!((pred.pred_cost_usd[0] - 0.0030).abs() < 1e-6);
+        // Model 1: 100 * 2e-5 + 200 * 4e-5 = 0.0100
+        assert!((pred.pred_cost_usd[1] - 0.0100).abs() < 1e-6);
+        assert_eq!(pred.best_idx, 1);
+    }
+
+    #[test]
+    fn predict_respects_lambda_cost_tradeoff_and_mlp_blend() {
+        let mut router = minimal_router(Some(vec![[1e-5, 1e-5], [1e-3, 1e-3]]));
+        router.mlp = Some(RouterMlpWeights {
+            w1: vec![vec![0.0; 10]],
+            b1: vec![0.0],
+            ln1_w: vec![1.0],
+            ln1_b: vec![0.0],
+            w2: vec![vec![0.0]],
+            b2: vec![0.0],
+            ln2_w: vec![1.0],
+            ln2_b: vec![0.0],
+            w_q: vec![vec![0.0], vec![0.0]],
+            b_q: vec![0.95, 0.2],
+            w_t: vec![vec![0.0], vec![0.0]],
+            b_t: vec![50f64.ln_1p(), 50f64.ln_1p()],
+        });
+        router.mlp_blend = 1.0;
+        let mut s8 = [0.0f32; 8];
+        s8[1] = 10f64.ln_1p() as f32;
+        let pred = router.predict(&[0.0, 0.0], &s8, Some(1.0));
+        assert!((pred.pred_quality[0] - 0.95).abs() < 1e-9);
+        assert_eq!(pred.best_idx, 0);
+    }
+
+    #[test]
+    fn load_rejects_malformed_artifact_dimensions() {
+        let mut bad = minimal_router(None);
+        bad.w_q[0].pop();
+        let tmp = std::env::temp_dir().join(format!("ks_bad_carrot_{}.json", std::process::id()));
+        std::fs::write(&tmp, serde_json::to_string(&bad).unwrap()).unwrap();
+        let err = CarrotRidgeRouter::load(&tmp);
+        let _ = std::fs::remove_file(&tmp);
+        assert!(err.is_err());
     }
 }

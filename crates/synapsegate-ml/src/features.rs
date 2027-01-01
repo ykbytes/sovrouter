@@ -27,3 +27,18 @@ pub fn cheap_struct8(text: &str, tok_count: usize) -> [f32; 8] {
         n_non_ascii as f32 / b_len as f32,
     ]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cheap_struct8_distinguishes_char_count_and_token_count() {
+        let s8 = cheap_struct8("```rust\nfn main() {}\n```?", 7);
+        assert!((s8[0] - (25f64).ln_1p() as f32).abs() < 1e-6);
+        assert!((s8[1] - (7f64).ln_1p() as f32).abs() < 1e-6);
+        assert_eq!(s8[3], 1.0); // code fence
+        assert_eq!(s8[4], 1.0); // json brace
+        assert_eq!(s8[5], 1.0); // question mark
+    }
+}

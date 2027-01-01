@@ -1,0 +1,31 @@
+{
+  "all_passed": true,
+  "carrot_router": {
+    "max_emb_err": 2.9802322387695312e-8,
+    "max_pred_cost_err": 7.057200527085805e-10,
+    "max_pred_q_err": 7.769238341559515e-8,
+    "max_struct8_err": 0.0,
+    "n_rows": 64,
+    "passed": true,
+    "pool": "wmo_routerbench_9",
+    "rust_ort_p50_ms": 27.93,
+    "rust_ort_p95_ms": 111.27,
+    "schema": "synapsegate.residual_tariff_onnx.v6",
+    "top1_matches": 64,
+    "v6_legacy_prompt_tok_adjusted": true
+  },
+  "domain_6class": {
+    "max_prob_err": 1.1080341177915898e-7,
+    "n_rows": 64,
+    "passed": true,
+    "top1_matches": 64
+  },
+  "irt_coldstart": {
+    "max_difficulty_err": 3.1197093708357215e-7,
+    "max_discrimination_err": 1.0442611486638498e-7,
+    "max_needs_reasoning_err": 8.371344967228467e-8,
+    "max_out_tokens_err": 0.00016491706307419918,
+    "n_rows": 64,
+    "passed": true
+  }
+}

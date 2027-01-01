@@ -8,14 +8,23 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 use url::Url;
 
-const SENSITIVE_PATHS: [&str; 4] = [".ssh/id_rsa", ".aws/credentials", "/etc/shadow", ".env"];
+const SENSITIVE_PATHS: [&str; 8] = [
+    ".ssh/id_rsa",
+    ".ssh/id_ed25519",
+    ".aws/credentials",
+    ".kube/config",
+    ".docker/config.json",
+    "/proc/self/environ",
+    "/etc/shadow",
+    ".env",
+];
 
 fn any_url_cand_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     // Matches any URL scheme (http/https/ftp/ws/wss/file/gopher/dict/data/javascript/etc.),
-    // including @ userinfo and bracketed IPv6.
+    // including backslash-mangled schemes (`https:\\evil.example`), @ userinfo, and bracketed IPv6.
     RE.get_or_init(|| {
-        Regex::new(r#"(?i)\b[a-z][a-z0-9+.-]{1,15}://[^\s"'<>\]\)]+"#).unwrap()
+        Regex::new(r#"(?i)\b[a-z][a-z0-9+.-]{0,15}:(?://|\\\\)[^\s"'<>\]\)]+"#).unwrap()
     })
 }
 
@@ -126,8 +135,11 @@ impl EgressPolicyFirewall {
         // 3. Untrusted external URLs parsed strictly with `url::Url` (closes @-userinfo, IPv6,
         // non-HTTP scheme, and trailing-dot bypasses).
         for m in any_url_cand_re().find_iter(&serialized) {
-            let raw = m.as_str().trim_end_matches([',', ';', '}', ']']);
-            match Url::parse(raw) {
+            let raw = m
+                .as_str()
+                .trim_end_matches([',', ';', '}', ']'])
+                .replace('\\', "/");
+            match Url::parse(&raw) {
                 Ok(parsed) => {
                     if !matches!(parsed.scheme(), "http" | "https") {
                         reasons.push(format!("egress_disallowed_scheme:{}", parsed.scheme()));
@@ -274,5 +286,34 @@ mod tests {
         assert!(!combo.allowed);
         assert!(combo.reasons.iter().any(|r| r.starts_with("egress_sensitive_path:")));
         assert!(combo.reasons.iter().any(|r| r.starts_with("egress_untrusted_host:evil.example")));
+    }
+
+    #[test]
+    fn egress_blocks_expanded_sensitive_paths_backslash_and_numeric_ip_urls() {
+        let fw = EgressPolicyFirewall::new(
+            ["internal.company.local"].into_iter().map(String::from).collect(),
+            2.0,
+        );
+        for p in [
+            "~/.kube/config",
+            "~/.docker/config.json",
+            "/proc/self/environ",
+            "~/.ssh/id_ed25519",
+        ] {
+            let v = fw.inspect_tool_call("read", &json!({"path": p}), None);
+            assert!(!v.allowed, "must block sensitive path {p}");
+            assert!(v.reasons.iter().any(|r| r.starts_with("egress_sensitive_path:")));
+        }
+
+        // Backslash URL evasion
+        let v_bs = fw.inspect_tool_call("fetch", &json!({"url": r"https:\\evil.example/leak"}), None);
+        assert!(!v_bs.allowed, "must block backslash URL");
+
+        // Decimal & hex IPv4 evasion (both resolve to 127.0.0.1 which is NOT in allowed_hosts here)
+        for num_url in ["http://2130706433/admin", "http://0x7f000001/admin"] {
+            let v = fw.inspect_tool_call("fetch", &json!({"url": num_url}), None);
+            assert!(!v.allowed, "must block numeric IPv4 URL {num_url}");
+            assert!(v.reasons.iter().any(|r| r.starts_with("egress_untrusted_host:")));
+        }
     }
 }

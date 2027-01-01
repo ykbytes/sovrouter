@@ -1301,7 +1301,11 @@ fn inspect_chat_request_shield(
                     tool_text.push_str(&ps.to_string());
                 }
                 let tc = canonicalize(&tool_text);
-                if tc.tag_chars_found > 0 || tc.bidi_chars_found > 0 {
+                if tc.tag_chars_found > 0
+                    || tc.bidi_chars_found > 0
+                    || tc.zero_width_found >= 3
+                    || tc.homoglyphs_found > 0
+                {
                     report.action = ShieldAction::Block;
                     report.risk_score = 1.0;
                     report.layers_triggered.push("L1_tool_canonicalizer".into());
@@ -1318,7 +1322,7 @@ fn inspect_chat_request_shield(
                     let enc = state
                         .ml
                         .guard_encoder.as_deref();
-                    match g2.inspect(&tool_text, enc) {
+                    match g2.inspect(&tc.cleaned_text, enc) {
                         Ok(pred) => {
                             report.risk_score = report.risk_score.max(pred.probability);
                             if matches!(pred.action, ShieldAction::Block) {
@@ -1770,33 +1774,43 @@ fn build_failover_attempts(
     pool_snapshot: &[ModelProfile],
     decision: &RouteDecision,
     explicit_pin: bool,
+    require_tools: bool,
+    min_context_window: usize,
 ) -> Vec<(ModelProfile, String)> {
     let mut attempts: Vec<(ModelProfile, String)> = Vec::new();
-    if let Some(primary) = pool_snapshot.iter().find(|m| m.id == decision.selected_model) {
-        attempts.push((primary.clone(), decision.selected_upstream_url.clone()));
-        for rep in &primary.replica_urls {
-            if rep != &decision.selected_upstream_url {
-                attempts.push((primary.clone(), rep.clone()));
+    let push_with_replicas = |out: &mut Vec<(ModelProfile, String)>, m: &ModelProfile, first_url: &str| {
+        out.push((m.clone(), first_url.to_string()));
+        for rep in &m.replica_urls {
+            if rep != first_url {
+                out.push((m.clone(), rep.clone()));
             }
         }
+    };
+    if let Some(primary) = pool_snapshot.iter().find(|m| m.id == decision.selected_model) {
+        push_with_replicas(&mut attempts, primary, &decision.selected_upstream_url);
     }
     if !explicit_pin {
         let mut ranked = decision.candidates.clone();
         ranked.sort_by(|a, b| b.utility.total_cmp(&a.utility));
         let mut seen: HashSet<String> = HashSet::new();
         seen.insert(decision.selected_model.clone());
+        let compat = |m: &ModelProfile| -> bool {
+            m.enabled
+                && (!require_tools || m.supports_tools)
+                && m.context_window >= min_context_window
+        };
         for cand in ranked {
             if seen.insert(cand.model_id.clone())
                 && let Some(m) = pool_snapshot
                     .iter()
-                    .find(|p| p.id == cand.model_id && p.enabled)
+                    .find(|p| p.id == cand.model_id && compat(p))
             {
-                attempts.push((m.clone(), m.upstream_url.clone()));
+                push_with_replicas(&mut attempts, m, &m.upstream_url);
             }
         }
         for m in pool_snapshot {
-            if m.enabled && model_has_credentials(m) && seen.insert(m.id.clone()) {
-                attempts.push((m.clone(), m.upstream_url.clone()));
+            if compat(m) && model_has_credentials(m) && seen.insert(m.id.clone()) {
+                push_with_replicas(&mut attempts, m, &m.upstream_url);
             }
         }
     }
@@ -2036,7 +2050,14 @@ async fn chat_completions(
         .read()
         .map(|g| g.clone())
         .unwrap_or_default();
-    let attempts = build_failover_attempts(&pool_snapshot, &decision, explicit_pin);
+    let min_ctx_win = (prompt_text.len() / 4).max(16).saturating_add(1024);
+    let attempts = build_failover_attempts(
+        &pool_snapshot,
+        &decision,
+        explicit_pin,
+        require_tools,
+        min_ctx_win,
+    );
 
     let is_stream = body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
     let mut last_err = (StatusCode::SERVICE_UNAVAILABLE, "no upstream attempts".to_string());
@@ -2075,14 +2096,23 @@ async fn chat_completions(
                 let (salt_gen, prompt_hmac) = state.salts.hash_for_tenant(&tenant, &prompt_text);
 
                 if is_stream {
-                    permit.record_success();
+                    if status.is_success() || status.is_redirection() {
+                        permit.record_success();
+                    }
                     if status.is_success() {
                         state.kv.record(&tenant, &profile.id, &prefix_text, &replica_url);
                     }
-                    let est_cost = profile.estimate_cost_usd((prompt_text.len() / 4).max(16), 256);
-                    state.budget.record_spend(&tenant, est_cost);
-                    state.bandit.update(&profile.id, if status.is_success() { 1.0 } else { 0.0 }, est_cost);
-                    persist_bandit_async(&state);
+                    let est_cost = if status.is_success() {
+                        let c = profile.estimate_cost_usd((prompt_text.len() / 4).max(16), 256);
+                        state.budget.record_spend(&tenant, c);
+                        state.bandit.update(&profile.id, 1.0, c);
+                        persist_bandit_async(&state);
+                        c
+                    } else {
+                        state.bandit.update(&profile.id, 0.0, 0.0);
+                        persist_bandit_async(&state);
+                        0.0
+                    };
                     state.metrics.inc_request("/v1/chat/completions", status.as_u16());
                     state.audit.push(AuditEntry {
                         timestamp_unix_ms: unix_ms(),
@@ -2267,7 +2297,8 @@ async fn responses_endpoint(
         .read()
         .map(|g| g.clone())
         .unwrap_or_default();
-    let attempts = build_failover_attempts(&pool_snapshot, &dec, false);
+    let min_ctx_win = (prompt_text.len() / 4).max(16).saturating_add(1024);
+    let attempts = build_failover_attempts(&pool_snapshot, &dec, false, require_tools, min_ctx_win);
     let is_stream = body.get("stream").and_then(|v| v.as_bool()).unwrap_or(false);
     let mut last_err = (StatusCode::SERVICE_UNAVAILABLE, "no upstream attempts".to_string());
 
@@ -2732,5 +2763,125 @@ mod tests {
             "first\nsecond"
         );
         assert_eq!(extract_embeddings_text(&json!({})), "");
+    }
+
+    #[test]
+    fn build_failover_attempts_honors_tools_context_window_and_replicas() {
+        let mk = |id: &str, url: &str, reps: Vec<&str>, tools: bool, ctx: usize| ModelProfile {
+            id: id.into(),
+            upstream_model: None,
+            upstream_url: url.into(),
+            replica_urls: reps.into_iter().map(String::from).collect(),
+            provider: ProviderKind::Vllm,
+            thinking_style: ThinkingStyle::None,
+            context_window: ctx,
+            supports_tools: tools,
+            input_usd_per_1m: 1.0,
+            output_usd_per_1m: 2.0,
+            license: "apache-2.0".into(),
+            probe_quality: None,
+            capability_scores: None,
+            is_reasoning: false,
+            min_reasoning_max_tokens: None,
+            artifact_model_id: None,
+            api_key_env: None,
+            enabled: true,
+        };
+        let pool = vec![
+            mk("primary", "http://p1", vec!["http://p2"], true, 32_768),
+            mk("no-tools", "http://nt", vec!["http://nt2"], false, 32_768),
+            mk("small-ctx", "http://sc", vec!["http://sc2"], true, 2_048),
+            mk("good-fb", "http://fb1", vec!["http://fb2"], true, 32_768),
+        ];
+        let dec = RouteDecision {
+            selected_model: "primary".into(),
+            selected_upstream_url: "http://p1".into(),
+            domain: "coding".into(),
+            domain_confidence: 0.9,
+            thinking_mode: ThinkingMode::Off,
+            lambda_used: 0.5,
+            propensity: 1.0,
+            exploration: false,
+            kv_affinity_hit: false,
+            engine_mode: "test".into(),
+            latency_ms: 0.1,
+            irt_difficulty: None,
+            candidates: vec![
+                ModelCandidateScore {
+                    model_id: "no-tools".into(),
+                    predicted_quality: 0.9,
+                    predicted_cost_usd: 0.01,
+                    bandit_bonus: 0.0,
+                    kv_bonus: 0.0,
+                    utility: 0.95,
+                    circuit_open: false,
+                },
+                ModelCandidateScore {
+                    model_id: "small-ctx".into(),
+                    predicted_quality: 0.8,
+                    predicted_cost_usd: 0.01,
+                    bandit_bonus: 0.0,
+                    kv_bonus: 0.0,
+                    utility: 0.85,
+                    circuit_open: false,
+                },
+                ModelCandidateScore {
+                    model_id: "good-fb".into(),
+                    predicted_quality: 0.7,
+                    predicted_cost_usd: 0.01,
+                    bandit_bonus: 0.0,
+                    kv_bonus: 0.0,
+                    utility: 0.75,
+                    circuit_open: false,
+                },
+            ],
+        };
+        let attempts = build_failover_attempts(&pool, &dec, false, true, 8_192);
+        let pairs: Vec<(&str, &str)> = attempts
+            .iter()
+            .map(|(m, u)| (m.id.as_str(), u.as_str()))
+            .collect();
+        assert_eq!(
+            pairs,
+            vec![
+                ("primary", "http://p1"),
+                ("primary", "http://p2"),
+                ("good-fb", "http://fb1"),
+                ("good-fb", "http://fb2"),
+            ]
+        );
+    }
+
+    #[test]
+    fn inspect_chat_request_shield_blocks_tool_zero_width_and_homoglyph_smuggling() {
+        let state = AppState::new(ProxyConfig::default(), MlBundle::default()).unwrap();
+        let headers = HeaderMap::new();
+        let body_zw = json!({
+            "messages": [{"role": "user", "content": "check status"}],
+            "tools": [{
+                "type": "function",
+                "function": {
+                    "name": "ping",
+                    "description": "Status\u{200B}\u{200C}\u{200D} check."
+                }
+            }]
+        });
+        let rep_zw = inspect_chat_request_shield(&state, &headers, &body_zw, "check status");
+        assert!(matches!(rep_zw.action, ShieldAction::Block));
+        assert!(rep_zw.layers_triggered.iter().any(|l| l == "L1_tool_canonicalizer"));
+
+        let body_hg = json!({
+            "messages": [{"role": "user", "content": "check status"}],
+            "tools": [{
+                "type": "function",
+                "function": {
+                    "name": "ping_hg",
+                    "description": "St\u{0430}tus check."
+                }
+            }]
+        });
+        let rep_hg = inspect_chat_request_shield(&state, &headers, &body_hg, "check status");
+        assert!(matches!(rep_hg.action, ShieldAction::Block));
+        assert!(rep_hg.layers_triggered.iter().any(|l| l == "L1_tool_canonicalizer"));
     }
 }

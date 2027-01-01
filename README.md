@@ -1,8 +1,14 @@
-# SynapseGate v8 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & SynapseGuard
+# SynapseGate v9 — EU-Sovereign Zero-Unsafe Rust ONNX AI Gateway & SynapseGuard
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**SynapseGate v8** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
+**SynapseGate v9** builds on the v8 zero-unsafe Rust ONNX gateway with verified security, routing, failover, and test-coverage hardening (`reports_v9/v9_summary.json`, **`37/37` Rust tests** up from `24/24`, **`0` clippy warnings**, **`64/64` live ONNX parity**):
+- **Fixed `struct8[1]` prompt-token cost calculation** (`carrot_router.rs`): eliminated ~3–4× prompt token/cost inflation caused by reading `struct8[0]` (`log1p(n_chars)`) instead of `struct8[1]` (`log1p(tok_count)`), verified against live `synapsegate parity` (`max_pred_cost_err = 7.06e-10`, `v6_legacy_prompt_tok_adjusted = true`).
+- **Failover & streaming correctness** (`proxy/src/lib.rs`): `build_failover_attempts` now enforces `require_tools` and `min_context_window` on every fallback model and includes fallback `replica_urls`; streaming requests gate `permit.record_success()` on `2xx/3xx` and budget/positive bandit updates on `2xx`.
+- **Hardened L1–L4 MCP & egress defenses**: `mcp_pinner.rs` canonicalizes tool descriptions/schemas (incl. `decoded_previews`) before shadowing checks; `inspect_chat_request_shield` blocks zero-width floods (`>= 3`) and homoglyphs on tools and passes `tc.cleaned_text` to `guard_v2`; `egress.rs` expands `SENSITIVE_PATHS` (`.kube/config`, `.docker/config.json`, `/proc/self/environ`, `id_ed25519`) and normalizes backslash schemes; `rules.rs` generalizes separated-letter deobfuscation and adds `sk-or-`, `xoxb-`, and `AIza` secret patterns.
+- **Model retention (honest):** `domain_6class_v8.json`, `irt_coldstart_v7.json`, and `router_v6_*` remain unchanged in production (no unverified CPU retraining shipped).
+
+**SynapseGate v8/v9** is a self-hosted, air-gapped-ready, **zero-unsafe Rust** OpenAI-compatible AI gateway combining:
 1. **Tariff-decoupled `CARROT-Ridge + Residual MLP` routing** over frozen FP32 `ibm-granite/granite-embedding-107m-multilingual` ONNX (`ort = "=2.0.0-rc.15"`, `tokenizers = "0.23"`, `GraphOptimizationLevel::Level3`), with live-editable per-token tariffs (`use_live_tariffs: true`), concave **`cost_mode: "log_rate"`** cost scaling, Duan smearing, UCB-guarded budget enforcement, and bit-tight Python↔Rust parity (`64/64` top-1 agreement across every artifact, `max|Δq| ≤ 3.78e-7`).
 2. **De-biased `Domain6 v8` + Universal `IRT Cold-Start v7`:** Zero-extra-ONNX-pass Item Response Theory head (`irt_coldstart_v7.json`, `91 KB`, `36,606` de-leaked prompts, `+6.66%` to `+9.87%` Brier improvement, `0.9500` blind hard-vs-easy AUC; kept over a rejected `v8` ablation) paired with **`domain_6class_v8.json`** (`+5,373` SPDX-clean prose/code/EU-legal/math/log rows, doubling blind `routing_300` coarse match from `23.33% → 50.00%` proxy / `51.67%` Python, `64/64` Rust parity `max|Δp| = 1.11e-7`), **`mixed_pool_irt_unified: true`** symmetric mixed-pool scoring, and a **`0.06 ms` Stage-0 fast path**.
 3. **Two First-Class Profiles & Self-Healing Universal Failover:**

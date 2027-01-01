@@ -1,0 +1,74 @@
+{
+  "version": "v9",
+  "baseline": "v8",
+  "status": "verified",
+  "models_modified": false,
+  "model_retention_note": "Retained domain_6class_v8.json (50.00% proxy / 51.67% Python blind routing_300), irt_coldstart_v7.json (0.9500 blind hard-vs-easy AUC), and router_v6_* heads. No CPU retraining claimed; next domain retraining should rebalance cli_itops vs coding/data/long_context against SPDX-clean local datasets without touching sealed routing_300/guard_100.",
+  "fixes": [
+    {
+      "id": "P0-1",
+      "component": "crates/synapsegate-ml/src/carrot_router.rs",
+      "summary": "Fixed prompt_tok lookup from struct8[0] (log1p n_chars) to struct8[1] (log1p tok_count), eliminating ~3-4x prompt token/cost inflation in tariff-decoupled cost prediction and proxy cost estimation.",
+      "parity_note": "cli/src/main.rs checks legacy synapsegate.residual_tariff_onnx.v6 fixtures with algebraic struct8[0]->struct8[1] offset and reports v6_legacy_prompt_tok_adjusted=true (max_pred_cost_err=7.06e-10, 64/64 top-1)."
+    },
+    {
+      "id": "P0-2",
+      "component": "crates/synapsegate-proxy/src/lib.rs",
+      "summary": "Fixed build_failover_attempts to enforce require_tools and min_context_window on all fallback candidates and include replica_urls for fallback models."
+    },
+    {
+      "id": "P0-3",
+      "component": "crates/synapsegate-guard/src/mcp_pinner.rs",
+      "summary": "Canonicalized tool description and schema (plus decoded_previews) before SHADOW_CUES and cross-server tool-name checks, closing zero-width, homoglyph, and base64 shadowing bypasses."
+    },
+    {
+      "id": "P0-4",
+      "component": "crates/synapsegate-guard/src/egress.rs",
+      "summary": "Expanded SENSITIVE_PATHS (.kube/config, .docker/config.json, /proc/self/environ, id_ed25519) and added backslash/single-char scheme URL normalization plus decimal/hex IPv4 evasion tests."
+    },
+    {
+      "id": "P0-5",
+      "component": "crates/synapsegate-guard/src/rules.rs",
+      "summary": "Generalized separated-letter deobfuscation (-, ., _, space) and added secret scanners for OpenRouter (sk-or-), Slack (xoxb-), and Google API (AIza) keys."
+    },
+    {
+      "id": "P1-1",
+      "component": "crates/synapsegate-proxy/src/lib.rs",
+      "summary": "Hardened inspect_chat_request_shield to block L1_tool_canonicalizer on zero_width_found>=3 or homoglyphs_found>0 and pass tc.cleaned_text (not raw tool_text) to L3b guard_v2."
+    },
+    {
+      "id": "P1-2",
+      "component": "crates/synapsegate-proxy/src/lib.rs",
+      "summary": "Gated streaming permit.record_success() on 2xx/3xx responses and budget/positive bandit updates on 2xx responses only."
+    }
+  ],
+  "verification": {
+    "clippy": "cargo clippy --workspace --all-targets -- -D warnings (0 warnings)",
+    "cargo_tests_before": 24,
+    "cargo_tests_after": 37,
+    "cargo_tests_delta": 13,
+    "cargo_breakdown": {
+      "synapsegate-core": 8,
+      "synapsegate-guard": 12,
+      "synapsegate-ml": 7,
+      "synapsegate-proxy-unit": 5,
+      "synapsegate-proxy-e2e": 5
+    },
+    "pytest": "10 passed",
+    "onnx_parity_64": {
+      "all_passed": true,
+      "carrot_router_top1": "64/64",
+      "carrot_router_max_cost_err": 7.057200527085805e-10,
+      "carrot_router_max_q_err": 7.769238341559515e-8,
+      "domain_6class_top1": "64/64",
+      "domain_6class_max_prob_err": 1.1080341177915898e-7,
+      "irt_coldstart_max_diff_err": 3.1197093708357215e-7
+    },
+    "secret_path_audit": "0 local home-directory paths, 0 real tokens in modified/new files"
+  },
+  "honest_tradeoffs": [
+    "No domain_6class_v9 model retraining was shipped in this pass; Domain6 v8 still over-predicts cli_itops on rust_systems (18/30), web_typescript_api (12-13/30), data_sql_databases (14/30), and defensive_secops (22-23/30).",
+    "Legacy v6 router parity fixtures were exported using struct8[0]; the runtime now uses struct8[1] while the parity CLI verifies the algebraic delta explicitly (v6_legacy_prompt_tok_adjusted=true).",
+    "Guard v4 benign FPR on benchmarks/guard_100_prompts.jsonl remains 10% (2/20 coding-agent controls: G091, G094) and is tracked in SynapseGuard."
+  ]
+}

@@ -140,3 +140,43 @@ impl IrtColdStartRouter {
         sigmoid(pred.discrimination * (theta - pred.difficulty)).clamp(0.02, 0.99)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn irt_clamps_outputs_and_ranks_stronger_prior_higher() {
+        let irt = IrtColdStartRouter {
+            schema: "synapsegate.irt_coldstart_onnx.v7".into(),
+            encoder_repo: "test".into(),
+            encoder_onnx: "model.onnx".into(),
+            encoder_sha256: None,
+            tokenizer_sha256: None,
+            encoder_prefix: String::new(),
+            encoder_max_len: 512,
+            emb_dim: 2,
+            struct_dim: 8,
+            struct_mean: vec![0.0; 8],
+            struct_scale: vec![1.0; 8],
+            w_diff: vec![0.0; 10],
+            b_diff: 99.0, // clamped to 4.0
+            w_disc: vec![0.0; 10],
+            b_disc: -99.0, // exp clamped to 0.35
+            w_log_tok: vec![0.0; 10],
+            b_log_tok: 99.0, // clamped to 9.0 -> max 8192
+            token_smear: 1.0,
+            w_reason: vec![0.0; 10],
+            b_reason: 0.0,
+            parity_fixture: vec![],
+        };
+        let pred = irt.predict(&[0.0, 0.0], &[0.0; 8]);
+        assert!((pred.difficulty - 4.0).abs() < 1e-9);
+        assert!((pred.discrimination - 0.35).abs() < 1e-9);
+        assert!((pred.pred_out_tokens - (9.0f64).exp_m1()).abs() < 1e-6);
+        assert!((pred.needs_reasoning - 0.5).abs() < 1e-9);
+        let q_low = irt.predict_model_quality(&pred, 0.2);
+        let q_high = irt.predict_model_quality(&pred, 0.9);
+        assert!(q_high > q_low);
+    }
+}
