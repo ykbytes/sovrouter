@@ -1,0 +1,556 @@
+{
+  "schema": "synapsegate.domain6_v9.report",
+  "version": "v9.1",
+  "promoted_artifact": "models_v6/domain_6class_v9.json",
+  "irt_coldstart_decision": "Retained irt_coldstart_v7.json (val_mse=2.3037, mean_pool_hard_auc=0.6547, blind_300_he_auc=0.9500); all v9 IRT ablations regressed on val_mse or pool AUC.",
+  "selected_model": {
+    "algo": "logreg",
+    "features": "E_len2_0.50",
+    "struct_cols": [
+      0,
+      2
+    ],
+    "struct_lambda": 0.5,
+    "hyperparam_C": 1.0,
+    "class_weight": "balanced",
+    "temperature": 0.6629,
+    "val_nll": 0.3215,
+    "selection_metric": "4-fold source-disjoint OOD macro-F1 (blind_300 untouched)"
+  },
+  "dataset": {
+    "total": 12979,
+    "train": 9751,
+    "val": 1509,
+    "test": 1719,
+    "train_dist": {
+      "coding": 1894,
+      "cli_itops": 2069,
+      "science_math": 1381,
+      "reasoning": 1262,
+      "long_context": 1520,
+      "general_qa": 1625
+    },
+    "licenses": {
+      "Apache-2.0": 5390,
+      "MIT": 4394,
+      "CC-BY-4.0": 2762,
+      "CC0-1.0": 433
+    },
+    "leakage_checks": "0 exact, 0 normalized, 0 prefix80, 0 5-gram Jaccard>=0.45 vs routing_300, guard_100, and expanded val/test",
+    "relabel_oasst1_broad_reasoning": {
+      "train": 18,
+      "val": 2,
+      "test": 5
+    },
+    "extra_oasst1_broad_reasoning": {
+      "train": 125,
+      "val": 20,
+      "test": 20
+    }
+  },
+  "metrics_v8_vs_v9": {
+    "ood_4fold_macro_f1": {
+      "v9_base": 0.71,
+      "v9_final": 0.7009,
+      "per_class_v9_final": {
+        "coding": 0.6542,
+        "cli_itops": 0.7232,
+        "science_math": 0.6988,
+        "reasoning": 0.6226,
+        "general_qa": 0.5676,
+        "long_context": 0.9387
+      }
+    },
+    "v9_test": {
+      "n": 1719,
+      "v8_acc": 0.7597,
+      "v8_f1": 0.7632,
+      "v9_acc": 0.8999,
+      "v9_f1": 0.902,
+      "v9_ece": 0.0111,
+      "en_acc": 0.899,
+      "non_en_acc": 0.9034,
+      "per_class_f1": {
+        "coding": 0.8786,
+        "cli_itops": 0.9345,
+        "science_math": 0.8819,
+        "reasoning": 0.9001,
+        "general_qa": 0.8282,
+        "long_context": 0.9886
+      }
+    },
+    "old_test": {
+      "n": 1148,
+      "v8_acc": 0.9164,
+      "v8_f1": 0.9121,
+      "v9_acc": 0.7152,
+      "v9_f1": 0.7039,
+      "note": "old_test contains removed corrupted v8 sources (Chinese camel-ai/aiops, 21-char arc-agi IDs, mmlupro physics in general_qa, finqa in science_math)."
+    },
+    "blind_300": {
+      "n": 300,
+      "v8_acc": 0.5167,
+      "v8_f1": 0.4505,
+      "v8_ece": 0.2268,
+      "v9_acc": 0.6533,
+      "v9_f1": 0.5477,
+      "v9_ece": 0.1603
+    },
+    "cm_v8_blind_300": [
+      [
+        22,
+        45,
+        0,
+        20,
+        3,
+        0
+      ],
+      [
+        1,
+        53,
+        0,
+        4,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        46,
+        3,
+        11,
+        0
+      ],
+      [
+        2,
+        9,
+        18,
+        21,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        0,
+        2,
+        3,
+        13
+      ]
+    ],
+    "cm_v9_blind_300": [
+      [
+        51,
+        36,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        2,
+        55,
+        0,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        52,
+        1,
+        6,
+        0
+      ],
+      [
+        3,
+        20,
+        11,
+        25,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        10,
+        0,
+        2,
+        4,
+        13
+      ]
+    ],
+    "cm_diff_blind_300": [
+      [
+        29,
+        -9,
+        0,
+        -17,
+        -3,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        -2,
+        -1,
+        0
+      ],
+      [
+        0,
+        1,
+        6,
+        -2,
+        -5,
+        0
+      ],
+      [
+        1,
+        11,
+        -7,
+        4,
+        -9,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    "by_subject_v8": {
+      "data_sql_databases": {
+        "cli_itops": 14,
+        "reasoning": 10,
+        "coding": 4,
+        "general_qa": 2
+      },
+      "defensive_secops": {
+        "cli_itops": 23,
+        "reasoning": 4,
+        "general_qa": 2,
+        "coding": 1
+      },
+      "finance_law_eu_compliance": {
+        "reasoning": 15,
+        "science_math": 7,
+        "general_qa": 4,
+        "cli_itops": 4
+      },
+      "kubernetes_sre_itops": {
+        "cli_itops": 30
+      },
+      "math_stats_proofs": {
+        "science_math": 28,
+        "reasoning": 2
+      },
+      "ml_llm_systems": {
+        "science_math": 11,
+        "general_qa": 6,
+        "reasoning": 6,
+        "cli_itops": 5,
+        "coding": 2
+      },
+      "multilingual_and_long_logs": {
+        "long_context": 13,
+        "cli_itops": 11,
+        "general_qa": 3,
+        "reasoning": 2,
+        "coding": 1
+      },
+      "natural_sciences": {
+        "science_math": 18,
+        "general_qa": 11,
+        "reasoning": 1
+      },
+      "rust_systems": {
+        "cli_itops": 18,
+        "coding": 8,
+        "reasoning": 3,
+        "general_qa": 1
+      },
+      "web_typescript_api": {
+        "cli_itops": 13,
+        "coding": 10,
+        "reasoning": 7
+      }
+    },
+    "by_subject_v9": {
+      "data_sql_databases": {
+        "coding": 17,
+        "cli_itops": 12,
+        "reasoning": 1
+      },
+      "defensive_secops": {
+        "cli_itops": 25,
+        "reasoning": 2,
+        "coding": 2,
+        "general_qa": 1
+      },
+      "finance_law_eu_compliance": {
+        "reasoning": 18,
+        "cli_itops": 9,
+        "science_math": 3
+      },
+      "kubernetes_sre_itops": {
+        "cli_itops": 30
+      },
+      "math_stats_proofs": {
+        "science_math": 28,
+        "general_qa": 1,
+        "cli_itops": 1
+      },
+      "ml_llm_systems": {
+        "cli_itops": 11,
+        "science_math": 8,
+        "reasoning": 7,
+        "coding": 3,
+        "general_qa": 1
+      },
+      "multilingual_and_long_logs": {
+        "long_context": 13,
+        "cli_itops": 10,
+        "general_qa": 4,
+        "reasoning": 2,
+        "coding": 1
+      },
+      "natural_sciences": {
+        "science_math": 24,
+        "general_qa": 5,
+        "reasoning": 1
+      },
+      "rust_systems": {
+        "coding": 20,
+        "cli_itops": 9,
+        "reasoning": 1
+      },
+      "web_typescript_api": {
+        "cli_itops": 15,
+        "coding": 14,
+        "reasoning": 1
+      }
+    }
+  },
+  "multilingual_probe": {
+    "coding": {
+      "v8": [
+        "cli_itops",
+        "cli_itops",
+        "cli_itops",
+        "cli_itops",
+        "cli_itops",
+        "cli_itops"
+      ],
+      "v9": [
+        "coding",
+        "coding",
+        "coding",
+        "coding",
+        "coding",
+        "coding"
+      ]
+    },
+    "science_math": {
+      "v8": [
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math"
+      ],
+      "v9": [
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math",
+        "science_math"
+      ]
+    }
+  },
+  "irt_v9_ablation_summary": [
+    {
+      "name": "irt_v7_live",
+      "flagship_13": 0.6831,
+      "local_8b": 0.7362,
+      "r2_openweight_budget": 0.7406,
+      "wmo_routerbench_9": 0.4591,
+      "mean_pool_hard_auc": 0.6547,
+      "b300_he_auc": 0.95,
+      "b300_hr_auc": 0.8319
+    },
+    {
+      "name": "full8_1.0_unw(a=3.0)",
+      "flagship_13": 0.6831,
+      "local_8b": 0.7362,
+      "r2_openweight_budget": 0.7406,
+      "wmo_routerbench_9": 0.4591,
+      "mean_pool_hard_auc": 0.6547,
+      "b300_he_auc": 0.95,
+      "b300_hr_auc": 0.8319,
+      "val_mse": 2.3037
+    },
+    {
+      "name": "safe7_0.25_unw(a=3.0)",
+      "flagship_13": 0.686,
+      "local_8b": 0.7315,
+      "r2_openweight_budget": 0.7409,
+      "wmo_routerbench_9": 0.458,
+      "mean_pool_hard_auc": 0.6541,
+      "b300_he_auc": 0.9518,
+      "b300_hr_auc": 0.8348,
+      "val_mse": 2.305
+    },
+    {
+      "name": "safe7_0.25_w(a=3.0)",
+      "flagship_13": 0.7086,
+      "local_8b": 0.7262,
+      "r2_openweight_budget": 0.7259,
+      "wmo_routerbench_9": 0.4525,
+      "mean_pool_hard_auc": 0.6533,
+      "b300_he_auc": 0.9512,
+      "b300_hr_auc": 0.8319,
+      "val_mse": 2.5963
+    },
+    {
+      "name": "len2_0.25_unw(a=3.0)",
+      "flagship_13": 0.6909,
+      "local_8b": 0.7283,
+      "r2_openweight_budget": 0.7361,
+      "wmo_routerbench_9": 0.4621,
+      "mean_pool_hard_auc": 0.6544,
+      "b300_he_auc": 0.9439,
+      "b300_hr_auc": 0.8274,
+      "val_mse": 2.3145
+    },
+    {
+      "name": "E_only_unw(a=1.0)",
+      "flagship_13": 0.705,
+      "local_8b": 0.7229,
+      "r2_openweight_budget": 0.734,
+      "wmo_routerbench_9": 0.4635,
+      "mean_pool_hard_auc": 0.6563,
+      "b300_he_auc": 0.9503,
+      "b300_hr_auc": 0.8174,
+      "val_mse": 2.3247
+    },
+    {
+      "name": "E_only_w(a=3.0)",
+      "flagship_13": 0.7193,
+      "local_8b": 0.7148,
+      "r2_openweight_budget": 0.7187,
+      "wmo_routerbench_9": 0.4562,
+      "mean_pool_hard_auc": 0.6523,
+      "b300_he_auc": 0.9482,
+      "b300_hr_auc": 0.8153,
+      "val_mse": 2.6174
+    }
+  ],
+  "weight_norms_l2_emb": {
+    "coding": 31.1,
+    "cli_itops": 29.811,
+    "science_math": 28.125,
+    "reasoning": 26.164,
+    "general_qa": 25.512,
+    "long_context": 11.432
+  },
+  "struct8_weights": {
+    "coding": [
+      -1.435,
+      0.0,
+      1.995,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "cli_itops": [
+      -3.098,
+      0.0,
+      -1.84,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "science_math": [
+      0.668,
+      0.0,
+      -1.36,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reasoning": [
+      -0.478,
+      0.0,
+      0.671,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "general_qa": [
+      -3.458,
+      0.0,
+      -0.479,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "long_context": [
+      7.801,
+      0.0,
+      1.013,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "bias": {
+    "coding": 3.209,
+    "cli_itops": 0.63,
+    "science_math": 1.21,
+    "reasoning": 1.57,
+    "general_qa": 1.229,
+    "long_context": -7.847
+  }
+}

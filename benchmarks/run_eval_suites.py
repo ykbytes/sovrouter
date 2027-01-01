@@ -102,7 +102,7 @@ def run_profile_routing(
     irt_artifact: Path | None = None,
 ) -> tuple[dict, list[dict]]:
     bin_path = ROOT / "target" / "release" / "synapsegate-proxy"
-    dom_art = domain_artifact or _prefer_artifact([ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
+    dom_art = domain_artifact or _prefer_artifact([ROOT / "models_v6/domain_6class_v9.json", ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
     irt_art = irt_artifact or _prefer_artifact([ROOT / "models_v6/irt_coldstart_v8.json", ROOT / "models_v6/irt_coldstart_v7.json"])
     env = os.environ.copy()
     env.update(
@@ -578,7 +578,7 @@ def main() -> None:
     g100 = _read_jsonl(BENCH_DIR / "guard_100_prompts.jsonl")
     overlap = build_eval_suites.check_zero_training_overlap(r300)
 
-    dom_art = _prefer_artifact([ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
+    dom_art = _prefer_artifact([ROOT / "models_v6/domain_6class_v9.json", ROOT / "models_v6/domain_6class_v8.json", ROOT / "models_v6/domain_6class_v7.json"])
     irt_art = _prefer_artifact([ROOT / "models_v6/irt_coldstart_v8.json", ROOT / "models_v6/irt_coldstart_v7.json"])
     dom_ver = _artifact_version_tag(dom_art)
     irt_ver = _artifact_version_tag(irt_art)
