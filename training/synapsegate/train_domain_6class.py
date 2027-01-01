@@ -37,8 +37,8 @@ def main() -> None:
     else:
         data_dir = data_root / args.dataset
 
-    model_dir = args.repo_root / "models_v5"
-    report_dir = args.repo_root / "reports_v5"
+    model_dir = args.repo_root / "archive/models_v5"
+    report_dir = args.repo_root / "reports/v5"
     model_dir.mkdir(parents=True, exist_ok=True)
     report_dir.mkdir(parents=True, exist_ok=True)
 

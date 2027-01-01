@@ -42,8 +42,8 @@ from tokenizers import Tokenizer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data_v5"
-OUT_DIR = REPO_ROOT / "reports_v5"
-MODEL_DIR = REPO_ROOT / "models_v5"
+OUT_DIR = REPO_ROOT / "reports/v5"
+MODEL_DIR = REPO_ROOT / "archive/models_v5"
 SEED = 1337
 
 
@@ -721,8 +721,8 @@ def main() -> None:
     args = ap.parse_args()
 
     data_dir = args.repo_root / "data_v5"
-    out_dir = args.repo_root / "reports_v5"
-    model_dir = args.repo_root / "models_v5"
+    out_dir = args.repo_root / "reports/v5"
+    model_dir = args.repo_root / "archive/models_v5"
     out_dir.mkdir(parents=True, exist_ok=True)
     model_dir.mkdir(parents=True, exist_ok=True)
 
@@ -757,7 +757,7 @@ def main() -> None:
                 print(f"    {row['method']:42s} AUC={row['mean_model_auc']:.4f} AUACC={row['pareto_auacc']:.4f} | @98%All: perf={row['at_98pct_best_all_val_tuned']['perf']:.4f} save={row['at_98pct_best_all_val_tuned']['cost_saved_vs_best_all_pct']:+.1f}% | @Mid: dP={row['at_best_mid_val_tuned']['delta_vs_best_mid_pp']:+.2f}pp save={row['at_best_mid_val_tuned']['cost_saved_vs_best_mid_pct']:+.1f}%")
 
     out_path.write_text(json.dumps(all_reports, indent=2) + "\n", encoding="utf-8")
-    print("\nSAVED reports_v5/v5_routing_benchmark.json", flush=True)
+    print("\nSAVED reports/v5/v5_routing_benchmark.json", flush=True)
 
 
 if __name__ == "__main__":

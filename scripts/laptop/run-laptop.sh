@@ -103,8 +103,10 @@ export SYNAPSEGATE_ONNX_MODEL="$DATA_DIR/models_v6/granite_107m_multi_fp32.onnx"
 export SYNAPSEGATE_TOKENIZER="$DATA_DIR/models_v6/tokenizer.json"
 export SYNAPSEGATE_ROUTER_ARTIFACT="$DATA_DIR/models_v6/router_v6_${POOL}.json"
 
-# Prefer v8 Domain6 + pool-centered IRT Cold-Start v8 when present
-if [[ -f "$DATA_DIR/models_v6/domain_6class_v8.json" ]]; then
+# Prefer v9 Domain6 + IRT Cold-Start v7 (v8 ablation archived) when present
+if [[ -f "$DATA_DIR/models_v6/domain_6class_v9.json" ]]; then
+  export SYNAPSEGATE_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v9.json"
+elif [[ -f "$DATA_DIR/models_v6/domain_6class_v8.json" ]]; then
   export SYNAPSEGATE_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v8.json"
 elif [[ -f "$DATA_DIR/models_v6/domain_6class_v7.json" ]]; then
   export SYNAPSEGATE_DOMAIN_ARTIFACT="$DATA_DIR/models_v6/domain_6class_v7.json"

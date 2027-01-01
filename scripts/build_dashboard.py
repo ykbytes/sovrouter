@@ -1,4 +1,4 @@
-"""Generate standalone zero-CDN ui/index.html for SynapseGate v6 directly from measured reports_v6/*.json."""
+"""Generate standalone zero-CDN ui/index.html for SynapseGate v6 directly from measured reports/v6/*.json."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ def _read(p: Path) -> dict | None:
 
 
 def build_dashboard(root: Path) -> Path:
-    r6 = root / "reports_v6"
+    r6 = root / "reports/v6"
     payload = {
         "pools": {
             pool: _read(r6 / f"router_v6_{pool}.json")
@@ -154,7 +154,7 @@ def build_dashboard(root: Path) -> Path:
     <pre id="liveOut">Click POST /v1/route or POST /v1/shield while synapsegate-proxy is running locally on :8080.</pre>
   </div>
 
-  <footer>Generated strictly from measured <code>reports_v6/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0</footer>
+  <footer>Generated strictly from measured <code>reports/v6/*.json</code> &middot; Zero external CDNs &middot; Apache-2.0</footer>
 </div>
 
 <script>

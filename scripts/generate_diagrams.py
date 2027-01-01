@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate publication-grade PNG diagrams for SynapseGate v6 documentation.
 
-All numbers are loaded directly from verified JSON reports under reports_v6/.
+All numbers are loaded directly from verified JSON reports under reports/v6/.
 Zero fabricated metrics. Zero external network calls.
 """
 from __future__ import annotations
@@ -105,7 +105,7 @@ def make_architecture() -> None:
 
 
 def make_v6_savings_and_gains() -> None:
-    rep = json.loads((ROOT / "reports_v6" / "router_v6_rust_export_and_parity.json").read_text())["pools"]
+    rep = json.loads((ROOT / "reports/v6" / "router_v6_rust_export_and_parity.json").read_text())["pools"]
     order = [
         ("flagship_13", "flagship_13\n(@50% cap, M=13)"),
         ("local_8b", "local_8b\n(@75% cap, M=20)"),
@@ -165,13 +165,13 @@ def make_v6_savings_and_gains() -> None:
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    fig.suptitle("SynapseGate v6 — Deployed Zero-Unsafe Rust Routing Scorecard (reports_v6/)", fontsize=13.5, fontweight="bold", color=TEXT, y=1.02)
+    fig.suptitle("SynapseGate v6 — Deployed Zero-Unsafe Rust Routing Scorecard (reports/v6/)", fontsize=13.5, fontweight="bold", color=TEXT, y=1.02)
     plt.tight_layout()
     _save(fig, "synapsegate_v6_savings_and_gains.png")
 
 
 def make_routerarena_transfer() -> None:
-    ra = json.loads((ROOT / "reports_v6" / "router_v6_routerarena.json").read_text())["filtered_6402"]
+    ra = json.loads((ROOT / "reports/v6" / "router_v6_routerarena.json").read_text())["filtered_6402"]
     baselines = ra["baselines"]
     policies = ra["policies"]
 

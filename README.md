@@ -145,7 +145,7 @@ hf download tokens/synapsegate-router --local-dir models_v6
 ### Architecture Diagram
 ![SynapseGate Zero-Unsafe Rust ONNX AI Gateway](docs/assets/synapsegate_architecture.png)
 
-### Routing Savings vs Fixed 2-Arm Baselines (`reports_v6/`)
+### Routing Savings vs Fixed 2-Arm Baselines (`reports/v6/`)
 ![SynapseGate Routing Savings and Gains Over Fixed Baselines](docs/assets/synapsegate_v6_savings_and_gains.png)
 
 | Artifact (`train / val / test × M`) | Reference | Budget Cap | Quality Ret. | Cost Saved | Δ vs Best Fixed 2-Arm Mix `[95% CI]` | Rust Parity | Max Err | Rust p50 |
@@ -157,7 +157,7 @@ hf download tokens/synapsegate-router --local-dir models_v6
 | **`domain_6class_v9.json`** (`9,751` clean train) | 6 domains | — | **`89.99%` `v9.1_test`** | **`65.33%` blind `300`** | **`+13.66 pp` vs `v8`**, `0` leaks | **`64/64`** | `1.32e-7` | — |
 | **`irt_coldstart_v7.json`** (`36,606` prompts) | Unseen models | — | **`0.9500` blind hard AUC** | **`+6.7–9.9%` Brier** | Zero extra ONNX pass | **`64/64`** | `3.12e-7` | — |
 
-### `Domain6 v8 → v9.1` Summary (`reports_v9/domain6_v9_report.json`)
+### `Domain6 v8 → v9.1` Summary (`reports/v9/domain6_v9_report.json`)
 - Fixed `camel-ai/aiops` non-ASCII skew, length skew, corrupted sources, collinear `struct8`, and `C=12` under-regularization.
 - Blind `routing_300`: **`51.67% → 65.33%`** (`155 → 196 / 300`), `macro-F1 0.4505 → 0.5477`, `ECE 0.2268 → 0.1603`, **`0` regressions across `10/10` subjects** (`data_sql 4→17/30`, `rust 8→20/30`, `natural_sciences 18→24/30`, `web_ts 10→14/30`, `finance_law_eu 15→18/30`, `secops 23→25/30`, `ml_llm 6→7/30`, `k8s 30/30`, `math 28/30`, `long_logs 13/30`).
 - Multilingual coding probe (EN/FR/DE/ES/AR/JA): **`0/6 → 6/6`**.

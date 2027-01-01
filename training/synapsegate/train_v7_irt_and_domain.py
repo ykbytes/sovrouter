@@ -30,7 +30,7 @@ AIMODELS_ROOT = Path.home() / "Aimodels"
 DATA_DIR = AIMODELS_ROOT / "work/pilot-v1/router"
 CACHE_DIR = AIMODELS_ROOT / "work/pilot-v1/router_v6_cache"
 MODELS_DIR = ROUTER_ROOT / "models_v6"
-REPORTS_DIR = ROUTER_ROOT / "reports_v7"
+REPORTS_DIR = ROUTER_ROOT / "reports/v7"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(ROUTER_ROOT))

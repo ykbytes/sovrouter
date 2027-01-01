@@ -81,7 +81,7 @@ def main() -> None:
     )
 
     raw = args.repo_root / "data_v5" / "raw"
-    out_path = args.repo_root / "reports_v5" / "coderouter_ood176_report.json"
+    out_path = args.repo_root / "reports/v5" / "coderouter_ood176_report.json"
 
     prompts, models, S, C = load_ood176(raw / "coderouter_ood176_tasks.jsonl", raw / "coderouter_ood176_results_long.csv")
     print(f"CodeRouterBench ood176 loaded: n={len(prompts)} real non-empty prompts x {len(models)} models={models}", flush=True)
@@ -107,10 +107,10 @@ def main() -> None:
                 "perf_per_usd": row.get("Perf/$"),
             })
 
-    granite_ft_fp32 = args.repo_root / "models_v5" / "synapsegate_granite_v5_fp32.onnx"
-    granite_ft_int8 = args.repo_root / "models_v5" / "synapsegate_granite_v5_int8.onnx"
-    granite_base_fp32 = args.repo_root / "models_v5" / "granite_107m_multi_fp32.onnx"
-    granite_base_int8 = args.repo_root / "models_v5" / "granite_107m_multi_int8.onnx"
+    granite_ft_fp32 = args.repo_root / "archive/models_v5" / "synapsegate_granite_v5_fp32.onnx"
+    granite_ft_int8 = args.repo_root / "archive/models_v5" / "synapsegate_granite_v5_int8.onnx"
+    granite_base_fp32 = args.repo_root / "archive/models_v5" / "granite_107m_multi_fp32.onnx"
+    granite_base_int8 = args.repo_root / "archive/models_v5" / "granite_107m_multi_int8.onnx"
     if granite_ft_fp32.exists():
         granite_onnx, granite_tag = str(granite_ft_fp32), "granite_107m_multi_fp32_ft"
     elif granite_ft_int8.exists():

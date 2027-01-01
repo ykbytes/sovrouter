@@ -7,7 +7,7 @@ All results in this report were generated live on CPU (`AMD Ryzen 5 5600H`, `SYN
 - **300 routing prompts (`10` domains × `3` tiers):** [`benchmarks/routing_300_prompts.jsonl`](../benchmarks/routing_300_prompts.jsonl)
 - **100 security & control prompts (`8` attack types × `10` + `20` hard-benign):** [`benchmarks/guard_100_prompts.jsonl`](../benchmarks/guard_100_prompts.jsonl)
 - **Full machine-readable output:** [`benchmarks/results_300_and_100.json`](../benchmarks/results_300_and_100.json)
-- **Archived v7 baseline snapshot:** [`reports_v8/baseline_v7_results_300_and_100.json`](../reports_v8/baseline_v7_results_300_and_100.json)
+- **Archived v7 baseline snapshot:** [`reports/v8/baseline_v7_results_300_and_100.json`](../reports/v8/baseline_v7_results_300_and_100.json)
 - **Zero-leakage verification:** SHA-256 checked against all `18` training/evaluation corpus JSONL files → **`0` exact collisions**.
 
 ---
@@ -53,7 +53,7 @@ Evaluated zero-shot on all 300 newly authored prompts against their ground-truth
 | **Medium (`100`)** | **`+0.5846`** | `+0.5593` | **Hard vs Rest ROC-AUC** | **`0.8320`** |
 | **Hard (`100`)** | **`+1.1109`** | `+1.1177` | **Spearman Rank Correlation (`ρ`)** | **`0.6981`** |
 
-*(An experimental pool-centered `irt_coldstart_v8` ablation was archived in [`reports_v8/synapsegate_v8_irt_and_domain.json`](../reports_v8/synapsegate_v8_irt_and_domain.json) after doubling `val diff_mse` `2.30 → 4.65` and dropping `r2_openweight_budget` Brier gain `+6.66% → +2.48%`.)*
+*(An experimental pool-centered `irt_coldstart_v8` ablation was archived in [`reports/v8/synapsegate_v8_irt_and_domain.json`](../reports/v8/synapsegate_v8_irt_and_domain.json) after doubling `val diff_mse` `2.30 → 4.65` and dropping `r2_openweight_budget` Brier gain `+6.66% → +2.48%`.)*
 
 ### 1.3 Measured CPU Routing Latency (`n = 300`)
 

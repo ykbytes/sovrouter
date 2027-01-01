@@ -162,11 +162,11 @@ def main() -> None:
         ])
     finally:
         upload_outputs([
-            (sov_root / "models_v5", "*.onnx", "outputs/synapsegate"),
-            (sov_root / "models_v5", "*.onnx.data", "outputs/synapsegate"),
-            (sov_root / "models_v5", "*.pt", "outputs/synapsegate"),
-            (sov_root / "models_v5", "*.json", "outputs/synapsegate"),
-            (sov_root / "reports_v5", "*.json", "outputs/synapsegate_reports"),
+            (sov_root / "archive/models_v5", "*.onnx", "outputs/synapsegate"),
+            (sov_root / "archive/models_v5", "*.onnx.data", "outputs/synapsegate"),
+            (sov_root / "archive/models_v5", "*.pt", "outputs/synapsegate"),
+            (sov_root / "archive/models_v5", "*.json", "outputs/synapsegate"),
+            (sov_root / "reports/v5", "*.json", "outputs/synapsegate_reports"),
         ])
 
     # 4. Run honest 5-fold nested CV on CodeRouterBench ood176 real prompts
@@ -176,7 +176,7 @@ def main() -> None:
         "--repo-root", str(sov_root),
         "--only-granite",
     ])
-    upload_outputs([(sov_root / "reports_v5", "coderouter_ood176_report.json", "outputs/synapsegate_reports")])
+    upload_outputs([(sov_root / "reports/v5", "coderouter_ood176_report.json", "outputs/synapsegate_reports")])
     print("\nALL COLAB GPU TRAINING & BENCHMARKS COMPLETE!", flush=True)
 
 

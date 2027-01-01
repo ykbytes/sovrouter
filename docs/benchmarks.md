@@ -1,6 +1,6 @@
-# Benchmarks & Empirical Audit (`v4.0`, `v3.0`, `v2.2`)
+# Benchmarks & Empirical Audit (`v4.0`, `v3.0`, `v2.2` Archive)
 
-> **Strict Separation:** Every figure below comes verbatim from measured JSON files under [`reports/`](../reports/). Analytical estimates are never mixed into measured results.
+> **Archive note:** Historical `v2`–`v4` numbers below are kept for reference (including the pure-Rust `45.14 ms` scan + `36.20 ms` Drain3 `1M`-token benchmark). The original pre-v5 raw JSON/chart files are not bundled in this clean release repo; for live reproducible receipts see [`../reports/README.md`](../reports/README.md) (`v5`–`v9.1`).
 
 ## 1. `SynapseGate v4.0` — Model-Profile Routing vs. Undominated Single-Model Frontiers
 

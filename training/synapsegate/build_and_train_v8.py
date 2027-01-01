@@ -49,7 +49,7 @@ AIMODELS = Path.home() / "Aimodels"
 DATA_DIR = AIMODELS / "work/pilot-v1/router"
 CACHE_DIR = AIMODELS / "work/pilot-v1/router_v6_cache"
 MODELS_DIR = ROOT / "models_v6"
-REPORTS_DIR = ROOT / "reports_v8"
+REPORTS_DIR = ROOT / "reports/v8"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 V8_DATA_DIR = AIMODELS / "work/pilot-v8/domain6"
 V8_DATA_DIR.mkdir(parents=True, exist_ok=True)
