@@ -2214,7 +2214,19 @@ pub fn compute_route_decision_with_opts(
     let min_ctx = est_in_tok
         .saturating_add(1024)
         .max(policy.min_context_window.unwrap_or(0));
-    apply_static_filters(&mut pool, opts, &policy, min_ctx)?;
+    if let Err(err) = apply_static_filters(&mut pool, opts, &policy, min_ctx) {
+        if policy.reasons.iter().any(|r| r == "pii_local_only")
+            && err.contains("sovereignty in [local]")
+        {
+            return Err(
+                "pii_routing=local_only requires an enabled local model (sovereignty: \"local\"), \
+                 but none are enabled in this config. Enable a local vLLM/Ollama model (e.g. \
+                 ollama/qwen3:8b) or switch pii_routing to \"redact_and_route\"."
+                    .into(),
+            );
+        }
+        return Err(err);
+    }
     apply_credential_gating(&mut pool, &mut policy.reasons);
 
     // 7. Predict universal IRT query difficulty & output tokens
