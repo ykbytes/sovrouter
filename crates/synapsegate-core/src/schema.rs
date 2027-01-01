@@ -261,6 +261,20 @@ impl ModelProfile {
         self.is_free || self.id.ends_with(":free")
     }
 
+    /// Returns `true` for rate-limited cloud `:free` tiers while keeping self-hosted local
+    /// GPU / vLLM / SGLang / Ollama models (`$0` API billing) eligible under `exclude_free_tier`.
+    pub fn is_cloud_free_tier(&self) -> bool {
+        if self.id.ends_with(":free") {
+            return true;
+        }
+        let self_hosted = matches!(self.sovereignty, SovereigntyTier::Local)
+            || matches!(
+                self.provider,
+                ProviderKind::Vllm | ProviderKind::Sglang | ProviderKind::Ollama
+            );
+        !self_hosted && self.is_free
+    }
+
     pub fn all_replicas(&self) -> Vec<&str> {
         let mut out = Vec::with_capacity(1 + self.replica_urls.len());
         out.push(self.upstream_url.as_str());
@@ -379,6 +393,7 @@ pub fn builtin_presets() -> HashMap<String, PresetConfig> {
                 "MIT".into(),
                 "BSD-3-Clause".into(),
                 "Llama".into(),
+                "open-weight".into(),
             ]),
             response_cache_ttl_secs: Some(0),
             auto_prompt_cache: Some(false),

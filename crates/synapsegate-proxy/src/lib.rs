@@ -1630,6 +1630,28 @@ fn model_has_credentials(m: &ModelProfile) -> bool {
         && !matches!(m.provider, ProviderKind::OpenRouter)
 }
 
+/// Applies credential gating *after* static policy filters so an unrelated keyless free model
+/// cannot starve paid EU/local models and trigger a bogus `exclude_free_tier=true` error.
+/// If zero policy-matched models have credentials configured, keeps the policy-matched pool
+/// (matching prior dry-run/fallback semantics) and records `missing_env:<VAR>` in `reasons`.
+fn apply_credential_gating(pool: &mut Vec<ModelProfile>, reasons: &mut Vec<String>) {
+    let cred_pool: Vec<ModelProfile> = pool
+        .iter()
+        .filter(|m| model_has_credentials(m))
+        .cloned()
+        .collect();
+    if !cred_pool.is_empty() {
+        *pool = cred_pool;
+        return;
+    }
+    let mut missing: Vec<String> = pool.iter().filter_map(|m| m.api_key_env.clone()).collect();
+    missing.sort();
+    missing.dedup();
+    if !missing.is_empty() {
+        reasons.push(format!("missing_env:{}", missing.join(",")));
+    }
+}
+
 fn is_trivial_chat_prompt(prompt: &str) -> bool {
     let trimmed = prompt.trim();
     if trimmed.is_empty() || trimmed.len() > 64 {
@@ -1897,7 +1919,7 @@ fn apply_static_filters(
     }
     if policy.exclude_free_tier {
         apply_filter(pool, strict, "exclude_free_tier=true", |m| {
-            !m.is_free_model()
+            !m.is_cloud_free_tier()
         })?;
     }
     if let Some(ref sov) = policy.sovereignty_only {
@@ -2001,17 +2023,10 @@ pub fn compute_route_decision_with_opts(
         opts.lambda_override,
     )?;
 
-    // 1. Credential-gated eligibility.
-    let cred_pool: Vec<ModelProfile> = enabled_pool
-        .iter()
-        .filter(|m| model_has_credentials(m))
-        .cloned()
-        .collect();
-    let mut pool = if cred_pool.is_empty() {
-        enabled_pool.clone()
-    } else {
-        cred_pool
-    };
+    // 1. Start from all enabled models so policy filters (sovereignty_only, exclude_free_tier,
+    // allow_licenses, etc.) never fail falsely because a keyless unrelated model was the only one
+    // surviving credential gating. Credential gating runs right after static policy filters.
+    let mut pool = enabled_pool.clone();
 
     let est_in_tok = (prompt.len() / 4).max(16);
     let budget_dec = state.budget.check(tenant);
@@ -2047,6 +2062,7 @@ pub fn compute_route_decision_with_opts(
             .saturating_add(1024)
             .max(policy.min_context_window.unwrap_or(0));
         apply_static_filters(&mut pool, opts, &policy, min_ctx)?;
+        apply_credential_gating(&mut pool, &mut policy.reasons);
         let mut best_idx = 0usize;
         let mut best_score = f64::NEG_INFINITY;
         let mut candidates = Vec::with_capacity(pool.len());
@@ -2199,6 +2215,7 @@ pub fn compute_route_decision_with_opts(
         .saturating_add(1024)
         .max(policy.min_context_window.unwrap_or(0));
     apply_static_filters(&mut pool, opts, &policy, min_ctx)?;
+    apply_credential_gating(&mut pool, &mut policy.reasons);
 
     // 7. Predict universal IRT query difficulty & output tokens
     let irt_pred = if let (Some(emb), Some(irt)) = (&emb_opt, &state.ml.irt_router) {
@@ -3375,7 +3392,7 @@ impl FailoverFilters {
         if m.context_window < self.min_context_window {
             return false;
         }
-        if self.exclude_free_tier && m.is_free_model() {
+        if self.exclude_free_tier && m.is_cloud_free_tier() {
             return false;
         }
         if let Some(ref sov) = self.sovereignty_only
@@ -5689,6 +5706,81 @@ mod tests {
         .unwrap();
         assert_eq!(d_rule.selected_model, "local-eu");
         assert_eq!(d_rule.rule_matched.as_deref(), Some("vip-tenant-local"));
+    }
+
+    #[test]
+    fn sovereign_strict_ignores_keyless_free_starvation_and_keeps_local_models() {
+        let mut eu_paid = mk_profile("eu-paid", "http://127.0.0.1:18001", true, 128_000);
+        eu_paid.provider = ProviderKind::OpenRouter;
+        eu_paid.input_usd_per_1m = 0.7;
+        eu_paid.output_usd_per_1m = 2.1;
+        eu_paid.sovereignty = SovereigntyTier::Eu;
+        eu_paid.license = "open-weight".into();
+        eu_paid.api_key_env = Some("TEST_SYNAPSEGATE_UNSET_KEY_SOV".into());
+
+        let mut free_global = mk_profile("free-global", "http://127.0.0.1:18002", true, 128_000);
+        free_global.provider = ProviderKind::OpenCode;
+        free_global.input_usd_per_1m = 0.0;
+        free_global.output_usd_per_1m = 0.0;
+        free_global.sovereignty = SovereigntyTier::Global;
+        free_global.is_free = true;
+        free_global.license = "MIT".into();
+
+        let mut local_self_hosted =
+            mk_profile("local-ollama", "http://127.0.0.1:11434", true, 128_000);
+        local_self_hosted.provider = ProviderKind::Ollama;
+        local_self_hosted.input_usd_per_1m = 0.0;
+        local_self_hosted.output_usd_per_1m = 0.0;
+        local_self_hosted.sovereignty = SovereigntyTier::Local;
+        local_self_hosted.is_free = true;
+        local_self_hosted.license = "Apache-2.0".into();
+
+        assert!(free_global.is_cloud_free_tier());
+        assert!(!local_self_hosted.is_cloud_free_tier());
+        assert!(!eu_paid.is_cloud_free_tier());
+
+        // Case 1: only keyless global free + unconfigured EU paid model (reproduces 8080 bug!)
+        let cfg1 = ProxyConfig {
+            models: vec![eu_paid.clone(), free_global],
+            ..Default::default()
+        };
+        let st1 = AppState::new(cfg1, MlBundle::default()).unwrap();
+        let d1 = compute_route_decision_with_opts(
+            &st1,
+            "Find base models and datasets",
+            "",
+            "default",
+            &RouteOptions {
+                preset_override: Some("sovereign-strict".into()),
+                ..Default::default()
+            },
+        )
+        .expect("sovereign-strict must not fail with bogus exclude_free_tier=true");
+        assert_eq!(d1.selected_model, "eu-paid");
+        assert!(
+            d1.reasons
+                .iter()
+                .any(|r| r == "missing_env:TEST_SYNAPSEGATE_UNSET_KEY_SOV")
+        );
+
+        // Case 2: self-hosted local $0 model stays eligible under exclude_free_tier=true
+        let cfg2 = ProxyConfig {
+            models: vec![eu_paid, local_self_hosted],
+            ..Default::default()
+        };
+        let st2 = AppState::new(cfg2, MlBundle::default()).unwrap();
+        let d2 = compute_route_decision_with_opts(
+            &st2,
+            "Find base models and datasets",
+            "",
+            "default",
+            &RouteOptions {
+                preset_override: Some("sovereign-strict".into()),
+                ..Default::default()
+            },
+        )
+        .expect("local $0 model must remain eligible under sovereign-strict");
+        assert_eq!(d2.selected_model, "local-ollama");
     }
 
     #[test]
